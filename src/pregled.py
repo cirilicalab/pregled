@@ -1,0 +1,410 @@
+"""Project Pregled: common library for Cyrillic-support score cards.
+
+Shared by the per-site automation scripts in this directory (bigbang.py,
+ananas.py). Provides: browser handling, site-script detection, evidence
+screenshots with the required header (url, date/time, evidence name), and
+score-card writers (json / md / pdf with a screenshot evidence section).
+
+Each site script defines a flow class with:
+  SITE        - {"name", "category", "url"} for the score card
+  STORE_NAME  - output directory name under out/
+  BASE_URL    - homepage url used for script detection
+  run(run)    - walks the guest checkout with the Cyrillic test data,
+                returns {"name": bool, "address": bool, "city name": bool}
+Flows must raise UIChangedError when the UI no longer matches expectations
+(so we exit instead of reporting unreliable results) and must NEVER place an
+order - follow the checkout only until payment is required.
+
+Outputs per store land in ../out/<store-name>/ as scorecard.json, report.md,
+report.pdf and annotated screenshots.
+
+Requires Playwright Chromium (PLAYWRIGHT_BROWSERS_PATH is honored).
+"""
+
+import json
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import mailwatch
+
+from PIL import Image, ImageDraw, ImageFont
+from fpdf import FPDF
+from fpdf.enums import XPos, YPos
+from playwright.sync_api import sync_playwright
+
+try:
+    from playwright_stealth import Stealth
+except ImportError:  # optional dependency, only needed by STEALTH flows
+    Stealth = None
+
+OUT_ROOT = Path(__file__).resolve().parent.parent / "out"
+USER_DIR = Path(__file__).resolve().parent.parent / "user"
+PROFILE_ROOT = USER_DIR / "profiles"
+CONTACT_PATH = USER_DIR / "contact.json"
+
+
+def profile_dir(store_name):
+    """Persistent browser profile directory for PERSISTENT flows.
+
+    Chromium's ProcessSingleton creates a SingletonLock symlink in the
+    profile directory. VirtualBox shared folders (vboxsf) forbid symlink
+    creation, so fall back to the user's home directory there.
+    """
+    probe = PROFILE_ROOT / ".symlink_probe"
+    try:
+        PROFILE_ROOT.mkdir(parents=True, exist_ok=True)
+        probe.symlink_to("probe")
+        probe.unlink()
+        return PROFILE_ROOT / store_name
+    except OSError:
+        fallback = Path.home() / ".local" / "share" / "pregled" / "profiles"
+        fallback.mkdir(parents=True, exist_ok=True)
+        return fallback / store_name
+
+DEJAVU_DIR = Path("/usr/share/fonts/truetype/dejavu")
+
+
+class UIChangedError(Exception):
+    """Raised when a store UI no longer matches what the script expects."""
+
+
+def load_contact():
+    """Customer test data from user/contact.json (single source of truth)."""
+    return json.loads(CONTACT_PATH.read_text(encoding="utf-8"))
+
+
+# Test customer data from user/contact.json (Cyrillic on purpose).
+CONTACT = load_contact()
+_LATIN = CONTACT.get("latin", {})
+
+FIRST_NAME = CONTACT["first_name"]            # Ime
+LAST_NAME = CONTACT["last_name"]              # Prezime
+NAME = f"{FIRST_NAME} {LAST_NAME}"            # Ime i prezime
+STREET = CONTACT["street"]                    # Ulica
+STREET_NO = CONTACT["street_no"]              # Broj
+ADDRESS = f"{STREET} {STREET_NO}"             # Ulica i broj (single-field sites)
+CITY = CONTACT["city"]                        # Grad / Mesto
+ZIP = CONTACT["zip"]                          # Poštanski broj
+PHONE = CONTACT["phone"]                      # Broj telefona
+PHONE_DIGITS = re.sub(r"\D", "", PHONE)       # digits only, with leading 0
+PHONE_LOCAL = PHONE_DIGITS.lstrip("0")        # national number (sites with +381 prefix)
+PHONE_INTL = f"+381{PHONE_LOCAL}"             # international format
+EMAIL = CONTACT.get("email") or mailwatch.load_config().get("username", "")
+
+# Latin control values (prove a rejection is specific to the script).
+FIRST_NAME_LATIN = _LATIN["first_name"]
+LAST_NAME_LATIN = _LATIN["last_name"]
+NAME_LATIN = f"{FIRST_NAME_LATIN} {LAST_NAME_LATIN}"
+STREET_LATIN = _LATIN["street"]
+ADDRESS_LATIN = f"{STREET_LATIN} {STREET_NO}"
+CITY_LATIN = _LATIN["city"]
+CITY_CONTROL = _LATIN.get("city_control", CITY_LATIN)
+STREET_QUERY_LATIN = STREET_LATIN.split()[-1]
+
+# Generic search terms; the first one that returns products is used, so the
+# flows survive normal inventory changes.
+SEARCH_TERMS = ["miš", "tastatura", "USB"]
+
+
+def classify_script(text):
+    """Classify visible page text as latin / cyrillic / both."""
+    cyr = len(re.findall(r"[Ѐ-ӿ]", text))
+    lat = len(re.findall(r"[A-Za-zÀ-ž]", text))
+    if cyr + lat == 0:
+        raise UIChangedError("no readable text on homepage")
+    share = cyr / (cyr + lat)
+    if share < 0.05:
+        return "latin", cyr, lat
+    if share > 0.95:
+        return "cyrillic", cyr, lat
+    return "both", cyr, lat
+
+
+def annotate(raw_path, final_path, evidence_name, url):
+    """Add the required header (url, date/time, evidence name) above a screenshot."""
+    img = Image.open(raw_path).convert("RGB")
+    band = 70
+    out = Image.new("RGB", (img.width, img.height + band), "white")
+    out.paste(img, (0, band))
+    draw = ImageDraw.Draw(out)
+    try:
+        font = ImageFont.truetype(str(DEJAVU_DIR / "DejaVuSans.ttf"), 20)
+    except OSError:
+        font = ImageFont.load_default()
+    stamp = datetime.now().astimezone().isoformat(sep=" ", timespec="seconds")
+    draw.text((12, 8), f"Evidence: {evidence_name}", fill="black", font=font)
+    draw.text((12, 38), f"{url}  |  {stamp}", fill="black", font=font)
+    out.save(final_path)
+
+
+class SiteRun:
+    """Per-store run context handed to flow.run()."""
+
+    def __init__(self, page, store_name):
+        self.page = page
+        self.out_dir = OUT_ROOT / store_name
+        self.shots_dir = self.out_dir / "screenshots"
+        self.shots_dir.mkdir(parents=True, exist_ok=True)
+        self.evidence = {}
+        self.notes = []
+
+    def shot(self, evidence_name, scroll_to=None):
+        """Viewport screenshot with header band; registers it as evidence."""
+        if scroll_to is not None:
+            scroll_to.scroll_into_view_if_needed()
+            self.page.wait_for_timeout(400)
+        raw = self.shots_dir / f".raw_{evidence_name}.png"
+        final = self.shots_dir / f"{evidence_name}.png"
+        self.page.screenshot(path=str(raw))
+        annotate(raw, final, evidence_name, self.page.url)
+        raw.unlink()
+        rel = f"screenshots/{evidence_name}.png"
+        self.evidence[evidence_name] = rel
+        return rel
+
+
+def write_json(run, scorecard):
+    (run.out_dir / "scorecard.json").write_text(
+        json.dumps(scorecard, ensure_ascii=False, indent=2) + "\n")
+
+
+SCRIPT_NAMES = {"latin": "латиница", "cyrillic": "ћирилица", "both": "оба"}
+VERDICT_NAMES = {"yes": "да", "no": "не", "partial": "делимично"}
+DETAIL_NAMES = {"name": "име", "address": "адреса", "city name": "назив града"}
+
+
+def write_md(run, scorecard):
+    lines = [
+        f"# Скор карта: {scorecard['site']['name']} ({scorecard['site']['url']})",
+        "",
+        f"Анализирано: {scorecard['generated_at']}",
+        "",
+        f"- **писмо сајта:** {SCRIPT_NAMES[scorecard['site_script']]}",
+        f"- **дозвољава унос ћирилице:** "
+        f"{VERDICT_NAMES[scorecard['allows_cyrillic_input']]}",
+        "- **детаљи уноса ћирилице:**",
+    ]
+    for k, v in scorecard["cyrillic_input_detail"].items():
+        lines.append(f"  - {DETAIL_NAMES[k]}: {VERDICT_NAMES[v]}")
+    lines += ["", "## Докази", ""]
+    for name, path in scorecard["evidence"].items():
+        lines.append(f"- {name}: [{path}]({path})")
+    lines += ["", "## Белешке", ""] + [f"- {n}" for n in scorecard["notes"]] + [""]
+    (run.out_dir / "report.md").write_text("\n".join(lines))
+
+
+def write_pdf(run, scorecard):
+    font_regular = str(DEJAVU_DIR / "DejaVuSans.ttf")
+    font_bold = DEJAVU_DIR / "DejaVuSans-Bold.ttf"
+    font_bold = str(font_bold if font_bold.exists() else DEJAVU_DIR / "DejaVuSans.ttf")
+
+    pdf = FPDF(format="A4", unit="mm")
+    pdf.set_margins(15, 15, 15)
+    pdf.set_auto_page_break(True, margin=15)
+    pdf.add_font("dejavu", "", font_regular)
+    pdf.add_font("dejavu", "B", font_bold)
+
+    def line(txt, size=11, bold=False, h=6):
+        pdf.set_font("dejavu", "B" if bold else "", size)
+        pdf.multi_cell(0, h, txt, align="L",
+                       new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+
+    site = scorecard["site"]
+    pdf.add_page()
+    line(f"Score card: {site['name']} ({site['url']})", 16, True, 9)
+    line(f"Checked at: {scorecard['generated_at']}", 10)
+    pdf.ln(4)
+    line(f"site script: {scorecard['site_script']}", 12, True)
+    line(f"allows cyrillic input: {scorecard['allows_cyrillic_input']}", 12, True)
+    line("cyrillic input detail:", 12, True)
+    for k, v in scorecard["cyrillic_input_detail"].items():
+        line(f"  - {k}: {v}")
+    pdf.ln(4)
+    line("Notes", 12, True)
+    for n in scorecard["notes"]:
+        line(f"- {n}", 9, h=5)
+
+    pdf.add_page()
+    line("Screenshot evidence", 16, True, 9)
+    for i, (name, rel) in enumerate(scorecard["evidence"].items()):
+        if i:
+            pdf.add_page()
+        pdf.set_font("dejavu", "B", 11)
+        pdf.multi_cell(0, 6, name, align="L",
+                       new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.image(str(run.out_dir / rel), x=15, w=180)
+    pdf.output(str(run.out_dir / "report.pdf"))
+
+
+def js_click(page, pattern):
+    """Click the first visible button/link whose text matches regex pattern.
+
+    Clicks via JS (closest a/button ancestor), which works for spans inside
+    buttons and JS-driven SPAs. Returns the clicked text or None.
+    """
+    return page.evaluate(
+        """(pattern) => {
+          const re = new RegExp(pattern, 'i');
+          const els = Array.from(document.querySelectorAll(
+            'button, a, [role=button], input[type=button], input[type=submit], span'));
+          const el = els.find(e => e.offsetParent &&
+            re.test((e.innerText || e.value || '').trim()));
+          if (el) { (el.closest('a,button') || el).click();
+                    return (el.innerText || el.value || '').trim().slice(0, 60); }
+          return null; }""", pattern)
+
+
+def field_errors(page, root_selector="body"):
+    """Collect visible validation errors as [field-hint, error-text] pairs.
+
+    field-hint is the id/name/aria-label of the input nearest to the error
+    message (empty when the error is not attached to a field).
+    """
+    return page.evaluate(
+        """(root) => {
+          const vis = el => el.offsetParent !== null;
+          const errs = [];
+          const rootEl = document.querySelector(root) || document.body;
+          for (const el of rootEl.querySelectorAll(
+            '[class*=error], [role=alert]')) {
+            const t = (el.innerText || '').trim();
+            if (!t || !vis(el) || t.length > 200) continue;
+            let cur = el, input = null;
+            for (let i = 0; i < 8 && cur && !input; i++) {
+              cur = cur.parentElement;
+              if (cur) input = cur.querySelector('input, select, textarea');
+            }
+            const hint = input ? (input.id || input.name ||
+              input.getAttribute('aria-label') || input.placeholder || '') : '';
+            if (!errs.some(e => e[0] === hint && e[1] === t)) errs.push([hint, t]);
+          }
+          return errs; }""", root_selector)
+
+
+def run_site(flow):
+    """Run one store flow end to end and write its score card to out/.
+
+    Returns True on success; on UIChangedError prints the reason, saves a
+    debug screenshot and returns False (so callers can exit non-zero).
+
+    Flows may set: HEADED (bool - needs a real display, e.g. Cloudflare
+    sites), LOCALE / UA (browser context settings).
+    """
+    with sync_playwright() as p:
+        ctx_kwargs = {}
+        if getattr(flow, "LOCALE", None):
+            ctx_kwargs["locale"] = flow.LOCALE
+        if getattr(flow, "UA", None):
+            ctx_kwargs["user_agent"] = flow.UA
+        browser = None
+        context = None
+        if getattr(flow, "PERSISTENT", False):
+            # Reuse an on-disk profile across runs: returning-visitor
+            # cookies/localStorage lower the Cloudflare risk score.
+            context = p.chromium.launch_persistent_context(
+                str(profile_dir(flow.STORE_NAME)),
+                headless=not getattr(flow, "HEADED", False),
+                channel=getattr(flow, "CHANNEL", None),
+                viewport={"width": 1400, "height": 900},
+                args=["--disable-blink-features=AutomationControlled"],
+                **ctx_kwargs)
+            page = context.pages[0] if context.pages else context.new_page()
+        else:
+            browser = p.chromium.launch(
+                headless=not getattr(flow, "HEADED", False),
+                channel=getattr(flow, "CHANNEL", None),
+                args=["--disable-blink-features=AutomationControlled"])
+            if ctx_kwargs:
+                context = browser.new_context(
+                    viewport={"width": 1400, "height": 900}, **ctx_kwargs)
+                page = context.new_page()
+            else:
+                page = browser.new_page(viewport={"width": 1400,
+                                                  "height": 900})
+        if getattr(flow, "STEALTH", False):
+            if Stealth is None:
+                print(f"[{flow.STORE_NAME}] WARNING: flow wants STEALTH but "
+                      f"playwright-stealth is not installed", file=sys.stderr)
+            else:
+                Stealth(
+                    navigator_platform_override="Linux x86_64",
+                    navigator_languages_override=("sr-Latn", "sr", "en"),
+                ).apply_stealth_sync(page)
+        run = SiteRun(page, flow.STORE_NAME)
+        try:
+            # 1. Site script ----------------------------------------------
+            page.goto(flow.BASE_URL, wait_until="domcontentloaded")
+            page.wait_for_timeout(5000)
+            script, cyr, lat = classify_script(page.inner_text("body"))
+            run.shot("site_script")
+            run.notes.append(f"класификација писма на основу текста почетне "
+                             f"стране: {cyr} ћириличних / {lat} латиничних слова")
+
+            # 2. Site-specific checkout walk -------------------------------
+            checks = flow.run(run)
+
+            detail = {k: ("yes" if v else "no") for k, v in checks.items()}
+            if all(v == "yes" for v in detail.values()):
+                allows = "yes"
+            elif all(v == "no" for v in detail.values()):
+                allows = "no"
+            else:
+                allows = "partial"
+
+            scorecard = {
+                "site": flow.SITE,
+                "generated_at": datetime.now().astimezone().isoformat(
+                    sep=" ", timespec="seconds"),
+                "site_script": script,
+                "allows_cyrillic_input": allows,
+                "cyrillic_input_detail": {
+                    "name": detail["name"],
+                    "address": detail["address"],
+                    "city name": detail["city name"],
+                },
+                "evidence": run.evidence,
+                "notes": run.notes,
+            }
+            write_json(run, scorecard)
+            write_md(run, scorecard)
+            write_pdf(run, scorecard)
+            print(f"[{flow.STORE_NAME}] site script: {script} | "
+                  f"allows cyrillic input: {allows} | detail: {detail}")
+            print(f"[{flow.STORE_NAME}] score card: {run.out_dir}")
+            return True
+        except UIChangedError as e:
+            try:
+                run.shot("error_state")
+            except Exception:
+                pass
+            print(f"[{flow.STORE_NAME}] ERROR: store UI changed, "
+                  f"aborting: {e}", file=sys.stderr)
+            print(f"[{flow.STORE_NAME}] debug screenshot: "
+                  f"{run.shots_dir / 'error_state.png'}", file=sys.stderr)
+            return False
+        except Exception as e:
+            # a flow bug or a site quirk must not stop the other stores
+            try:
+                run.shot("error_state")
+            except Exception:
+                pass
+            print(f"[{flow.STORE_NAME}] ERROR: unexpected {type(e).__name__}: "
+                  f"{e}", file=sys.stderr)
+            print(f"[{flow.STORE_NAME}] debug screenshot: "
+                  f"{run.shots_dir / 'error_state.png'}", file=sys.stderr)
+            return False
+        finally:
+            if context is not None:
+                context.close()
+            if browser is not None:
+                browser.close()
+
+
+def main(flows):
+    """Entry point for runners: run all flows, exit 1 if any failed."""
+    ok = True
+    for flow in flows:
+        ok = run_site(flow) and ok
+    sys.exit(0 if ok else 1)

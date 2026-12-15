@@ -1,0 +1,235 @@
+"""Build the static report site in www/ from scan outputs.
+
+Independent of the scanning process: reads only out/<store>/scorecard.json
+and the screenshots referenced from it, plus static assets from
+www-resources/. www/ is regenerated from scratch on every run.
+
+Run:  .venv/bin/python src/build_www.py
+"""
+
+import html
+import json
+import shutil
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_ROOT = ROOT / "out"
+WWW_DIR = ROOT / "www"
+RES_DIR = ROOT / "www-resources"
+
+MONTHS = ["јануар", "фебруар", "март", "април", "мај", "јун",
+          "јул", "август", "септембар", "октобар", "новембар", "децембар"]
+
+CATEGORY_LABEL = {"shopping": "куповина"}
+
+# site_script -> verdict used for the "cyrillic version" column/card
+SCRIPT_VERDICT = {"cyrillic": "yes", "both": "partial", "latin": "no"}
+
+# Score 0-100: cyrillic script + cyrillic ordering + the three input fields.
+SCRIPT_SCORE = {"cyrillic": 35, "both": 20, "latin": 0}
+VERDICT_SCORE = {"yes": 35, "partial": 20, "no": 0}
+DETAIL_SCORE = {"yes": 10, "partial": 5, "no": 0}
+
+# (доња граница, горња граница, натпис); горња граница None = без ограничења
+GROUPS = [(70, None, "Висока подршка (скор 70-100)"),
+          (40, 70, "Умерена подршка (скор 40-69)"),
+          (0, 40, "Ниска подршка (скор испод 40)")]
+
+PILL_MAIN = {"yes": "● Да", "no": "◯ Не", "partial": "◐ Делимично"}
+PILL_STORE = {"yes": "✓ Да", "no": "✗ Не", "partial": "◐ Делимично"}
+
+LEGEND = ("<b>Ћирилична верзија</b> - сајт нуди српски ћирилични интерфејс. "
+          "<b>Наручивање ћирилицом</b> - артикал се може наручити са уносом "
+          "података на ћирилици. <b>Скор подршке ћирилици</b> - резиме укупне "
+          "подршке српској ћирилици (0-100).")
+
+
+def esc(value):
+    return html.escape(str(value), quote=True)
+
+
+def score(card):
+    total = (SCRIPT_SCORE[card["site_script"]] +
+             VERDICT_SCORE[card["allows_cyrillic_input"]])
+    total += sum(DETAIL_SCORE[v]
+                 for v in card["cyrillic_input_detail"].values())
+    return total
+
+
+def tone(value):
+    if value >= 70:
+        return "high"
+    if value >= 40:
+        return "mid"
+    return "low"
+
+
+def fmt_date(value):
+    dt = datetime.fromisoformat(value)
+    return f"{dt.day}. {MONTHS[dt.month - 1]} {dt.year}."
+
+
+def pill(verdict, labels):
+    return f'<span class="pill {verdict}">{esc(labels[verdict])}</span>'
+
+
+def page_start(title, css_href, analysis_date):
+    return f"""<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<link rel="stylesheet" href="{css_href}">
+</head>
+<body>
+<header class="top"><div class="wrap top-row">
+<div class="brand"><span class="logo"></span><span class="brand-name">Пројекат Преглед</span></div>
+<div class="date">Последња анализа: {esc(analysis_date)}.</div>
+</div></header>
+"""
+
+
+def load_cards():
+    cards = []
+    for d in sorted(OUT_ROOT.iterdir()):
+        f = d / "scorecard.json"
+        if d.is_dir() and f.exists():
+            cards.append((d.name, json.loads(f.read_text(encoding="utf-8"))))
+    return cards
+
+
+def site_row(rank, store, card, sc):
+    site = card["site"]
+    category = CATEGORY_LABEL.get(site["category"], site["category"])
+    return f"""<tr class="site">
+<td class="rank">{rank}</td>
+<td><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a> <span class="badge">{esc(category)}</span><div class="url">{esc(site["url"])}</div></td>
+<td>{pill(SCRIPT_VERDICT[card["site_script"]], PILL_MAIN)}</td>
+<td>{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
+<td class="score"><span class="score-num {tone(sc)}">{sc}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
+</tr>"""
+
+
+def build_index(scored, analysis_date):
+    n = len(scored)
+    cyr_sites = sum(1 for _, c, _ in scored
+                    if c["site_script"] in ("cyrillic", "both"))
+    allow_sites = sum(1 for _, c, _ in scored
+                      if c["allows_cyrillic_input"] == "yes")
+    avg = round(sum(s for _, _, s in scored) / n) if n else "—"
+
+    rows = []
+    rank = 0
+    for low, high, label in GROUPS:
+        members = [(st, c, s) for st, c, s in scored
+                   if s >= low and (high is None or s < high)]
+        if not members:
+            continue
+        rows.append(f'<tr class="group"><td colspan="5">{esc(label)}</td></tr>')
+        for store, card, sc in members:
+            rank += 1
+            rows.append(site_row(rank, store, card, sc))
+    if not rows:
+        rows.append('<tr><td class="empty" colspan="5">Нема резултата анализе.</td></tr>')
+
+    return page_start("Пројекат Преглед", "style.css", analysis_date) + f"""
+<main class="wrap">
+<h1>Подршка ћирилици на српским сајтовима за куповину</h1>
+<p class="subtitle">Резултати аутоматизоване анализе процеса наручивања.</p>
+<section class="stats">
+<div class="stat"><div class="stat-num">{n}</div><div class="stat-label">сајтова у анализи</div></div>
+<div class="stat"><div class="stat-num">{cyr_sites}</div><div class="stat-label">ћирилични сајт</div></div>
+<div class="stat"><div class="stat-num">{allow_sites}</div><div class="stat-label">дозвољава ћирилицу</div></div>
+<div class="stat"><div class="stat-num">{avg}</div><div class="stat-label">просечан скор</div></div>
+</section>
+<table class="board">
+<thead><tr><th>#</th><th>Веб сајт</th><th>Ћирилична верзија</th><th>Наручивање ћирилицом</th><th>Скор подршке ћирилици</th></tr></thead>
+<tbody>
+{chr(10).join(rows)}
+</tbody>
+</table>
+<p class="legend">{LEGEND}</p>
+</main>
+</body>
+</html>
+"""
+
+
+def store_fields(card):
+    detail = card["cyrillic_input_detail"]
+    return [
+        ("Ћирилични сајт", SCRIPT_VERDICT[card["site_script"]],
+         card["evidence"].get("site_script")),
+        ("Наручивања ћирилицом", card["allows_cyrillic_input"],
+         card["evidence"].get("checkout_ready")),
+        ("Име и презиме", detail["name"],
+         card["evidence"].get("cyrillic_name")),
+        ("Адреса", detail["address"],
+         card["evidence"].get("cyrillic_address")),
+        ("Град", detail["city name"],
+         card["evidence"].get("cyrillic_city")),
+    ]
+
+
+def build_store(store, card, analysis_date):
+    site = card["site"]
+    category = CATEGORY_LABEL.get(site["category"], site["category"])
+    fields = []
+    for label, verdict, rel in store_fields(card):
+        link = (f'<a class="evidence" href="{esc(rel)}" target="_blank">'
+                f'Снимак екрана ↗</a>' if rel else "")
+        fields.append(
+            f'<div class="field"><div class="field-label">{esc(label)}</div>'
+            f'{pill(verdict, PILL_STORE)}{link}</div>')
+    return page_start(f"Пројекат Преглед — {site['name']}",
+                      "../style.css", analysis_date) + f"""
+<main class="wrap">
+<nav class="crumbs"><a href="../index.html">← Главни приказ</a><span class="sep">/</span><span class="here">{esc(site["name"])}</span></nav>
+<section class="card">
+<div class="card-head">
+<div class="card-title">{esc(site["name"])} <span class="badge on-teal">{esc(category)}</span></div>
+<div class="card-url">{esc(site["url"])}</div>
+</div>
+<div class="card-body">
+{chr(10).join(fields)}
+</div>
+</section>
+</main>
+</body>
+</html>
+"""
+
+
+def main():
+    cards = load_cards()
+    scored = sorted(((st, c, score(c)) for st, c in cards),
+                    key=lambda t: (-t[2], t[1]["site"]["name"].lower()))
+    analysis_date = (fmt_date(max(c["generated_at"] for _, c in cards))
+                     if cards else "нема података")
+
+    if WWW_DIR.exists():
+        shutil.rmtree(WWW_DIR)
+    WWW_DIR.mkdir(parents=True)
+    shutil.copy2(RES_DIR / "style.css", WWW_DIR / "style.css")
+
+    (WWW_DIR / "index.html").write_text(
+        build_index(scored, analysis_date), encoding="utf-8")
+    for store, card, _ in scored:
+        store_dir = WWW_DIR / store
+        store_dir.mkdir(parents=True, exist_ok=True)
+        for rel in card["evidence"].values():
+            src = OUT_ROOT / store / rel
+            if src.exists():
+                dst = store_dir / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dst)
+        (store_dir / "index.html").write_text(
+            build_store(store, card, analysis_date), encoding="utf-8")
+
+    print(f"www generated: {WWW_DIR} ({len(scored)} stores)")
+
+
+if __name__ == "__main__":
+    main()

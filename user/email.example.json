@@ -1,0 +1,10 @@
+{
+  "imap_host": "imap.example.com",
+  "imap_port": 993,
+  "use_ssl": true,
+  "username": "you@example.com",
+  "password": "your-mailbox-password",
+  "account_password": "your-bazzar-account-password",
+  "poll_interval_seconds": 15,
+  "timeout_seconds": 1200
+}

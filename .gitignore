@@ -1,0 +1,24 @@
+# Local user data (ignore everything in user/ except the .example.json templates)
+user/*
+!user/contact.example.json
+!user/email.example.json
+
+# Generated outputs (www/ is published separately to the gh-pages branch)
+www/
+out/
+
+# Local design mockups
+design/
+
+# Python virtual environments, caches, and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local env files and logs
+.env
+*.log

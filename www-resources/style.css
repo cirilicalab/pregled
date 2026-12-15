@@ -1,0 +1,242 @@
+/* Пројекат Преглед - статички стил за генерисани сајт у www/.
+   Не зависи од резултата скенирања; копира се у www/ при генерисању. */
+
+:root {
+  --bg: #f3f4f8;
+  --ink: #1b1c30;
+  --text: #3a3d55;
+  --muted: #8b90a5;
+  --line: #ecedf3;
+  --purple: #5b4fd8;
+  --purple-bg: #e8e9fb;
+  --teal: #0fa08c;
+  --green: #22a447;
+  --orange: #e07b12;
+  --red: #e03131;
+  --shadow: 0 1px 3px rgba(20, 20, 50, .06), 0 8px 24px rgba(20, 20, 50, .05);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DejaVu Sans', 'Segoe UI', Roboto, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+/* Заглавље -------------------------------------------------------------- */
+
+.top { padding-top: 26px; }
+
+.top-row { display: flex; justify-content: space-between; align-items: center; }
+
+.brand { display: flex; align-items: center; gap: 12px; }
+
+.logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--purple);
+  display: inline-block;
+}
+
+.brand-name { font-size: 19px; font-weight: 800; color: var(--ink); }
+
+.date { color: var(--muted); font-size: 14px; }
+
+/* Главни приказ ---------------------------------------------------------- */
+
+h1 {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 34px 0 6px;
+}
+
+.subtitle { color: var(--muted); font-size: 16px; margin: 0 0 8px; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.stat { background: #fff; border-radius: 14px; padding: 18px 22px; box-shadow: var(--shadow); }
+
+.stat-num { font-size: 28px; font-weight: 800; color: var(--ink); }
+
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  margin-top: 4px;
+}
+
+.board {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-top: 28px;
+  font-size: 14px;
+}
+
+.board th {
+  background: var(--teal);
+  color: #fff;
+  text-align: left;
+  font-size: 12.5px;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 14px 20px;
+}
+
+.board td { padding: 16px 20px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.board tr:last-child td { border-bottom: none; }
+
+.board .group td {
+  background: #f7f8fb;
+  font-weight: 700;
+  color: #2c2e45;
+  font-size: 12.5px;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+  padding: 12px 20px;
+}
+
+.rank { font-weight: 700; color: #6a6f85; font-size: 15px; width: 56px; }
+
+.site-name { font-size: 16px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.site-name:hover { color: var(--purple); text-decoration: underline; }
+
+.url { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+.badge {
+  background: var(--purple-bg);
+  color: #5148cf;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  border-radius: 6px;
+  padding: 3px 8px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.badge.on-teal { background: rgba(255, 255, 255, .22); color: #fff; }
+
+/* Пилуле са пресудом ------------------------------------------------------ */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pill.yes { background: #d7f5e4; color: #0a7d43; }
+.pill.no { background: #fde2e2; color: #c62828; }
+.pill.partial { background: #fdf0d0; color: #b45309; }
+
+/* Скор -------------------------------------------------------------------- */
+
+.score { white-space: nowrap; }
+
+.score-num { font-weight: 800; font-size: 16px; margin-right: 14px; }
+.score-num.high { color: var(--green); }
+.score-num.mid { color: var(--orange); }
+.score-num.low { color: var(--red); }
+
+.bar {
+  display: inline-block;
+  width: 230px;
+  height: 8px;
+  border-radius: 999px;
+  background: #e9ebf1;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.fill { display: block; height: 100%; border-radius: 999px; }
+.fill.high { background: var(--green); }
+.fill.mid { background: var(--orange); }
+.fill.low { background: var(--red); }
+
+.legend { font-size: 13px; margin-top: 22px; line-height: 1.7; }
+.legend b { color: var(--ink); }
+
+.empty { text-align: center; color: var(--muted); padding: 32px 20px; }
+
+/* Картица продавнице ------------------------------------------------------- */
+
+.crumbs { margin-top: 26px; font-size: 14px; }
+
+.crumbs a { color: var(--purple); text-decoration: none; font-weight: 600; }
+.crumbs a:hover { text-decoration: underline; }
+
+.crumbs .sep { color: var(--muted); margin: 0 6px; }
+.crumbs .here { color: var(--ink); font-weight: 700; }
+
+.card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); margin-top: 20px; }
+
+.card-head { background: var(--teal); padding: 22px 28px; }
+
+.card-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.card-url { color: #cdeee8; font-size: 14px; margin-top: 6px; }
+
+.card-body {
+  padding: 24px 28px 28px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.field {
+  border: 1px solid #e8eaf0;
+  border-radius: 12px;
+  padding: 18px 12px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.field-label { font-size: 13px; color: #555a70; font-weight: 600; min-height: 36px; }
+.field .pill { margin: 10px 0 12px; }
+
+.evidence {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: var(--purple);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.evidence:hover { text-decoration: underline; }

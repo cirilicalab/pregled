@@ -1,0 +1,17 @@
+{
+  "first_name": "Име",
+  "last_name": "Презиме",
+  "street": "Улица",
+  "street_no": "1",
+  "city": "Град",
+  "zip": "11000",
+  "phone": "060/0000000",
+  "email": "you@example.com",
+  "latin": {
+    "first_name": "Ime",
+    "last_name": "Prezime",
+    "street": "Ulica",
+    "city": "Grad",
+    "city_control": "Grad"
+  }
+}
