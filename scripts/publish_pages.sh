@@ -4,7 +4,7 @@
 # Uses an isolated temporary index and work tree: your current checkout and
 # main branch are never modified. Force-pushes refs/heads/gh-pages to origin.
 #
-# Usage: ./setup/publish_pages.sh [remote]   (default remote: origin)
+# Usage: ./scripts/publish_pages.sh [remote]   (default remote: origin)
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

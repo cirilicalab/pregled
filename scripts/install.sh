@@ -9,7 +9,7 @@
 #   - Python virtualenv in .venv/ with packages from requirements.txt
 #   - Playwright Chromium + system libraries + FFmpeg
 #
-# Safe to re-run. Usage: ./setup/install.sh
+# Safe to re-run. Usage: ./scripts/install.sh
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
