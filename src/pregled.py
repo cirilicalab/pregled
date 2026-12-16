@@ -232,8 +232,11 @@ class ChromeSessionFlow:
             context, IMPORT_DIR / f"{self.STORE_NAME}_cookies.txt")
 
 
+CYRILLIC_UI_THRESHOLD = 0.80
+
+
 def classify_script(text):
-    """Classify visible page text as latin / cyrillic / both."""
+    """Classify visible page text as latin / cyrillic / both (>80% cyrillic)."""
     cyr = len(re.findall(r"[Ѐ-ӿ]", text))
     lat = len(re.findall(r"[A-Za-zÀ-ž]", text))
     if cyr + lat == 0:
@@ -241,7 +244,7 @@ def classify_script(text):
     share = cyr / (cyr + lat)
     if share < 0.05:
         return "latin", cyr, lat
-    if share > 0.95:
+    if share > CYRILLIC_UI_THRESHOLD:
         return "cyrillic", cyr, lat
     return "both", cyr, lat
 
@@ -259,11 +262,11 @@ CYRILLIC_SWITCHER_SELECTORS = [
 def detect_cyrillic_ui(page, script, cyr, lat):
     """Return (by_default, available, note) for the site's Cyrillic UI.
 
-    by_default is True when a fresh visitor lands on a Cyrillic page (majority
-    Cyrillic UI text, allowing Latin brand names / currency codes). When the
-    landing page is Latin, check whether a Serbian Cyrillic switcher is offered.
+    by_default is True when a fresh visitor lands on a page with >80% Cyrillic
+    letters (allowing Latin brand names / currency codes). When the landing
+    page is Latin, check whether a Serbian Cyrillic switcher is offered.
     """
-    if script == "cyrillic" or (script == "both" and cyr > lat):
+    if script == "cyrillic":
         return True, "yes", (
             f"почетна страница се подразумевано отвара на ћирилици "
             f"({cyr} ћириличних / {lat} латиничних слова)")
