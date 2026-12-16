@@ -311,7 +311,8 @@ h1 {
 }
 
 .field-label { font-size: 13px; color: var(--text); font-weight: 600; min-height: 36px; }
-.field .pill { margin: 10px 0 12px; }
+.field .pill { margin: 10px 0 8px; }
+.field-note { font-size: 11px; color: var(--muted); line-height: 1.35; margin-bottom: 10px; }
 
 .evidence {
   font-size: 11px;

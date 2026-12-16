@@ -246,6 +246,56 @@ def classify_script(text):
     return "both", cyr, lat
 
 
+CYRILLIC_SWITCHER_SELECTORS = [
+    ".languages a[href*='lang=sr']:not([href*='Latn'])",
+    ".language-li#sr a",
+    "a:has-text('Ћирилица')",
+    "button:has-text('Ћирилица')",
+    "[data-script='cyrillic']",
+    "a[href*='script=cyrillic' i]",
+]
+
+
+def detect_cyrillic_ui(page, script, cyr, lat):
+    """Return (by_default, available, note) for the site's Cyrillic UI.
+
+    by_default is True when a fresh visitor lands on a Cyrillic page (majority
+    Cyrillic UI text, allowing Latin brand names / currency codes). When the
+    landing page is Latin, check whether a Serbian Cyrillic switcher is offered.
+    """
+    if script == "cyrillic" or (script == "both" and cyr > lat):
+        return True, "yes", (
+            f"почетна страница се подразумевано отвара на ћирилици "
+            f"({cyr} ћириличних / {lat} латиничних слова)")
+    for sel in CYRILLIC_SWITCHER_SELECTORS:
+        loc = page.locator(sel).first
+        try:
+            if loc.count() and loc.is_visible():
+                label = (loc.inner_text() or "").strip()
+                href = loc.get_attribute("href") or ""
+                detail = label or sel
+                if href:
+                    detail += f" ({href})"
+                return False, "yes", (
+                    "подразумевано латиница; српска ћирилица је доступна "
+                    f"кроз избор језика/писма: {detail}")
+        except Exception:
+            continue
+    return False, "no", "подразумевано латиница; ћирилична верзија није понудђена"
+
+
+def cyrillic_ui_verdict(card):
+    """'default' (lands on Cyrillic) | 'optional' (switcher) | 'none'."""
+    if "cyrillic_ui_default" in card or "cyrillic_ui_available" in card:
+        if card.get("cyrillic_ui_default") == "yes":
+            return "default"
+        if card.get("cyrillic_ui_available") == "yes":
+            return "optional"
+        return "none"
+    return {"cyrillic": "default", "both": "optional",
+            "latin": "none"}[card["site_script"]]
+
+
 def annotate(raw_path, final_path, evidence_name, url):
     """Add the required header (url, date/time, evidence name) above a screenshot."""
     img = Image.open(raw_path).convert("RGB")
@@ -299,6 +349,8 @@ def write_json(run, scorecard):
 
 SCRIPT_NAMES = {"latin": "латиница", "cyrillic": "ћирилица", "both": "оба"}
 VERDICT_NAMES = {"yes": "да", "no": "не", "partial": "делимично"}
+UI_NAMES = {"default": "да (подразумевано)", "optional": "делимично (избор језика)",
+            "none": "не"}
 DETAIL_NAMES = {"name": "име", "address": "адреса", "city name": "назив града"}
 
 
@@ -309,6 +361,8 @@ def write_md(run, scorecard):
         f"Анализирано: {scorecard['generated_at']}",
         "",
         f"- **писмо сајта:** {SCRIPT_NAMES[scorecard['site_script']]}",
+        f"- **ћирилични интерфејс:** "
+        f"{UI_NAMES[cyrillic_ui_verdict(scorecard)]}",
         f"- **дозвољава унос ћирилице:** "
         f"{VERDICT_NAMES[scorecard['allows_cyrillic_input']]}",
         "- **детаљи уноса ћирилице:**",
@@ -344,6 +398,7 @@ def write_pdf(run, scorecard):
     line(f"Checked at: {scorecard['generated_at']}", 10)
     pdf.ln(4)
     line(f"site script: {scorecard['site_script']}", 12, True)
+    line(f"cyrillic UI: {UI_NAMES[cyrillic_ui_verdict(scorecard)]}", 12, True)
     line(f"allows cyrillic input: {scorecard['allows_cyrillic_input']}", 12, True)
     line("cyrillic input detail:", 12, True)
     for k, v in scorecard["cyrillic_input_detail"].items():
@@ -475,6 +530,9 @@ def run_site(flow):
             run.shot("site_script")
             run.notes.append(f"класификација писма на основу текста почетне "
                              f"стране: {cyr} ћириличних / {lat} латиничних слова")
+            ui_default, ui_available, ui_note = detect_cyrillic_ui(
+                page, script, cyr, lat)
+            run.notes.append(f"ћирилични интерфејс: {ui_note}")
 
             # 2. Site-specific checkout walk -------------------------------
             checks = flow.run(run)
@@ -492,6 +550,9 @@ def run_site(flow):
                 "generated_at": datetime.now().astimezone().isoformat(
                     sep=" ", timespec="seconds"),
                 "site_script": script,
+                "cyrillic_ui_default": "yes" if ui_default else "no",
+                "cyrillic_ui_available": ui_available,
+                "cyrillic_ui_note": ui_note,
                 "allows_cyrillic_input": allows,
                 "cyrillic_input_detail": {
                     "name": detail["name"],

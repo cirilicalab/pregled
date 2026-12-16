@@ -27,10 +27,18 @@ class MalaSrpskaProdavnica:
     STORE_NAME = "malasrpskaprodavnica"
     BASE_URL = "https://www.malasrpskaprodavnica.com"
 
-    def open_checkout(self, page):
+    def open_checkout(self, page, run):
         page.goto(self.BASE_URL, wait_until="domcontentloaded")
         page.wait_for_timeout(4000)
         pregled.accept_cookies(page)
+        langs = page.locator(".languages li.language-li")
+        if langs.count():
+            options = [langs.nth(i).inner_text().strip()
+                       for i in range(langs.count())]
+            run.notes.append(
+                "избор језика у заглављу: " + ", ".join(options)
+                + " (подразумевано 'Srb' = sr-Latn; 'Срп' = ?lang=sr)")
+            run.shot("cyrillic_ui_option", scroll_to=langs.first)
         href = page.evaluate("""() => {
           const a = Array.from(document.querySelectorAll('a[href*="item.jsp"]'))
             .find(a => a.offsetParent);
@@ -137,7 +145,7 @@ class MalaSrpskaProdavnica:
 
     def run(self, run):
         page = run.page
-        product_url = self.open_checkout(page)
+        product_url = self.open_checkout(page, run)
         run.notes.append(f"коришћен производ: {product_url}")
 
         # 1. Latin control (CITY_CONTROL matches ZIP in the dropdown).

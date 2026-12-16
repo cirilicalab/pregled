@@ -23,11 +23,26 @@ MONTHS = ["јануар", "фебруар", "март", "април", "мај", 
 
 CATEGORY_LABEL = {"shopping": "куповина"}
 
-# site_script -> verdict used for the "cyrillic version" column/card
-SCRIPT_VERDICT = {"cyrillic": "yes", "both": "partial", "latin": "no"}
+def cyrillic_ui_verdict(card):
+    """'default' (lands on Cyrillic) | 'optional' (language switcher) | 'none'."""
+    if "cyrillic_ui_default" in card or "cyrillic_ui_available" in card:
+        if card.get("cyrillic_ui_default") == "yes":
+            return "default"
+        if card.get("cyrillic_ui_available") == "yes":
+            return "optional"
+        return "none"
+    return {"cyrillic": "default", "both": "optional",
+            "latin": "none"}[card["site_script"]]
 
-# Score 0-100: cyrillic script + cyrillic ordering + the three input fields.
-SCRIPT_SCORE = {"cyrillic": 35, "both": 20, "latin": 0}
+
+# Cyrillic UI verdict -> pill used for the "cyrillic interface" column/card.
+UI_VERDICT = {"default": "yes", "optional": "partial", "none": "no"}
+UI_SHORT = {"default": "подразумевано", "optional": "кроз избор језика",
+            "none": "није доступно"}
+
+# Score 0-100: Cyrillic UI (35 default / 20 via switcher / 0 none)
+# + cyrillic ordering (35 / 20 / 0) + 10 for each of the three input fields.
+UI_SCORE = {"default": 35, "optional": 20, "none": 0}
 VERDICT_SCORE = {"yes": 35, "partial": 20, "no": 0}
 DETAIL_SCORE = {"yes": 10, "partial": 5, "no": 0}
 
@@ -39,10 +54,11 @@ GROUPS = [(70, None, "Висока подршка (скор 70-100)"),
 PILL_MAIN = {"yes": "● Да", "no": "◯ Не", "partial": "◐ Делимично"}
 PILL_STORE = {"yes": "✓ Да", "no": "✗ Не", "partial": "◐ Делимично"}
 
-LEGEND = ("<b>Ћирилична верзија</b> - сајт нуди српски ћирилични интерфејс. "
-          "<b>Наручивање ћирилицом</b> - артикал се може наручити са уносом "
-          "података на ћирилици. <b>Скор подршке ћирилици</b> - резиме укупне "
-          "подршке српској ћирилици (0-100).")
+LEGEND = ("<b>Ћирилични интерфејс</b> - сајт се подразумевано отвара на српској "
+          "ћирилици (35 бодова); ако се ћирилица бира кроз избор језика/писма, "
+          "одузима се 15 бодова (20 бодова). <b>Наручивање ћирилицом</b> - артикал "
+          "се може наручити са уносом података на ћирилици. "
+          "<b>Скор подршке ћирилици</b> - резиме укупне подршке српској ћирилици (0-100).")
 
 
 def esc(value):
@@ -50,7 +66,7 @@ def esc(value):
 
 
 def score(card):
-    total = (SCRIPT_SCORE[card["site_script"]] +
+    total = (UI_SCORE[cyrillic_ui_verdict(card)] +
              VERDICT_SCORE[card["allows_cyrillic_input"]])
     total += sum(DETAIL_SCORE[v]
                  for v in card["cyrillic_input_detail"].values())
@@ -109,7 +125,7 @@ def site_row(rank, store, card, sc):
     return f"""<tr class="site">
 <td class="rank">{rank}</td>
 <td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a> <span class="badge">{esc(category)}</span><div class="url">{esc(site["url"])}</div></td>
-<td data-label="Ћирилична верзија">{pill(SCRIPT_VERDICT[card["site_script"]], PILL_MAIN)}</td>
+<td data-label="Ћирилични интерфејс">{pill(UI_VERDICT[cyrillic_ui_verdict(card)], PILL_MAIN)}</td>
 <td data-label="Наручивање ћирилицом">{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
 <td class="score" data-label="Скор подршке ћирилици"><span class="score-num {tone(sc)}">{sc}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
 </tr>"""
@@ -118,7 +134,7 @@ def site_row(rank, store, card, sc):
 def build_index(scored, analysis_date):
     n = len(scored)
     cyr_sites = sum(1 for _, c, _ in scored
-                    if c["site_script"] in ("cyrillic", "both"))
+                    if cyrillic_ui_verdict(c) != "none")
     allow_sites = sum(1 for _, c, _ in scored
                       if c["allows_cyrillic_input"] == "yes")
     avg = round(sum(s for _, _, s in scored) / n) if n else "—"
@@ -143,12 +159,12 @@ def build_index(scored, analysis_date):
 <p class="subtitle">Резултати аутоматизоване анализе процеса наручивања.</p>
 <section class="stats">
 <div class="stat"><div class="stat-num">{n}</div><div class="stat-label">сајтова у анализи</div></div>
-<div class="stat"><div class="stat-num">{cyr_sites}</div><div class="stat-label">ћирилични сајт</div></div>
+<div class="stat"><div class="stat-num">{cyr_sites}</div><div class="stat-label">сајтова са ћирилицом</div></div>
 <div class="stat"><div class="stat-num">{allow_sites}</div><div class="stat-label">дозвољава ћирилицу</div></div>
 <div class="stat"><div class="stat-num">{avg}</div><div class="stat-label">просечан скор</div></div>
 </section>
 <table class="board">
-<thead><tr><th>#</th><th>Веб сајт</th><th>Ћирилична верзија</th><th>Наручивање ћирилицом</th><th>Скор подршке ћирилици</th></tr></thead>
+<thead><tr><th>#</th><th>Веб сајт</th><th>Ћирилични интерфејс</th><th>Наручивање ћирилицом</th><th>Скор подршке ћирилици</th></tr></thead>
 <tbody>
 {chr(10).join(rows)}
 </tbody>
@@ -162,16 +178,18 @@ def build_index(scored, analysis_date):
 
 def store_fields(card):
     detail = card["cyrillic_input_detail"]
+    ui = cyrillic_ui_verdict(card)
     return [
-        ("Ћирилични сајт", SCRIPT_VERDICT[card["site_script"]],
+        ("Ћирилични интерфејс", UI_VERDICT[ui], UI_SHORT[ui],
+         card["evidence"].get("cyrillic_ui_option") or
          card["evidence"].get("site_script")),
-        ("Наручивања ћирилицом", card["allows_cyrillic_input"],
+        ("Наручивања ћирилицом", card["allows_cyrillic_input"], "",
          card["evidence"].get("checkout_ready")),
-        ("Име и презиме", detail["name"],
+        ("Име и презиме", detail["name"], "",
          card["evidence"].get("cyrillic_name")),
-        ("Адреса", detail["address"],
+        ("Адреса", detail["address"], "",
          card["evidence"].get("cyrillic_address")),
-        ("Град", detail["city name"],
+        ("Град", detail["city name"], "",
          card["evidence"].get("cyrillic_city")),
     ]
 
@@ -180,12 +198,13 @@ def build_store(store, card, analysis_date):
     site = card["site"]
     category = CATEGORY_LABEL.get(site["category"], site["category"])
     fields = []
-    for label, verdict, rel in store_fields(card):
+    for label, verdict, note, rel in store_fields(card):
         link = (f'<a class="evidence" href="{esc(rel)}" target="_blank">'
                 f'Снимак екрана ↗</a>' if rel else "")
+        sub = f'<div class="field-note">{esc(note)}</div>' if note else ""
         fields.append(
             f'<div class="field"><div class="field-label">{esc(label)}</div>'
-            f'{pill(verdict, PILL_STORE)}{link}</div>')
+            f'{pill(verdict, PILL_STORE)}{sub}{link}</div>')
     return page_start(f"Пројекат Преглед — {site['name']}",
                       "../style.css", analysis_date) + f"""
 <main class="wrap">
