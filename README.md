@@ -22,8 +22,8 @@
 
 Прво копирате празне шаблоне за ово:
 ```bash
-cp contact.example.json user/contact.json
-cp email.example.json user/email.json
+cp user/contact.example.json user/contact.json
+cp user/email.example.json user/email.json
 ```
 
 Затим попуните `contact.json` и `email.json`.
@@ -40,6 +40,16 @@ cp email.example.json user/email.json
 ```bash
 source .venv/bin/activate
 python src/<продавница>.py
+```
+
+За Gigatron, ако Cloudflare затражи интерактивну потврду, додајте `--manual` на правом десктопу (`DISPLAY=:0`): скрипта чека до 5 минута да ручно решите проверу у отвореном Chrome прозору и затим чува колачиће и User-Agent у `user/import/` за наредна покретања.
+```bash
+DISPLAY=:0 python src/gigatron.py --manual
+```
+
+За сајтове блокиране Cloudflare заштитом, исти поступак за више продавница одједном ради `src/manual_challenge.py` (отвара прозоре један по један и чува сесије у `user/import/`):
+```bash
+DISPLAY=:0 python src/manual_challenge.py
 ```
 
 Претходна команда сам освежава фајлове који садрже резултате аутоматизације али не регенерише www директоријум са веб сајтом.

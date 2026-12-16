@@ -9,30 +9,45 @@ from aksa import Aksa
 from alexandar import Alexandar
 from aliexpress import Aliexpress
 from ananas import Ananas
+from apotekasrbotrade import ApotekaSrbotrade
 from avangardia import Avangardia
 from bazzar import Bazzar
+from benu import Benu
 from bigbang import Bigbang
 from bomar import Bomar
 from buzzsneakers import Buzzsneakers
 from coolshop import Coolshop
+from decathlon import Decathlon
 from delfi import Delfi
+from dexy import Dexy
 from dm import Dm
+from drmax import DrMax
 from ekupi import Ekupi
 from eplaneta import Eplaneta
+from etsport import EtSport
 from formaideale import Formaideale
+from gamecentar import Gamecentar
 from gigatron import Gigatron
 from jasmin import Jasmin
+from jysk import Jysk
 from kliklak import Kliklak
 from laguna import Laguna
+from lcwaikiki import LcWaikiki
 from legend import Legend
+from lilly import Lilly
+from malasrpskaprodavnica import MalaSrpskaProdavnica
 from matis import Matis
 from obucametro import Obucametro
 from officeshoes import Officeshoes
+from planetasport import PlanetaSport
 from shoppster import Shoppster
+from spcprodavnica import SpcProdavnica
 from sportvision import Sportvision
 from tehnomedia import Tehnomedia
+from tehnomanija import Tehnomanija
 from temu import Temu
 from uradisam import Uradisam
+from vitapur import Vitapur
 from vulkan import Vulkan
 from wobyhaus import Wobyhaus
 
@@ -42,7 +57,11 @@ FLOWS = [
     Dm(), Shoppster(), Vulkan(), Sportvision(), Buzzsneakers(), Legend(),
     Obucametro(), Matis(), Uradisam(), Aksa(), Jasmin(), Delfi(),
     Formaideale(), Avangardia(), Alexandar(), Officeshoes(), Wobyhaus(),
-    Laguna(), Bomar(),
+    Laguna(), Bomar(), Dexy(), Jysk(),
+    EtSport(), SpcProdavnica(), MalaSrpskaProdavnica(),
+    # former Cloudflare-blocked stores (persistent real-Chrome session)
+    PlanetaSport(), Lilly(), LcWaikiki(), ApotekaSrbotrade(), Tehnomanija(),
+    Benu(), Vitapur(), Gamecentar(), DrMax(), Decathlon(),
     # additional stores outside the current top 50
     Temu(), Aliexpress(), Bazzar(), Coolshop(), Ekupi(),
 ]

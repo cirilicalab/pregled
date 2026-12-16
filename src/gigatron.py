@@ -16,9 +16,14 @@ puzzle, the flow aborts with UIChangedError.
 Run (needs a display, HEADED):
   DISPLAY=:0 python3 src/gigatron.py            # host desktop
   DISPLAY=:99 .venv/bin/python src/gigatron.py  # Xvfb
+  DISPLAY=:0 .venv/bin/python src/gigatron.py --manual
+      # pause at the Cloudflare check so the operator solves it by hand in
+      # the open window, then export fresh cookies + UA to user/import/
 """
 
 import random
+import sys
+import time
 from pathlib import Path
 
 import pregled
@@ -26,11 +31,12 @@ from pregled import (CITY, CITY_LATIN, EMAIL, FIRST_NAME, FIRST_NAME_LATIN,
                       LAST_NAME, LAST_NAME_LATIN, PHONE_DIGITS, STREET,
                       STREET_LATIN, STREET_NO, UIChangedError, ZIP)
 
-IMPORT_DIR = Path(__file__).resolve().parent.parent / "user" / "import"
+IMPORT_DIR = pregled.IMPORT_DIR
 # An operator-exported cookie jar (Netscape cookies.txt format) and the
 # matching browser User-Agent can be dropped into user/import/. cf_clearance
 # is bound to the IP + UA of the exporting browser, so both must match.
 _UA_FILE = IMPORT_DIR / "gigatron_ua.txt"
+MANUAL = "--manual" in sys.argv
 
 
 class Gigatron:
@@ -45,10 +51,9 @@ class Gigatron:
     # never opens, so it stays off; see the git history / project notes.
     LOCALE = "sr-Latn"
     # With real Chrome the genuine UA is the strongest signal; override it
-    # only to match an operator-exported cookie jar (cf_clearance binds to
-    # the exact UA string).
-    UA = (_UA_FILE.read_text(encoding="utf-8").strip().strip("'\"")
-          if _UA_FILE.exists() else None)
+    # only when the saved UA matches the installed Chrome major version
+    # (a Chrome 157 UA on Chrome 159 fails Cloudflare's Client-Hints check).
+    UA = None if MANUAL else pregled.matching_saved_ua(_UA_FILE)
 
     def find_product_url(self, page):
         page.goto(self.BASE_URL, wait_until="domcontentloaded")
@@ -92,36 +97,92 @@ class Gigatron:
             page.mouse.wheel(0, 600)
             self.pace(page, 2000)
 
-    def import_cookies(self, context):
-        """Import operator-exported gigatron.rs cookies (Netscape format)
-        into the persistent context. Returns the number of cookies."""
-        path = IMPORT_DIR / "gigatron_cookies.txt"
-        if not path.exists():
-            return 0
-        cookies = []
-        for line in path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            parts = line.split("\t")
-            if len(parts) != 7:
-                continue
-            domain, _flag, cpath, secure, expires, name, value = parts
-            cookie = {"name": name, "value": value,
-                      "domain": domain.lstrip("."), "path": cpath,
-                      "secure": secure.upper() == "TRUE"}
-            if expires.isdigit() and int(expires) > 0:
-                cookie["expires"] = int(expires)
-            cookies.append(cookie)
-        if cookies:
-            context.add_cookies(cookies)
-        return len(cookies)
+    def import_cookies(self, context, skip_clearance=False):
+        return pregled.import_cookies(
+            context, IMPORT_DIR / "gigatron_cookies.txt", skip_clearance)
+
+    def export_cookies(self, context, page):
+        return pregled.export_cookies(
+            context, page, "gigatron.rs",
+            IMPORT_DIR / "gigatron_cookies.txt", _UA_FILE)
 
     def blocked_by_challenge(self, page):
         body = page.inner_text("body").lower()
         return ("niste robot" in body or "turnstile" in body or
                 "bezbednosne verifikacije" in body or
-                "security verification" in body)
+                "security verification" in body or
+                "verifikacija nije uspela" in body or
+                "rešavanje problema" in body)
+
+    def on_address_step(self, page):
+        return page.locator(
+            "#firstname:visible, input[placeholder='Pretražite adresu...']:visible"
+        ).count() > 0
+
+    def gate_open(self, page):
+        if self.on_address_step(page):
+            return True
+        if self.nastavi_enabled(page) is not True:
+            return False
+        return not self.blocked_by_challenge(page)
+
+    def go_to_address_step(self, page, run, timeout_s=30):
+        """Advance step 1 -> step 2, waiting for Turnstile when needed.
+
+        Turnstile can finish right after a disabled 'Nastavi' click, so keep
+        clicking the enabled button until step 2 actually renders.
+        """
+        tried_checkbox = False
+        deadline = time.monotonic() + timeout_s
+        while time.monotonic() < deadline:
+            if self.on_address_step(page):
+                return True
+            if self.nastavi_enabled(page) is True:
+                btn = page.locator("button:has-text('Nastavi'):visible").last
+                if btn.count():
+                    btn.scroll_into_view_if_needed()
+                    btn.click()
+                    page.wait_for_timeout(3000)
+                    continue
+            elif not tried_checkbox and (
+                    self.blocked_by_challenge(page)
+                    or self.nastavi_enabled(page) is False):
+                tried_checkbox = True
+                run.notes.append("Turnstile checkbox видљив; клик без решавања "
+                                 "слагалице")
+                print("[gigatron] покушавам клик на Turnstile checkbox...",
+                      flush=True)
+                if self.try_checkbox(page):
+                    run.notes.append("Cloudflare издао токен после клика")
+            page.wait_for_timeout(1500)
+        return self.on_address_step(page)
+
+    def wait_for_manual(self, page, run, timeout_s=300):
+        """Pause so the operator can solve the Cloudflare check by hand in
+        the visible browser window, then export the cleared session."""
+        run.shot("manual_challenge")
+        print("\n" + "=" * 72, flush=True)
+        print("[gigatron] РУЧНА ПОТВРДА ПОТРЕБНА:", flush=True)
+        print("[gigatron] У отвореном Chrome прозору на десктопу кликните на", flush=True)
+        print("[gigatron] Cloudflare поље 'Potvrdite da niste robot' и решите", flush=True)
+        print("[gigatron] евентуалну слагалицу. Аутоматизација наставља сама.", flush=True)
+        print(f"[gigatron] Чекам до {timeout_s} секунди...", flush=True)
+        print("=" * 72 + "\n", flush=True)
+        page.bring_to_front()
+        deadline = time.monotonic() + timeout_s
+        while time.monotonic() < deadline:
+            if self.gate_open(page):
+                page.wait_for_timeout(1500)
+                if self.gate_open(page):
+                    n = self.export_cookies(page.context, page)
+                    run.notes.append(
+                        f"оператер је ручно потврдио Cloudflare проверу; "
+                        f"извезено {n} колачића и User-Agent у user/import/")
+                    print(f"[gigatron] потврда прихваћена; извезено {n} "
+                          f"колачића у {IMPORT_DIR}", flush=True)
+                    return True
+            page.wait_for_timeout(2000)
+        return False
 
     def try_checkbox(self, page):
         """Click the Turnstile checkbox if present. Returns True when
@@ -181,10 +242,14 @@ class Gigatron:
     def clear_cart(self, page):
         """The persistent profile keeps its cart; start each run from empty."""
         page.goto(f"{self.BASE_URL}/korpa", wait_until="domcontentloaded")
-        page.wait_for_timeout(4000)
+        btn_sel = "button[aria-label='Obriši proizvod']:visible"
+        for _ in range(15):
+            page.wait_for_timeout(1000)
+            if page.locator(btn_sel).count() or \
+                    "korpa je prazna" in page.inner_text("body").lower():
+                break
         for _ in range(5):
-            btn = page.locator(
-                "button[aria-label='Obriši proizvod']:visible").first
+            btn = page.locator(btn_sel).first
             if not btn.count():
                 return
             btn.click()
@@ -237,9 +302,13 @@ class Gigatron:
 
     def run(self, run):
         page = run.page
-        n = self.import_cookies(page.context)
+        n = self.import_cookies(page.context, skip_clearance=MANUAL)
         if n:
             run.notes.append(f"увезено {n} колачића за gigatron.rs")
+        if _UA_FILE.exists() and not self.UA:
+            run.notes.append(
+                "занемарен сачувани User-Agent јер се његова верзија не "
+                f"подудара са инсталираним Chrome {pregled.installed_chrome_major()}")
         self.clear_cart(page)
         self.warm_up(page)
         product_url = self.find_product_url(page)
@@ -257,26 +326,19 @@ class Gigatron:
             raise UIChangedError("cart page did not load (bot check?)")
         run.notes.append("корпа попуњена; покушан прелаз на 'Adresa i podaci'")
         self.pace(page, 4000)
-        pregled.js_click(page, "^nastavi$")
-        self.pace(page, 6000)
         page.mouse.wheel(0, 800)
         page.wait_for_timeout(1500)
-        if self.blocked_by_challenge(page) or \
-                self.nastavi_enabled(page) is False:
-            run.notes.append("Turnstile checkbox видљив; клик без решавања "
-                             "слагалице")
-            print("[gigatron] покушавам клик на Turnstile checkbox...",
-                  flush=True)
-            if self.try_checkbox(page):
-                run.notes.append("Cloudflare издао токен после клика")
-                pregled.js_click(page, "^nastavi$")
-                self.pace(page, 6000)
-        if self.blocked_by_challenge(page) or \
-                self.nastavi_enabled(page) is False:
-            raise UIChangedError(
-                "Cloudflare и даље захтева интерактивну потврду "
-                "('Potvrdite da niste robot'); решавање слагалице није "
-                "дозвољено - скор карта се не може поуздано попунити")
+        if not self.go_to_address_step(page, run):
+            if MANUAL and self.wait_for_manual(page, run):
+                if not self.go_to_address_step(page, run, timeout_s=15):
+                    raise UIChangedError(
+                        "корак 'Adresa i podaci' се није отворио ни после "
+                        "ручне Cloudflare потврде")
+            else:
+                raise UIChangedError(
+                    "Cloudflare и даље захтева интерактивну потврду "
+                    "('Potvrdite da niste robot'); покрените са --manual "
+                    "да бисте је решили ручно у отвореном прозору")
         run.notes.append("корак 'Adresa i podaci' откључан")
 
         # Latin control first: same form, autocomplete address, payment step.
@@ -354,6 +416,8 @@ class Gigatron:
                              "стигло се до корака плаћања")
         run.shot("checkout_ready",
                  scroll_to=page.locator("button:has-text('Način plaćanja')").first)
+        n = self.export_cookies(page.context, page)
+        run.notes.append(f"освежено {n} колачића и User-Agent у user/import/")
         run.notes.append("заустављено пре слања наруџбе - наруџба НИЈЕ послата")
         return checks
 

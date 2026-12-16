@@ -105,7 +105,8 @@ def poll_once(cfg, since_date):
                     continue
                 body, links = _text_and_links(msg)
                 return {"from": sender, "subject": subject, "body": body,
-                        "links": links, "folder": folder}
+                        "links": links, "folder": folder,
+                        "date": _decode(msg.get("Date", ""))}
         return None
     finally:
         try:

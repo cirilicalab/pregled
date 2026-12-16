@@ -1,19 +1,66 @@
 /* Пројекат Преглед - статички стил за генерисани сајт у www/.
-   Не зависи од резултата скенирања; копира се у www/ при генерисању. */
+   Не зависи од резултата скенирања; копира се у www/ при генерисању.
+   Светла и тамна тема прате подешавање прегледача (prefers-color-scheme),
+   а распоред се прилагођава рачунарима, таблетима и мобилним телефонима. */
 
 :root {
+  color-scheme: light;
   --bg: #f3f4f8;
+  --surface: #ffffff;
+  --surface-alt: #f7f8fb;
   --ink: #1b1c30;
   --text: #3a3d55;
-  --muted: #8b90a5;
+  --muted: #7c8198;
   --line: #ecedf3;
+  --border: #e8eaf0;
   --purple: #5b4fd8;
+  --purple-ink: #5148cf;
   --purple-bg: #e8e9fb;
   --teal: #0fa08c;
+  --teal-sub: #cdeee8;
   --green: #22a447;
+  --green-bg: #d7f5e4;
+  --green-ink: #0a7d43;
   --orange: #e07b12;
+  --orange-bg: #fdf0d0;
+  --orange-ink: #b45309;
   --red: #e03131;
+  --red-bg: #fde2e2;
+  --red-ink: #c62828;
+  --bar-bg: #e9ebf1;
+  --rank: #6a6f85;
   --shadow: 0 1px 3px rgba(20, 20, 50, .06), 0 8px 24px rgba(20, 20, 50, .05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0f111a;
+    --surface: #1a1d2b;
+    --surface-alt: #212536;
+    --ink: #f1f2f8;
+    --text: #c4c8da;
+    --muted: #9aa0b8;
+    --line: #2a2e40;
+    --border: #303549;
+    --purple: #9d92ff;
+    --purple-ink: #b3aaff;
+    --purple-bg: #2b2750;
+    --teal: #0e8f7e;
+    --teal-sub: #c7ece6;
+    --green: #3fca6b;
+    --green-bg: rgba(34, 164, 71, .18);
+    --green-ink: #6ee7a0;
+    --orange: #f59e0b;
+    --orange-bg: rgba(224, 123, 18, .18);
+    --orange-ink: #fbbf24;
+    --red: #f05252;
+    --red-bg: rgba(224, 49, 49, .18);
+    --red-ink: #ff8a8a;
+    --bar-bg: #2c3044;
+    --rank: #9aa0b8;
+    --shadow: 0 1px 3px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .28);
+  }
 }
 
 * { box-sizing: border-box; }
@@ -28,13 +75,23 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px 44px;
+}
 
 /* Заглавље -------------------------------------------------------------- */
 
 .top { padding-top: 26px; }
 
-.top-row { display: flex; justify-content: space-between; align-items: center; }
+.top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
 
 .brand { display: flex; align-items: center; gap: 12px; }
 
@@ -44,6 +101,7 @@ body {
   border-radius: 9px;
   background: var(--purple);
   display: inline-block;
+  flex-shrink: 0;
 }
 
 .brand-name { font-size: 19px; font-weight: 800; color: var(--ink); }
@@ -57,18 +115,24 @@ h1 {
   font-weight: 800;
   color: var(--ink);
   margin: 34px 0 6px;
+  line-height: 1.2;
 }
 
 .subtitle { color: var(--muted); font-size: 16px; margin: 0 0 8px; }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
   margin-top: 26px;
 }
 
-.stat { background: #fff; border-radius: 14px; padding: 18px 22px; box-shadow: var(--shadow); }
+.stat {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 18px 22px;
+  box-shadow: var(--shadow);
+}
 
 .stat-num { font-size: 28px; font-weight: 800; color: var(--ink); }
 
@@ -84,7 +148,7 @@ h1 {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  background: #fff;
+  background: var(--surface);
   border-radius: 14px;
   overflow: hidden;
   box-shadow: var(--shadow);
@@ -103,20 +167,25 @@ h1 {
   padding: 14px 20px;
 }
 
-.board td { padding: 16px 20px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.board td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
 .board tr:last-child td { border-bottom: none; }
 
 .board .group td {
-  background: #f7f8fb;
+  background: var(--surface-alt);
   font-weight: 700;
-  color: #2c2e45;
+  color: var(--ink);
   font-size: 12.5px;
   letter-spacing: .3px;
   text-transform: uppercase;
   padding: 12px 20px;
 }
 
-.rank { font-weight: 700; color: #6a6f85; font-size: 15px; width: 56px; }
+.rank { font-weight: 700; color: var(--rank); font-size: 15px; width: 56px; }
 
 .site-name { font-size: 16px; font-weight: 700; color: var(--ink); text-decoration: none; }
 .site-name:hover { color: var(--purple); text-decoration: underline; }
@@ -125,7 +194,7 @@ h1 {
 
 .badge {
   background: var(--purple-bg);
-  color: #5148cf;
+  color: var(--purple-ink);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .4px;
@@ -151,9 +220,9 @@ h1 {
   white-space: nowrap;
 }
 
-.pill.yes { background: #d7f5e4; color: #0a7d43; }
-.pill.no { background: #fde2e2; color: #c62828; }
-.pill.partial { background: #fdf0d0; color: #b45309; }
+.pill.yes { background: var(--green-bg); color: var(--green-ink); }
+.pill.no { background: var(--red-bg); color: var(--red-ink); }
+.pill.partial { background: var(--orange-bg); color: var(--orange-ink); }
 
 /* Скор -------------------------------------------------------------------- */
 
@@ -167,9 +236,10 @@ h1 {
 .bar {
   display: inline-block;
   width: 230px;
+  max-width: 100%;
   height: 8px;
   border-radius: 999px;
-  background: #e9ebf1;
+  background: var(--bar-bg);
   overflow: hidden;
   vertical-align: middle;
 }
@@ -179,22 +249,35 @@ h1 {
 .fill.mid { background: var(--orange); }
 .fill.low { background: var(--red); }
 
-.legend { font-size: 13px; margin-top: 22px; line-height: 1.7; }
+.legend { font-size: 13px; margin-top: 22px; line-height: 1.7; color: var(--text); }
 .legend b { color: var(--ink); }
 
 .empty { text-align: center; color: var(--muted); padding: 32px 20px; }
 
 /* Картица продавнице ------------------------------------------------------- */
 
-.crumbs { margin-top: 26px; font-size: 14px; }
+.crumbs {
+  margin-top: 26px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
 
 .crumbs a { color: var(--purple); text-decoration: none; font-weight: 600; }
 .crumbs a:hover { text-decoration: underline; }
 
-.crumbs .sep { color: var(--muted); margin: 0 6px; }
-.crumbs .here { color: var(--ink); font-weight: 700; }
+.crumbs .sep { color: var(--muted); margin: 0 4px; }
+.crumbs .here { color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
 
-.card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); margin-top: 20px; }
+.card {
+  background: var(--surface);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-top: 20px;
+}
 
 .card-head { background: var(--teal); padding: 22px 28px; }
 
@@ -208,17 +291,17 @@ h1 {
   flex-wrap: wrap;
 }
 
-.card-url { color: #cdeee8; font-size: 14px; margin-top: 6px; }
+.card-url { color: var(--teal-sub); font-size: 14px; margin-top: 6px; }
 
 .card-body {
   padding: 24px 28px 28px;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
 }
 
 .field {
-  border: 1px solid #e8eaf0;
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 18px 12px 16px;
   text-align: center;
@@ -227,7 +310,7 @@ h1 {
   align-items: center;
 }
 
-.field-label { font-size: 13px; color: #555a70; font-weight: 600; min-height: 36px; }
+.field-label { font-size: 13px; color: var(--text); font-weight: 600; min-height: 36px; }
 .field .pill { margin: 10px 0 12px; }
 
 .evidence {
@@ -240,3 +323,109 @@ h1 {
 }
 
 .evidence:hover { text-decoration: underline; }
+
+/* Таблет ------------------------------------------------------------------ */
+
+@media (max-width: 960px) {
+  .board th, .board td { padding: 13px 14px; }
+  .bar { width: 140px; }
+  .card-body { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+
+/* Мобилни телефон --------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 14px 32px; }
+  .top { padding-top: 18px; }
+  .brand-name { font-size: 18px; }
+  .date { font-size: 13px; }
+
+  h1 { font-size: 23px; margin-top: 22px; }
+  .subtitle { font-size: 14px; }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .stat { padding: 14px 16px; border-radius: 12px; }
+  .stat-num { font-size: 24px; }
+  .stat-label { font-size: 10px; letter-spacing: .4px; }
+
+  /* Табела се на телефону приказује као читљиве картице без хоризонталног скрола */
+  .board {
+    display: block;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    margin-top: 18px;
+  }
+  .board thead { display: none; }
+  .board tbody { display: block; }
+
+  .board .group { display: block; margin: 18px 0 10px; }
+  .board .group td {
+    display: block;
+    background: transparent;
+    padding: 0 4px;
+    border: none;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .board tr.site {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .board tr.site td {
+    display: block;
+    padding: 0;
+    border: none;
+    min-width: 0;
+  }
+
+  .board tr.site td.rank { display: none; }
+  .board td.site-cell { grid-column: 1 / -1; }
+
+  .board tr.site td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .board tr.site td.score {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+  .board td.score .score-num { margin-right: 0; }
+  .board td.score .bar {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .card-head { padding: 18px 20px; }
+  .card-title { font-size: 20px; gap: 8px; }
+  .card-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 16px;
+    gap: 10px;
+  }
+  .field { padding: 14px 8px 12px; }
+}
+
+@media (max-width: 370px) {
+  .card-body { grid-template-columns: 1fr; }
+}

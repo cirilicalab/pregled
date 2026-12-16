@@ -23,6 +23,7 @@ Requires Playwright Chromium (PLAYWRIGHT_BROWSERS_PATH is honored).
 
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -42,7 +43,79 @@ except ImportError:  # optional dependency, only needed by STEALTH flows
 OUT_ROOT = Path(__file__).resolve().parent.parent / "out"
 USER_DIR = Path(__file__).resolve().parent.parent / "user"
 PROFILE_ROOT = USER_DIR / "profiles"
+IMPORT_DIR = USER_DIR / "import"
 CONTACT_PATH = USER_DIR / "contact.json"
+
+
+def installed_chrome_major():
+    try:
+        out = subprocess.check_output(["google-chrome", "--version"],
+                                      text=True, timeout=5)
+        m = re.search(r"(\d+)\.", out)
+        return int(m.group(1)) if m else None
+    except Exception:
+        return None
+
+
+def matching_saved_ua(ua_path):
+    """Saved User-Agent if its Chrome major matches installed Chrome, else None."""
+    ua_path = Path(ua_path)
+    if not ua_path.exists():
+        return None
+    saved = ua_path.read_text(encoding="utf-8").strip().strip("'\"")
+    m = re.search(r"Chrome/(\d+)", saved)
+    chrome_major = installed_chrome_major()
+    if saved and m and chrome_major and int(m.group(1)) == chrome_major:
+        return saved
+    return None
+
+
+def import_cookies(context, path, skip_clearance=False):
+    """Import Netscape-format cookies from path into a browser context."""
+    path = Path(path)
+    if not path.exists():
+        return 0
+    cookies = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) != 7:
+            continue
+        domain, _flag, cpath, secure, expires, name, value = parts
+        if skip_clearance and name == "cf_clearance":
+            continue
+        cookie = {"name": name, "value": value, "domain": domain,
+                  "path": cpath, "secure": secure.upper() == "TRUE"}
+        if expires.isdigit() and int(expires) > 0:
+            cookie["expires"] = int(expires)
+        cookies.append(cookie)
+    if cookies:
+        context.add_cookies(cookies)
+    return len(cookies)
+
+
+def export_cookies(context, page, domain_suffix, cookie_path, ua_path):
+    """Save cookies for domain_suffix (Netscape format) and the browser UA."""
+    cookie_path = Path(cookie_path)
+    ua_path = Path(ua_path)
+    cookie_path.parent.mkdir(parents=True, exist_ok=True)
+    cookies = [c for c in context.cookies()
+               if c["domain"].lstrip(".").endswith(domain_suffix)]
+    lines = ["# Netscape HTTP Cookie File"]
+    for c in cookies:
+        domain = c["domain"]
+        flag = "TRUE" if domain.startswith(".") else "FALSE"
+        secure = "TRUE" if c.get("secure") else "FALSE"
+        exp = int(c.get("expires", 0))
+        expires = str(exp) if exp > 0 else "0"
+        lines.append("\t".join([domain, flag, c.get("path", "/"),
+                                secure, expires, c["name"], c["value"]]))
+    cookie_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    ua = page.evaluate("() => navigator.userAgent")
+    ua_path.write_text(ua + "\n", encoding="utf-8")
+    return len(cookies)
 
 
 def profile_dir(store_name):
@@ -108,6 +181,57 @@ STREET_QUERY_LATIN = STREET_LATIN.split()[-1]
 SEARCH_TERMS = ["miš", "tastatura", "USB"]
 
 
+CONSENT_SELECTORS = [
+    "#onetrust-accept-btn-handler",
+    "#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll",
+    "#CybotCookiebotDialogBodyButtonAccept",
+    ".cky-btn-accept",
+    ".cookie-banner-btn-allow",
+    "dialog.cookie-banner button:has-text('Prihvati sve')",
+    "button:has-text('Prihvati sve')",
+    "button:has-text('DOZVOLI KOLAČIĆE')",
+    "a:has-text('DOZVOLI KOLAČIĆE')",
+    "button:has-text('Prihvatam sve')",
+    "button:has-text('Prihvati')",
+    "button:has-text('Prihvatam')",
+    "button:has-text('Slažem se')",
+    "button:has-text('Samo neophodni kolačići')",
+    "button:has-text('Samo neophodno')",
+    "a:has-text('Prihvati sve')",
+    "button:has-text('Accept all')",
+]
+
+
+def accept_cookies(page):
+    """Click a visible cookie-consent accept button if one is shown."""
+    for sel in CONSENT_SELECTORS:
+        try:
+            loc = page.locator(sel).first
+            if loc.count() and loc.is_visible():
+                loc.click(timeout=2500)
+                page.wait_for_timeout(1000)
+                return sel
+        except Exception:
+            continue
+    return None
+
+
+class ChromeSessionFlow:
+    """Base for persistent real-Chrome flows using user/import/ sessions."""
+
+    HEADED = True
+    PERSISTENT = True
+    CHANNEL = "chrome"
+    LOCALE = "sr-Latn"
+
+    def __init__(self):
+        self.UA = matching_saved_ua(IMPORT_DIR / f"{self.STORE_NAME}_ua.txt")
+
+    def load_session(self, context):
+        return import_cookies(
+            context, IMPORT_DIR / f"{self.STORE_NAME}_cookies.txt")
+
+
 def classify_script(text):
     """Classify visible page text as latin / cyrillic / both."""
     cyr = len(re.findall(r"[Ѐ-ӿ]", text))
@@ -153,8 +277,11 @@ class SiteRun:
     def shot(self, evidence_name, scroll_to=None):
         """Viewport screenshot with header band; registers it as evidence."""
         if scroll_to is not None:
-            scroll_to.scroll_into_view_if_needed()
-            self.page.wait_for_timeout(400)
+            try:
+                scroll_to.first.scroll_into_view_if_needed(timeout=3000)
+                self.page.wait_for_timeout(400)
+            except Exception:
+                pass
         raw = self.shots_dir / f".raw_{evidence_name}.png"
         final = self.shots_dir / f"{evidence_name}.png"
         self.page.screenshot(path=str(raw))
@@ -334,9 +461,16 @@ def run_site(flow):
                 ).apply_stealth_sync(page)
         run = SiteRun(page, flow.STORE_NAME)
         try:
+            if hasattr(flow, "load_session") and context is not None:
+                n = flow.load_session(context)
+                if n:
+                    run.notes.append(f"увезено {n} колачића из user/import/")
             # 1. Site script ----------------------------------------------
             page.goto(flow.BASE_URL, wait_until="domcontentloaded")
             page.wait_for_timeout(5000)
+            consent = accept_cookies(page)
+            if consent:
+                run.notes.append("прихваћени колачићи на почетној страни")
             script, cyr, lat = classify_script(page.inner_text("body"))
             run.shot("site_script")
             run.notes.append(f"класификација писма на основу текста почетне "

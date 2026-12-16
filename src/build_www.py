@@ -80,6 +80,9 @@ def page_start(title, css_href, analysis_date):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f111a">
 <title>{esc(title)}</title>
 <link rel="stylesheet" href="{css_href}">
 </head>
@@ -105,10 +108,10 @@ def site_row(rank, store, card, sc):
     category = CATEGORY_LABEL.get(site["category"], site["category"])
     return f"""<tr class="site">
 <td class="rank">{rank}</td>
-<td><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a> <span class="badge">{esc(category)}</span><div class="url">{esc(site["url"])}</div></td>
-<td>{pill(SCRIPT_VERDICT[card["site_script"]], PILL_MAIN)}</td>
-<td>{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
-<td class="score"><span class="score-num {tone(sc)}">{sc}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
+<td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a> <span class="badge">{esc(category)}</span><div class="url">{esc(site["url"])}</div></td>
+<td data-label="Ћирилична верзија">{pill(SCRIPT_VERDICT[card["site_script"]], PILL_MAIN)}</td>
+<td data-label="Наручивање ћирилицом">{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
+<td class="score" data-label="Скор подршке ћирилици"><span class="score-num {tone(sc)}">{sc}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
 </tr>"""
 
 
