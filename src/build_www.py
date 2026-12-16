@@ -138,6 +138,7 @@ def build_index(scored, analysis_date):
                       if cyrillic_ui_verdict(c) == "default")
     cyr_optional = sum(1 for _, c, _ in scored
                        if cyrillic_ui_verdict(c) == "optional")
+    cyr_sites = cyr_default + cyr_optional
     legend = LEGEND.format(cyr_default=cyr_default, cyr_optional=cyr_optional)
     allow_sites = sum(1 for _, c, _ in scored
                       if c["allows_cyrillic_input"] == "yes")
@@ -163,7 +164,7 @@ def build_index(scored, analysis_date):
 <p class="subtitle">Резултати аутоматизоване анализе процеса наручивања.</p>
 <section class="stats">
 <div class="stat"><div class="stat-num">{n}</div><div class="stat-label">сајтова у анализи</div></div>
-<div class="stat"><div class="stat-num">{cyr_default}</div><div class="stat-label">подразумевано на ћирилици</div></div>
+<div class="stat"><div class="stat-num">{cyr_sites}</div><div class="stat-label">сајтова са ћириличном верзијом</div></div>
 <div class="stat"><div class="stat-num">{allow_sites}</div><div class="stat-label">дозвољава ћирилицу</div></div>
 <div class="stat"><div class="stat-num">{avg}</div><div class="stat-label">просечна оцена</div></div>
 </section>
