@@ -224,7 +224,7 @@ h1 {
 .pill.no { background: var(--red-bg); color: var(--red-ink); }
 .pill.partial { background: var(--orange-bg); color: var(--orange-ink); }
 
-/* Скор -------------------------------------------------------------------- */
+/* Оцена ------------------------------------------------------------------- */
 
 .score { white-space: nowrap; }
 

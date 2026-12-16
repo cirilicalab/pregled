@@ -51,7 +51,7 @@ class Lilly(pregled.ChromeSessionFlow):
             raise UIChangedError(
                 "lilly.rs захтева налог - гост наруџба није дозвољена "
                 "('Da biste izvršili kupovinu, potrebno je kreirati korisnički "
-                "nalog'); скор карта се не може попунити без налога")
+                "nalog'); оцена се не може саставити без налога")
         raise UIChangedError("unexpected Lilly checkout behavior")
 
 

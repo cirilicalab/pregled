@@ -45,8 +45,8 @@ class Decathlon(pregled.ChromeSessionFlow):
         if "login.decathlon" in page.url or "Nemate Decathlon nalog" in body:
             raise UIChangedError(
                 "decathlon.rs захтева налог - након корпе следи Decathlon SSO "
-                "пријава (login.decathlon.net) без опције гост наруџбе; скор "
-                "карта се не може попунити без налога")
+                "пријава (login.decathlon.net) без опције гост наруџбе; оцена "
+                "се не може саставити без налога")
         raise UIChangedError(f"unexpected Decathlon checkout redirect: {page.url}")
 
 

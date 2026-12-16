@@ -359,7 +359,7 @@ DETAIL_NAMES = {"name": "име", "address": "адреса", "city name": "на�
 
 def write_md(run, scorecard):
     lines = [
-        f"# Скор карта: {scorecard['site']['name']} ({scorecard['site']['url']})",
+        f"# Оцена: {scorecard['site']['name']} ({scorecard['site']['url']})",
         "",
         f"Анализирано: {scorecard['generated_at']}",
         "",

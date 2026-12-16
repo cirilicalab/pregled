@@ -47,16 +47,16 @@ class Aliexpress:
         if "your cart is empty" in body or "cart (1)" not in body:
             raise UIChangedError(
                 "корпа госта се не чува (Your cart is empty) - наруџба на "
-                "AliExpress-у захтева пријаву; без налога скор карта се не "
-                "може поуздано попунити")
+                "AliExpress-у захтева пријаву; без налога оцена се не "
+                "може поуздано саставити")
         pregled.js_click(page, "^select all items$")
         page.wait_for_timeout(1500)
         pregled.js_click(page, "^checkout$")
         page.wait_for_timeout(10000)
         if "login" in page.url or "sign in" in page.inner_text("body")[:500].lower():
             raise UIChangedError(
-                "checkout захтева пријаву (Sign in) - скор карта се не може "
-                "поуздано попунити без налога")
+                "checkout захтева пријаву (Sign in) - оцена се не може "
+                "поуздано саставити без налога")
         raise UIChangedError(
             f"неочекиван ток после checkout: {page.url}")
 

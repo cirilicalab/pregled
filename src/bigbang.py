@@ -109,13 +109,13 @@ class Bigbang:
             run.notes.append("изабран начин плаћања: Plaćanje u gotovini (готовина)")
         else:
             run.notes.append("УПОЗОРЕЊЕ: начин плаћања није изабран (интерфејс се "
-                             "променио?) - на скор карту не утиче")
+                             "променио?) - на оцену не утиче")
         if self.choose(page, "Dostava na adresu",
                        "input[name='delivery'][value='2']"):
             run.notes.append("изабрана достава: Dostava na adresu")
         else:
             run.notes.append("УПОЗОРЕЊЕ: начин доставе није изабран (интерфејс се "
-                             "променио?) - на скор карту не утиче")
+                             "променио?) - на оцену не утиче")
 
         # (score card key, form field, Cyrillic value, Latin control value)
         fields = [("name", "name", FIRST_NAME, FIRST_NAME_LATIN),

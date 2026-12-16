@@ -47,9 +47,9 @@ VERDICT_SCORE = {"yes": 35, "partial": 20, "no": 0}
 DETAIL_SCORE = {"yes": 10, "partial": 5, "no": 0}
 
 # (доња граница, горња граница, натпис); горња граница None = без ограничења
-GROUPS = [(70, None, "Висока подршка (скор 70-100)"),
-          (40, 70, "Умерена подршка (скор 40-69)"),
-          (0, 40, "Ниска подршка (скор испод 40)")]
+GROUPS = [(70, None, "Висока подршка (оцена 70-100)"),
+          (40, 70, "Умерена подршка (оцена 40-69)"),
+          (0, 40, "Ниска подршка (оцена испод 40)")]
 
 PILL_MAIN = {"yes": "● Да", "no": "◯ Не", "partial": "◐ Делимично"}
 PILL_STORE = {"yes": "✓ Да", "no": "✗ Не", "partial": "◐ Делимично"}
@@ -58,7 +58,7 @@ LEGEND = ("<b>Ћирилични интерфејс</b> - сајт се подр
           "ћирилици (35 бодова); ако се ћирилица бира кроз избор језика/писма, "
           "одузима се 15 бодова (20 бодова). <b>Наручивање ћирилицом</b> - артикал "
           "се може наручити са уносом података на ћирилици. "
-          "<b>Скор подршке ћирилици</b> - резиме укупне подршке српској ћирилици (0-100).")
+          "<b>Оцена подршке ћирилици</b> - резиме укупне подршке српској ћирилици (0-100).")
 
 
 def esc(value):
@@ -127,7 +127,7 @@ def site_row(rank, store, card, sc):
 <td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a> <span class="badge">{esc(category)}</span><div class="url">{esc(site["url"])}</div></td>
 <td data-label="Ћирилични интерфејс">{pill(UI_VERDICT[cyrillic_ui_verdict(card)], PILL_MAIN)}</td>
 <td data-label="Наручивање ћирилицом">{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
-<td class="score" data-label="Скор подршке ћирилици"><span class="score-num {tone(sc)}">{sc}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
+<td class="score" data-label="Оцена подршке ћирилици"><span class="score-num {tone(sc)}">{sc}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
 </tr>"""
 
 
@@ -161,10 +161,10 @@ def build_index(scored, analysis_date):
 <div class="stat"><div class="stat-num">{n}</div><div class="stat-label">сајтова у анализи</div></div>
 <div class="stat"><div class="stat-num">{cyr_sites}</div><div class="stat-label">сајтова са ћирилицом</div></div>
 <div class="stat"><div class="stat-num">{allow_sites}</div><div class="stat-label">дозвољава ћирилицу</div></div>
-<div class="stat"><div class="stat-num">{avg}</div><div class="stat-label">просечан скор</div></div>
+<div class="stat"><div class="stat-num">{avg}</div><div class="stat-label">просечна оцена</div></div>
 </section>
 <table class="board">
-<thead><tr><th>#</th><th>Веб сајт</th><th>Ћирилични интерфејс</th><th>Наручивање ћирилицом</th><th>Скор подршке ћирилици</th></tr></thead>
+<thead><tr><th>#</th><th>Веб сајт</th><th>Ћирилични интерфејс</th><th>Наручивање ћирилицом</th><th>Оцена подршке ћирилици</th></tr></thead>
 <tbody>
 {chr(10).join(rows)}
 </tbody>
