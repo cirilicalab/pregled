@@ -54,9 +54,10 @@ GROUPS = [(70, None, "Висока подршка (оцена 70-100)"),
 PILL_MAIN = {"yes": "● Да", "no": "◯ Не", "partial": "◐ Делимично"}
 PILL_STORE = {"yes": "✓ Да", "no": "✗ Не", "partial": "◐ Делимично"}
 
-LEGEND = ("<b>Ћирилични интерфејс</b> - сајт се подразумевано отвара на српској "
-          "ћирилици (35 бодова); ако се ћирилица бира кроз избор језика/писма, "
-          "одузима се 15 бодова (20 бодова). <b>Наручивање ћирилицом</b> - артикал "
+LEGEND = ("<b>Ћирилични интерфејс</b> - „Да“ ({cyr_default}): сајт се подразумевано "
+          "отвара на српској ћирилици (35 бодова). „Делимично“ ({cyr_optional}): "
+          "подразумевано је латиница, а ћирилица се бира кроз избор језика/писма "
+          "(одузима се 15 бодова, тј. 20 бодова). <b>Наручивање ћирилицом</b> - артикал "
           "се може наручити са уносом података на ћирилици. "
           "<b>Оцена подршке ћирилици</b> - резиме укупне подршке српској ћирилици (0-100).")
 
@@ -133,8 +134,11 @@ def site_row(rank, store, card, sc):
 
 def build_index(scored, analysis_date):
     n = len(scored)
-    cyr_sites = sum(1 for _, c, _ in scored
-                    if cyrillic_ui_verdict(c) != "none")
+    cyr_default = sum(1 for _, c, _ in scored
+                      if cyrillic_ui_verdict(c) == "default")
+    cyr_optional = sum(1 for _, c, _ in scored
+                       if cyrillic_ui_verdict(c) == "optional")
+    legend = LEGEND.format(cyr_default=cyr_default, cyr_optional=cyr_optional)
     allow_sites = sum(1 for _, c, _ in scored
                       if c["allows_cyrillic_input"] == "yes")
     avg = round(sum(s for _, _, s in scored) / n) if n else "—"
@@ -159,7 +163,7 @@ def build_index(scored, analysis_date):
 <p class="subtitle">Резултати аутоматизоване анализе процеса наручивања.</p>
 <section class="stats">
 <div class="stat"><div class="stat-num">{n}</div><div class="stat-label">сајтова у анализи</div></div>
-<div class="stat"><div class="stat-num">{cyr_sites}</div><div class="stat-label">сајтова са ћирилицом</div></div>
+<div class="stat"><div class="stat-num">{cyr_default}</div><div class="stat-label">подразумевано на ћирилици</div></div>
 <div class="stat"><div class="stat-num">{allow_sites}</div><div class="stat-label">дозвољава ћирилицу</div></div>
 <div class="stat"><div class="stat-num">{avg}</div><div class="stat-label">просечна оцена</div></div>
 </section>
@@ -169,7 +173,7 @@ def build_index(scored, analysis_date):
 {chr(10).join(rows)}
 </tbody>
 </table>
-<p class="legend">{LEGEND}</p>
+<p class="legend">{legend}</p>
 </main>
 </body>
 </html>
