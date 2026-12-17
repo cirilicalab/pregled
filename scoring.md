@@ -29,17 +29,14 @@
   `default` (`cyrillic_ui_default == yes`), `optional` (само `cyrillic_ui_available == yes`)
   или `none`.
 
-## Рачунање оцене (`src/build_www.py`)
+## Рачунање оцене
+Оцена подршке ћирилици се креће од 0 до 100. Такође уз 100 је могуће зарадити и додатни +, дакле 100+.
 
-```
-Оцена (0–100) = UI_SCORE + VERDICT_SCORE + збир DETAIL_SCORE за три поља
-```
+Оцену рачунамо тако што кренемо од 100 поена и онда одбијамо одређен број поена за сваки недостатак сајта:
+- cyrillic_ui_available == no : -40
+- cyrillic_input_detail.name : no (-20), partial (-10)
+- cyrillic_input_detail.address : no (-20), partial (-10)
+- cyrillic_input_detail.city_name : no (-20), partial (-10)
+Уколико сајт има савршену оцену онда му се може доделити 100+ ако је cyrillic_ui_default == yes
 
-| Компонента | Бодови |
-|---|---|
-| `UI_SCORE` (ћирилични интерфејс) | `default` = 35, `optional` = 20, `none` = 0 |
-| `VERDICT_SCORE` (`allows_cyrillic_input`) | `yes` = 35, `partial` = 20, `no` = 0 |
-| `DETAIL_SCORE` (свако од три поља) | `yes` = 10, `partial` = 5, `no` = 0 |
-
-Групе на `www/index.html`: висока подршка **70–100**, умерена **40–69**, ниска **0–39**.
-Поновно генерисање HTML-а из постојећих оцена: `.venv/bin/python src/build_www.py`.
+Сајт који има cyrillic_ui_available == yes у табели има означено да му је интерфејс на ћирилици.

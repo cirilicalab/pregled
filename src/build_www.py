@@ -36,30 +36,30 @@ def cyrillic_ui_verdict(card):
 
 
 # Cyrillic UI verdict -> pill used for the "cyrillic interface" column/card.
-UI_VERDICT = {"default": "yes", "optional": "partial", "none": "no"}
+UI_VERDICT = {"default": "yes", "optional": "yes", "none": "no"}
 UI_SHORT = {"default": "подразумевано", "optional": "кроз избор језика",
             "none": "није доступно"}
 
-# Score 0-100: Cyrillic UI (35 default / 20 via switcher / 0 none)
-# + cyrillic ordering (35 / 20 / 0) + 10 for each of the three input fields.
-UI_SCORE = {"default": 35, "optional": 20, "none": 0}
-VERDICT_SCORE = {"yes": 35, "partial": 20, "no": 0}
-DETAIL_SCORE = {"yes": 10, "partial": 5, "no": 0}
+# Score 0-100: start from 100 and subtract penalties for missing support.
+# A perfect 100 with Cyrillic as the default script is displayed as "100+".
+UI_PENALTY = 40
+DETAIL_PENALTY = {"yes": 0, "partial": 10, "no": 20}
 
 # (доња граница, горња граница, натпис); горња граница None = без ограничења
-GROUPS = [(70, None, "Висока подршка (оцена 70-100)"),
+GROUPS = [(70, None, "Висока подршка (оцена 70-100+)"),
           (40, 70, "Умерена подршка (оцена 40-69)"),
           (0, 40, "Ниска подршка (оцена испод 40)")]
 
 PILL_MAIN = {"yes": "● Да", "no": "◯ Не", "partial": "◐ Делимично"}
 PILL_STORE = {"yes": "✓ Да", "no": "✗ Не", "partial": "◐ Делимично"}
 
-LEGEND = ("<b>Ћирилични интерфејс</b> - „Да“ ({cyr_default}): сајт се подразумевано "
-          "отвара на српској ћирилици (35 бодова). „Делимично“ ({cyr_optional}): "
-          "подразумевано је латиница, а ћирилица се бира кроз избор језика/писма "
-          "(одузима се 15 бодова, тј. 20 бодова). <b>Наручивање ћирилицом</b> - артикал "
-          "се може наручити са уносом података на ћирилици. "
-          "<b>Оцена подршке ћирилици</b> - резиме укупне подршке српској ћирилици (0-100).")
+LEGEND = ("<b>Ћирилични интерфејс</b> - „Да“ ({cyr_sites}): сајт има српску ћириличну "
+          "верзију ({cyr_default} се подразумевано отвара на ћирилици, {cyr_optional} "
+          "нуди избор језика/писма). Сајт без ћириличног интерфејса губи 40 бодова. "
+          "<b>Наручивање ћирилицом</b> - артикал се може наручити са уносом података на "
+          "ћирилици; за свако поље (име, адреса, град) које не прихвата ћирилицу одузима "
+          "се 20 бодова (10 за делимично). <b>Оцена подршке ћирилици</b> - креће се од "
+          "100 надоле (0–100); савршен резултат са подразумеваном ћирилицом добија 100+.")
 
 
 def esc(value):
@@ -67,11 +67,22 @@ def esc(value):
 
 
 def score(card):
-    total = (UI_SCORE[cyrillic_ui_verdict(card)] +
-             VERDICT_SCORE[card["allows_cyrillic_input"]])
-    total += sum(DETAIL_SCORE[v]
+    total = 100
+    if cyrillic_ui_verdict(card) == "none":
+        total -= UI_PENALTY
+    total -= sum(DETAIL_PENALTY[v]
                  for v in card["cyrillic_input_detail"].values())
-    return total
+    return max(0, min(100, total))
+
+
+def score_label(card, sc):
+    if sc == 100 and cyrillic_ui_verdict(card) == "default":
+        return "100+"
+    return str(sc)
+
+
+def sort_score(card, sc):
+    return sc + (1 if score_label(card, sc) == "100+" else 0)
 
 
 def tone(value):
@@ -128,7 +139,7 @@ def site_row(rank, store, card, sc):
 <td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a> <span class="badge">{esc(category)}</span><div class="url">{esc(site["url"])}</div></td>
 <td data-label="Ћирилични интерфејс">{pill(UI_VERDICT[cyrillic_ui_verdict(card)], PILL_MAIN)}</td>
 <td data-label="Наручивање ћирилицом">{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
-<td class="score" data-label="Оцена подршке ћирилици"><span class="score-num {tone(sc)}">{sc}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
+<td class="score" data-label="Оцена подршке ћирилици"><span class="score-num {tone(sc)}">{esc(score_label(card, sc))}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
 </tr>"""
 
 
@@ -139,7 +150,8 @@ def build_index(scored, analysis_date):
     cyr_optional = sum(1 for _, c, _ in scored
                        if cyrillic_ui_verdict(c) == "optional")
     cyr_sites = cyr_default + cyr_optional
-    legend = LEGEND.format(cyr_default=cyr_default, cyr_optional=cyr_optional)
+    legend = LEGEND.format(cyr_sites=cyr_sites, cyr_default=cyr_default,
+                           cyr_optional=cyr_optional)
     allow_sites = sum(1 for _, c, _ in scored
                       if c["allows_cyrillic_input"] == "yes")
     avg = round(sum(s for _, _, s in scored) / n) if n else "—"
@@ -232,7 +244,8 @@ def build_store(store, card, analysis_date):
 def main():
     cards = load_cards()
     scored = sorted(((st, c, score(c)) for st, c in cards),
-                    key=lambda t: (-t[2], t[1]["site"]["name"].lower()))
+                    key=lambda t: (-sort_score(t[1], t[2]),
+                                   t[1]["site"]["name"].lower()))
     analysis_date = (fmt_date(max(c["generated_at"] for _, c in cards))
                      if cards else "нема података")
 
