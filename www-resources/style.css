@@ -205,8 +205,6 @@ h1 {
   white-space: nowrap;
 }
 
-.badge.on-teal { background: rgba(255, 255, 255, .22); color: #fff; }
-
 /* Пилуле са пресудом ------------------------------------------------------ */
 
 .pill {
@@ -279,40 +277,91 @@ h1 {
   margin-top: 20px;
 }
 
-.card-head { background: var(--teal); padding: 22px 28px; }
-
-.card-title {
-  font-size: 24px;
-  font-weight: 800;
-  color: #fff;
+.detail-head {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 12px;
   flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--line);
 }
 
-.card-url { color: var(--teal-sub); font-size: 14px; margin-top: 6px; }
+.detail-eyebrow { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
 
-.card-body {
-  padding: 24px 28px 28px;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.field {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 18px 12px 16px;
-  text-align: center;
+.detail-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  line-height: 1.2;
 }
 
-.field-label { font-size: 13px; color: var(--text); font-weight: 600; min-height: 36px; }
-.field .pill { margin: 10px 0 8px; }
-.field-note { font-size: 11px; color: var(--muted); line-height: 1.35; margin-bottom: 10px; }
+.detail-url { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+.detail-score { font-size: 44px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.detail-score.high { color: var(--green); }
+.detail-score.mid { color: var(--orange); }
+.detail-score.low { color: var(--red); }
+
+.criteria { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+.criteria th {
+  background: var(--teal);
+  color: #fff;
+  text-align: left;
+  font-size: 12.5px;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 12px 20px;
+}
+
+.criteria td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.criteria tr.total-row td {
+  background: var(--surface-alt);
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: none;
+}
+
+.crit-name { font-weight: 600; color: var(--ink); }
+.crit-key { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.crit-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+.penalty { font-weight: 700; white-space: nowrap; }
+.penalty.neg { color: var(--red); }
+.penalty.zero { color: var(--muted); font-weight: 600; }
+
+.bonus-note {
+  margin: 18px 28px 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--green-bg);
+  color: var(--green-ink);
+  font-size: 14px;
+}
+
+.formula {
+  margin: 20px 28px 26px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: center;
+}
 
 .evidence {
   font-size: 11px;
@@ -330,7 +379,7 @@ h1 {
 @media (max-width: 960px) {
   .board th, .board td { padding: 13px 14px; }
   .bar { width: 140px; }
-  .card-body { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .criteria th, .criteria td { padding: 12px 14px; }
 }
 
 /* Мобилни телефон --------------------------------------------------------- */
@@ -417,16 +466,35 @@ h1 {
     margin-top: 6px;
   }
 
-  .card-head { padding: 18px 20px; }
-  .card-title { font-size: 20px; gap: 8px; }
-  .card-body {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 16px;
-    gap: 10px;
-  }
-  .field { padding: 14px 8px 12px; }
-}
+  .detail-head { padding: 18px 20px; }
+  .detail-title { font-size: 21px; gap: 8px; }
+  .detail-score { font-size: 36px; }
 
-@media (max-width: 370px) {
-  .card-body { grid-template-columns: 1fr; }
+  /* Табела критеријума се на телефону приказује као картице без хоризонталног скрола */
+  .criteria, .criteria tbody { display: block; }
+  .criteria thead { display: none; }
+  .criteria tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .criteria td { display: block; padding: 0; border: none; min-width: 0; }
+  .criteria td.crit-cell { grid-column: 1 / -1; }
+  .criteria td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .criteria tr.total-row { align-items: center; }
+  .criteria tr.total-row .empty-cell { display: none; }
+  .criteria tr.total-row td[data-label="Одбијени поени"] { text-align: right; }
+  .bonus-note { margin: 14px 16px 0; }
+  .formula { margin: 14px 16px 18px; font-size: 16px; }
 }

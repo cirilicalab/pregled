@@ -51,7 +51,6 @@ GROUPS = [(70, None, "Висока подршка (оцена 70-100+)"),
           (0, 40, "Ниска подршка (оцена испод 40)")]
 
 PILL_MAIN = {"yes": "● Да", "no": "◯ Не", "partial": "◐ Делимично"}
-PILL_STORE = {"yes": "✓ Да", "no": "✗ Не", "partial": "◐ Делимично"}
 
 LEGEND = ("<b>Ћирилични интерфејс</b> - „Да“ ({cyr_sites}): сајт има српску ћириличну "
           "верзију ({cyr_default} се подразумевано отвара на ћирилици, {cyr_optional} "
@@ -193,47 +192,91 @@ def build_index(scored, analysis_date):
 """
 
 
-def store_fields(card):
+def store_criteria(card):
     detail = card["cyrillic_input_detail"]
     ui = cyrillic_ui_verdict(card)
     return [
-        ("Ћирилични интерфејс", UI_VERDICT[ui], UI_SHORT[ui],
+        ("Ћирилични интерфејс", "cyrillic_ui_available",
+         card.get("cyrillic_ui_available", "yes" if ui != "none" else "no"),
+         UI_PENALTY, UI_SHORT[ui],
          card["evidence"].get("cyrillic_ui_option") or
          card["evidence"].get("site_script")),
-        ("Наручивања ћирилицом", card["allows_cyrillic_input"], "",
-         card["evidence"].get("checkout_ready")),
-        ("Име и презиме", detail["name"], "",
-         card["evidence"].get("cyrillic_name")),
-        ("Адреса", detail["address"], "",
-         card["evidence"].get("cyrillic_address")),
-        ("Град", detail["city name"], "",
-         card["evidence"].get("cyrillic_city")),
+        ("Подразумевана ћирилица", "cyrillic_ui_default",
+         card.get("cyrillic_ui_default", "yes" if ui == "default" else "no"),
+         0, "", card["evidence"].get("site_script")),
+        ("Име и презиме", "cyrillic_input_detail.name", detail["name"],
+         20, "", card["evidence"].get("cyrillic_name")),
+        ("Адреса", "cyrillic_input_detail.address", detail["address"],
+         20, "", card["evidence"].get("cyrillic_address")),
+        ("Град", "cyrillic_input_detail.city name", detail["city name"],
+         20, "", card["evidence"].get("cyrillic_city")),
     ]
 
 
-def build_store(store, card, analysis_date):
+def deduction(verdict, full_penalty):
+    return DETAIL_PENALTY[verdict] * full_penalty // 20
+
+
+def build_store(store, card, sc, analysis_date):
     site = card["site"]
     category = CATEGORY_LABEL.get(site["category"], site["category"])
-    fields = []
-    for label, verdict, note, rel in store_fields(card):
+    rows = []
+    penalties = []
+    for label, key, verdict, full_penalty, note, rel in store_criteria(card):
+        pts = deduction(verdict, full_penalty)
+        if pts:
+            penalties.append(pts)
+        pts_text = f"-{pts}" if pts else "0"
+        pts_cls = "neg" if pts else "zero"
+        sub = f'<div class="crit-note">{esc(note)}</div>' if note else ""
         link = (f'<a class="evidence" href="{esc(rel)}" target="_blank">'
                 f'Снимак екрана ↗</a>' if rel else "")
-        sub = f'<div class="field-note">{esc(note)}</div>' if note else ""
-        fields.append(
-            f'<div class="field"><div class="field-label">{esc(label)}</div>'
-            f'{pill(verdict, PILL_STORE)}{sub}{link}</div>')
+        rows.append(f"""<tr>
+<td class="crit-cell" data-label="Критеријум"><div class="crit-name">{esc(label)}</div><div class="crit-key">{esc(key)}</div></td>
+<td data-label="Резултат">{pill(verdict, PILL_MAIN)}{sub}</td>
+<td data-label="Одбијени поени"><span class="penalty {pts_cls}">{pts_text}</span></td>
+<td data-label="Снимак екрана">{link}</td>
+</tr>""")
+    total_deduction = sum(penalties)
+    total_text = f"-{total_deduction}" if total_deduction else "0"
+    total_cls = "neg" if total_deduction else "zero"
+    rows.append(f"""<tr class="total-row">
+<td data-label="Критеријум">Укупни одбитак</td>
+<td class="empty-cell"></td>
+<td data-label="Одбијени поени"><span class="penalty {total_cls}">{total_text}</span></td>
+<td class="empty-cell"></td>
+</tr>""")
+
+    label = score_label(card, sc)
+    bonus = ""
+    if label == "100+":
+        bonus = ('<p class="bonus-note"><b>Зашто 100+?</b> Сајт има савршен резултат '
+                 '(100) и подразумевано се отвара на српској ћирилици (више од 80% '
+                 'ћириличних слова на почетној страници), па добија ознаку 100+.</p>')
+    formula_terms = " - ".join(str(p) for p in penalties) if penalties else "0"
+    formula = f"Оцена = 100 - {formula_terms} = {esc(label)}"
+
     return page_start(f"Пројекат Преглед — {site['name']}",
                       "../style.css", analysis_date) + f"""
 <main class="wrap">
 <nav class="crumbs"><a href="../index.html">← Главни приказ</a><span class="sep">/</span><span class="here">{esc(site["name"])}</span></nav>
 <section class="card">
-<div class="card-head">
-<div class="card-title">{esc(site["name"])} <span class="badge on-teal">{esc(category)}</span></div>
-<div class="card-url">{esc(site["url"])}</div>
+<div class="detail-head">
+<div class="detail-heading">
+<div class="detail-eyebrow">Процена нивоа подршке за ћирилицу</div>
+<h1 class="detail-title">{esc(site["name"])} <span class="badge">{esc(category)}</span></h1>
+<div class="detail-url">{esc(site["url"])}</div>
 </div>
-<div class="card-body">
-{chr(10).join(fields)}
+<div class="detail-score {tone(sc)}">{esc(label)}</div>
 </div>
+<table class="criteria">
+<thead><tr><th>Критеријум</th><th>Резултат</th><th>Одбијени поени</th><th>Снимак екрана</th></tr></thead>
+<tbody>
+{chr(10).join(rows)}
+</tbody>
+</table>
+{bonus}
+<div class="formula">{formula}</div>
 </section>
 </main>
 </body>
@@ -256,7 +299,7 @@ def main():
 
     (WWW_DIR / "index.html").write_text(
         build_index(scored, analysis_date), encoding="utf-8")
-    for store, card, _ in scored:
+    for store, card, sc in scored:
         store_dir = WWW_DIR / store
         store_dir.mkdir(parents=True, exist_ok=True)
         for rel in card["evidence"].values():
@@ -266,7 +309,7 @@ def main():
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src, dst)
         (store_dir / "index.html").write_text(
-            build_store(store, card, analysis_date), encoding="utf-8")
+            build_store(store, card, sc, analysis_date), encoding="utf-8")
 
     print(f"www generated: {WWW_DIR} ({len(scored)} stores)")
 
