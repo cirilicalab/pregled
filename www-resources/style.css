@@ -132,6 +132,7 @@ h1 {
   border-radius: 14px;
   padding: 18px 22px;
   box-shadow: var(--shadow);
+  text-align: center;
 }
 
 .stat-num { font-size: 28px; font-weight: 800; color: var(--ink); }

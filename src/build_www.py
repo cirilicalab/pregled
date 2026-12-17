@@ -115,7 +115,7 @@ def page_start(title, css_href, analysis_date):
 </head>
 <body>
 <header class="top"><div class="wrap top-row">
-<div class="brand"><span class="logo"></span><span class="brand-name">Пројекат Преглед</span></div>
+<div class="brand"><span class="logo"></span><span class="brand-name">Ћирилица и интернет продавнице</span></div>
 <div class="date">Последња анализа: {esc(analysis_date)}.</div>
 </div></header>
 """
@@ -132,10 +132,9 @@ def load_cards():
 
 def site_row(rank, store, card, sc):
     site = card["site"]
-    category = CATEGORY_LABEL.get(site["category"], site["category"])
     return f"""<tr class="site">
 <td class="rank">{rank}</td>
-<td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a> <span class="badge">{esc(category)}</span><div class="url">{esc(site["url"])}</div></td>
+<td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a><div class="url">{esc(site["url"])}</div></td>
 <td data-label="Ћирилични интерфејс">{pill(UI_VERDICT[cyrillic_ui_verdict(card)], PILL_MAIN)}</td>
 <td data-label="Наручивање ћирилицом">{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
 <td class="score" data-label="Оцена подршке ћирилици"><span class="score-num {tone(sc)}">{esc(score_label(card, sc))}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
@@ -169,14 +168,14 @@ def build_index(scored, analysis_date):
     if not rows:
         rows.append('<tr><td class="empty" colspan="5">Нема резултата анализе.</td></tr>')
 
-    return page_start("Пројекат Преглед", "style.css", analysis_date) + f"""
+    return page_start("Ћирилица и интернет продавнице", "style.css", analysis_date) + f"""
 <main class="wrap">
-<h1>Подршка ћирилици на српским сајтовима за куповину</h1>
+<h1>Подршка за ћирилицу на српским сајтовима за куповину</h1>
 <p class="subtitle">Резултати аутоматизоване анализе процеса наручивања.</p>
 <section class="stats">
-<div class="stat"><div class="stat-num">{n}</div><div class="stat-label">сајтова у анализи</div></div>
-<div class="stat"><div class="stat-num">{cyr_sites}</div><div class="stat-label">сајтова са ћириличном верзијом</div></div>
-<div class="stat"><div class="stat-num">{allow_sites}</div><div class="stat-label">дозвољава ћирилицу</div></div>
+<div class="stat"><div class="stat-num">{n}</div><div class="stat-label">укупно продавница</div></div>
+<div class="stat"><div class="stat-num">{cyr_sites}</div><div class="stat-label">ћирилични интерфејс</div></div>
+<div class="stat"><div class="stat-num">{allow_sites}</div><div class="stat-label">наручивање ћирилицом</div></div>
 <div class="stat"><div class="stat-num">{avg}</div><div class="stat-label">просечна оцена</div></div>
 </section>
 <table class="board">
@@ -256,7 +255,7 @@ def build_store(store, card, sc, analysis_date):
     formula_terms = " - ".join(str(p) for p in penalties) if penalties else "0"
     formula = f"Оцена = 100 - {formula_terms} = {esc(label)}"
 
-    return page_start(f"Пројекат Преглед — {site['name']}",
+    return page_start(f"{site['name']} — Ћирилица и интернет продавнице",
                       "../style.css", analysis_date) + f"""
 <main class="wrap">
 <nav class="crumbs"><a href="../index.html">← Главни приказ</a><span class="sep">/</span><span class="here">{esc(site["name"])}</span></nav>
