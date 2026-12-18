@@ -37,8 +37,6 @@ def cyrillic_ui_verdict(card):
 
 # Cyrillic UI verdict -> pill used for the "cyrillic interface" column/card.
 UI_VERDICT = {"default": "yes", "optional": "yes", "none": "no"}
-UI_SHORT = {"default": "подразумевано", "optional": "кроз избор језика",
-            "none": "није доступно"}
 
 # Score 0-100: start from 100 and subtract penalties for missing support.
 # A perfect 100 with Cyrillic as the default script is displayed as "100+".
@@ -195,20 +193,17 @@ def store_criteria(card):
     detail = card["cyrillic_input_detail"]
     ui = cyrillic_ui_verdict(card)
     return [
-        ("Ћирилични интерфејс", "cyrillic_ui_available",
+        ("Ћирилични интерфејс",
          card.get("cyrillic_ui_available", "yes" if ui != "none" else "no"),
-         UI_PENALTY, UI_SHORT[ui],
+         UI_PENALTY,
          card["evidence"].get("cyrillic_ui_option") or
          card["evidence"].get("site_script")),
-        ("Подразумевана ћирилица", "cyrillic_ui_default",
+        ("Подразумевана ћирилица",
          card.get("cyrillic_ui_default", "yes" if ui == "default" else "no"),
-         0, "", card["evidence"].get("site_script")),
-        ("Име и презиме", "cyrillic_input_detail.name", detail["name"],
-         20, "", card["evidence"].get("cyrillic_name")),
-        ("Адреса", "cyrillic_input_detail.address", detail["address"],
-         20, "", card["evidence"].get("cyrillic_address")),
-        ("Град", "cyrillic_input_detail.city name", detail["city name"],
-         20, "", card["evidence"].get("cyrillic_city")),
+         0, card["evidence"].get("site_script")),
+        ("Име и презиме", detail["name"], 20, card["evidence"].get("cyrillic_name")),
+        ("Адреса", detail["address"], 20, card["evidence"].get("cyrillic_address")),
+        ("Град", detail["city name"], 20, card["evidence"].get("cyrillic_city")),
     ]
 
 
@@ -221,18 +216,17 @@ def build_store(store, card, sc, analysis_date):
     category = CATEGORY_LABEL.get(site["category"], site["category"])
     rows = []
     penalties = []
-    for label, key, verdict, full_penalty, note, rel in store_criteria(card):
+    for label, verdict, full_penalty, rel in store_criteria(card):
         pts = deduction(verdict, full_penalty)
         if pts:
             penalties.append(pts)
         pts_text = f"-{pts}" if pts else "0"
         pts_cls = "neg" if pts else "zero"
-        sub = f'<div class="crit-note">{esc(note)}</div>' if note else ""
         link = (f'<a class="evidence" href="{esc(rel)}" target="_blank">'
                 f'Снимак екрана ↗</a>' if rel else "")
         rows.append(f"""<tr>
-<td class="crit-cell" data-label="Критеријум"><div class="crit-name">{esc(label)}</div><div class="crit-key">{esc(key)}</div></td>
-<td data-label="Резултат">{pill(verdict, PILL_MAIN)}{sub}</td>
+<td class="crit-cell" data-label="Критеријум"><span class="crit-name">{esc(label)}</span></td>
+<td data-label="Резултат">{pill(verdict, PILL_MAIN)}</td>
 <td data-label="Одбијени поени"><span class="penalty {pts_cls}">{pts_text}</span></td>
 <td data-label="Снимак екрана">{link}</td>
 </tr>""")
@@ -250,8 +244,8 @@ def build_store(store, card, sc, analysis_date):
     bonus = ""
     if label == "100+":
         bonus = ('<p class="bonus-note"><b>Зашто 100+?</b> Сајт има савршен резултат '
-                 '(100) и подразумевано се отвара на српској ћирилици (више од 80% '
-                 'ћириличних слова на почетној страници), па добија ознаку 100+.</p>')
+                 '(100) и подразумевано се отвара на српској ћирилици те добија '
+                 'ознаку 100+.</p>')
     formula_terms = " - ".join(str(p) for p in penalties) if penalties else "0"
     formula = f"Оцена = 100 - {formula_terms} = {esc(label)}"
 
