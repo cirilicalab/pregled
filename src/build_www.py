@@ -137,9 +137,9 @@ def site_row(rank, store, card, sc):
     return f"""<tr class="site">
 <td class="rank">{rank}</td>
 <td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a><div class="url"><a href="{esc(site_href(site["url"]))}" target="_blank" rel="noopener noreferrer">{esc(site["url"])}</a></div></td>
-<td data-label="Ћирилични интерфејс">{pill(UI_VERDICT[cyrillic_ui_verdict(card)], PILL_MAIN)}</td>
-<td data-label="Наручивање ћирилицом">{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
-<td class="score" data-label="Оцена подршке ћирилици"><span class="score-num {tone(sc)}">{esc(score_label(card, sc))}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
+<td data-label="Ћирилични интерфејс" data-short="Интерфејс">{pill(UI_VERDICT[cyrillic_ui_verdict(card)], PILL_MAIN)}</td>
+<td data-label="Наручивање ћирилицом" data-short="Наручивање">{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
+<td class="score" data-label="Оцена подршке ћирилици" data-short="Оцена"><span class="score-num {tone(sc)}">{esc(score_label(card, sc))}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
 </tr>"""
 
 
@@ -176,8 +176,8 @@ def build_index(scored, analysis_date):
 <p class="subtitle">Резултати аутоматизоване анализе процеса наручивања.</p>
 <section class="stats">
 <div class="stat"><div class="stat-num">{n}</div><div class="stat-label">укупно продавница</div></div>
-<div class="stat"><div class="stat-num">{cyr_sites}</div><div class="stat-label">ћирилични интерфејс</div></div>
-<div class="stat"><div class="stat-num">{allow_sites}</div><div class="stat-label">наручивање ћирилицом</div></div>
+<div class="stat"><div class="stat-num">{cyr_sites}</div><div class="stat-label" data-short="интерфејс"><span>ћирилични интерфејс</span></div></div>
+<div class="stat"><div class="stat-num">{allow_sites}</div><div class="stat-label" data-short="наручивање"><span>наручивање ћирилицом</span></div></div>
 <div class="stat"><div class="stat-num">{avg}</div><div class="stat-label">просечна оцена</div></div>
 </section>
 <table class="board">

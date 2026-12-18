@@ -457,6 +457,10 @@ h1 {
     margin-bottom: 5px;
   }
 
+  .board tr.site td[data-short]::before { content: attr(data-short); }
+  .stat-label[data-short] span { display: none; }
+  .stat-label[data-short]::after { content: attr(data-short); }
+
   .board tr.site td.score {
     grid-column: 1 / -1;
     white-space: normal;
