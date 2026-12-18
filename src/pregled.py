@@ -287,6 +287,39 @@ def detect_cyrillic_ui(page, script, cyr, lat):
     return False, "no", "подразумевано латиница; ћирилична верзија није понудђена"
 
 
+def enable_cyrillic_ui(page, run):
+    """Switch a bilingual site to Cyrillic before the checkout walk.
+
+    Captures cyrillic_ui_option on the actual Cyrillic page rather than the
+    Latin landing page with a switcher.
+    """
+    selectors = CYRILLIC_SWITCHER_SELECTORS + ["button.lang-switch"]
+    for sel in selectors:
+        loc = page.locator(sel).first
+        try:
+            if not loc.count() or not loc.is_visible():
+                continue
+            label = (loc.inner_text() or "").strip()
+            href = loc.get_attribute("href") or ""
+            if href:
+                loc.click()
+                page.wait_for_load_state("domcontentloaded")
+                page.wait_for_timeout(4000)
+            elif label.lower() not in ("latinica", "латиница"):
+                loc.click()
+                page.wait_for_timeout(2000)
+            accept_cookies(page)
+            _, cyr, lat = classify_script(page.inner_text("body"))
+            run.notes.append(
+                f"пре наручбенице изабрана ћирилица ({label or sel}): "
+                f"{cyr} ћириличних / {lat} латиничних слова")
+            run.shot("cyrillic_ui_option")
+            return True
+        except Exception as e:
+            run.notes.append(f"избор ћирилице није успео ({sel}): {e}")
+    return False
+
+
 def cyrillic_ui_verdict(card):
     """'default' (lands on Cyrillic) | 'optional' (switcher) | 'none'."""
     if "cyrillic_ui_default" in card or "cyrillic_ui_available" in card:
@@ -299,21 +332,70 @@ def cyrillic_ui_verdict(card):
             "latin": "none"}[card["site_script"]]
 
 
-def annotate(raw_path, final_path, evidence_name, url):
+def _load_font(size):
+    try:
+        return ImageFont.truetype(str(DEJAVU_DIR / "DejaVuSans.ttf"), size)
+    except OSError:
+        return ImageFont.load_default()
+
+
+def _problem_lines(draw, problem, width):
+    font = _load_font(18)
+    words = f"Проблем: {problem}".split()
+    lines, cur = [], ""
+    for word in words:
+        trial = f"{cur} {word}".strip()
+        if cur and draw.textlength(trial, font=font) > width - 32:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = trial
+    if cur:
+        lines.append(cur)
+    return lines, font
+
+
+def draw_problem(img, boxes=(), problem=None, header=70):
+    """Insert a Cyrillic problem callout under the header and red field boxes.
+
+    boxes are viewport-relative (x, y, width, height) tuples below `header`.
+    """
+    img = img.convert("RGB")
+    lines, font = (_problem_lines(ImageDraw.Draw(img), problem, img.width)
+                   if problem else ([], None))
+    extra = len(lines) * 24 + 16 if lines else 0
+    if not extra and not boxes:
+        return img
+    out = Image.new("RGB", (img.width, img.height + extra), "white")
+    out.paste(img.crop((0, 0, img.width, header)), (0, 0))
+    out.paste(img.crop((0, header, img.width, img.height)), (0, header + extra))
+    draw = ImageDraw.Draw(out)
+    if lines:
+        draw.rectangle((0, header, out.width, header + extra), fill="#fde2e2")
+        y = header + 8
+        for line in lines:
+            draw.text((16, y), line, fill="#b91c1c", font=font)
+            y += 24
+    for x, y, w, h in boxes:
+        draw.rectangle((max(0, x - 3), header + extra + y - 3,
+                        min(out.width - 1, x + w + 3),
+                        min(out.height - 1, header + extra + y + h + 3)),
+                       outline="#e03131", width=4)
+    return out
+
+
+def annotate(raw_path, final_path, evidence_name, url, boxes=(), problem=None):
     """Add the required header (url, date/time, evidence name) above a screenshot."""
     img = Image.open(raw_path).convert("RGB")
     band = 70
     out = Image.new("RGB", (img.width, img.height + band), "white")
     out.paste(img, (0, band))
     draw = ImageDraw.Draw(out)
-    try:
-        font = ImageFont.truetype(str(DEJAVU_DIR / "DejaVuSans.ttf"), 20)
-    except OSError:
-        font = ImageFont.load_default()
+    font = _load_font(20)
     stamp = datetime.now().astimezone().isoformat(sep=" ", timespec="seconds")
     draw.text((12, 8), f"Evidence: {evidence_name}", fill="black", font=font)
     draw.text((12, 38), f"{url}  |  {stamp}", fill="black", font=font)
-    out.save(final_path)
+    draw_problem(out, boxes=boxes, problem=problem, header=band).save(final_path)
 
 
 class SiteRun:
@@ -327,7 +409,7 @@ class SiteRun:
         self.evidence = {}
         self.notes = []
 
-    def shot(self, evidence_name, scroll_to=None):
+    def shot(self, evidence_name, scroll_to=None, highlight=None, problem=None):
         """Viewport screenshot with header band; registers it as evidence."""
         if scroll_to is not None:
             try:
@@ -335,10 +417,19 @@ class SiteRun:
                 self.page.wait_for_timeout(400)
             except Exception:
                 pass
+        boxes = []
+        if highlight is not None:
+            try:
+                bb = highlight.first.bounding_box(timeout=3000)
+                if bb:
+                    boxes.append((bb["x"], bb["y"], bb["width"], bb["height"]))
+            except Exception:
+                pass
         raw = self.shots_dir / f".raw_{evidence_name}.png"
         final = self.shots_dir / f"{evidence_name}.png"
         self.page.screenshot(path=str(raw))
-        annotate(raw, final, evidence_name, self.page.url)
+        annotate(raw, final, evidence_name, self.page.url,
+                 boxes=boxes, problem=problem)
         raw.unlink()
         rel = f"screenshots/{evidence_name}.png"
         self.evidence[evidence_name] = rel
@@ -525,6 +616,12 @@ def run_site(flow):
                     run.notes.append(f"увезено {n} колачића из user/import/")
             # 1. Site script ----------------------------------------------
             page.goto(flow.BASE_URL, wait_until="domcontentloaded")
+            if getattr(flow, "PERSISTENT", False):
+                try:
+                    page.evaluate("() => localStorage.clear()")
+                    page.reload(wait_until="domcontentloaded")
+                except Exception:
+                    pass
             page.wait_for_timeout(5000)
             consent = accept_cookies(page)
             if consent:
@@ -536,6 +633,8 @@ def run_site(flow):
             ui_default, ui_available, ui_note = detect_cyrillic_ui(
                 page, script, cyr, lat)
             run.notes.append(f"ћирилични интерфејс: {ui_note}")
+            if ui_available == "yes" and not ui_default:
+                enable_cyrillic_ui(page, run)
 
             # 2. Site-specific checkout walk -------------------------------
             checks = flow.run(run)

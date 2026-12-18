@@ -28,8 +28,6 @@ class MalaSrpskaProdavnica:
     BASE_URL = "https://www.malasrpskaprodavnica.com"
 
     def open_checkout(self, page, run):
-        page.goto(self.BASE_URL, wait_until="domcontentloaded")
-        page.wait_for_timeout(4000)
         pregled.accept_cookies(page)
         langs = page.locator(".languages li.language-li")
         if langs.count():
@@ -38,26 +36,26 @@ class MalaSrpskaProdavnica:
             run.notes.append(
                 "избор језика у заглављу: " + ", ".join(options)
                 + " (подразумевано 'Srb' = sr-Latn; 'Срп' = ?lang=sr)")
-            run.shot("cyrillic_ui_option", scroll_to=langs.first)
-        href = page.evaluate("""() => {
-          const a = Array.from(document.querySelectorAll('a[href*="item.jsp"]'))
-            .find(a => a.offsetParent);
+        href = page.evaluate(r"""() => {
+          const links = Array.from(document.querySelectorAll(
+            'a[href*="item.jsp"], a[href*="/item"]'));
+          const a = links.find(a => a.offsetParent && /item(\.jsp)?(\?.*)?$/.test(a.href));
           return a ? a.href : null;
         }""")
         if not href:
-            raise UIChangedError("no item.jsp product links found")
+            raise UIChangedError("no item product links found")
         page.goto(href, wait_until="domcontentloaded")
         page.wait_for_timeout(4000)
-        add = page.locator("button:has-text('Dodaj u korpu'):visible").first
+        add = page.locator("button.btn-buy:visible").first
         if not add.count():
-            raise UIChangedError("'Dodaj u korpu' button not found")
+            raise UIChangedError("add-to-cart button not found")
         add.click()
         page.wait_for_timeout(4000)
         page.goto(f"{self.BASE_URL}/shoppingCart", wait_until="domcontentloaded")
         page.wait_for_timeout(4000)
-        kasa = page.locator("button.btn-buy:has-text('Idem na kasu'):visible").first
+        kasa = page.locator("button.btn-buy:visible").first
         if not kasa.count():
-            raise UIChangedError("cart is empty or 'Idem na kasu' not found")
+            raise UIChangedError("cart is empty or checkout button not found")
         kasa.click()
         page.wait_for_selector("#name:visible", timeout=15000)
         page.wait_for_function(
@@ -169,7 +167,11 @@ class MalaSrpskaProdavnica:
         if not cyr_listed:
             raise UIChangedError("UI changed: Cyrillic city query returned no "
                                  "suggestions while Latin control passed")
-        run.shot("cyrillic_city", scroll_to=page.locator("#city"))
+        city_field = page.locator("#city")
+        run.shot("cyrillic_city", scroll_to=city_field,
+                 highlight=None if cyr_listed else city_field,
+                 problem=None if cyr_listed else
+                 f"Претрага града за „{CITY}“ на ћирилици не враћа резултате.")
 
         # Selecting a suggestion writes the Latin label into #city.
         picked = self.select_city(page, CITY, prefer=prefer)
@@ -203,19 +205,29 @@ class MalaSrpskaProdavnica:
         checks = {
             "name": values["#name"] == FIRST_NAME
                     and values["#surname"] == LAST_NAME
-                    and not any(k in bad for k in ("name", "surname", "ime", "prezime")),
+                    and not any(k in bad for k in ("name", "surname", "ime",
+                                                   "prezime", "име", "презиме")),
             "address": values["#address"] == f"{STREET} {STREET_NO}"
-                       and not any(k in bad for k in ("address", "adres", "ulic")),
+                       and not any(k in bad for k in ("address", "adres", "ulic",
+                                                      "адрес", "улиц")),
             "city name": bool(picked and city_id) and zip_kept == ZIP
-                         and not any(k in bad for k in ("city", "grad")),
+                         and not any(k in bad for k in ("city", "grad", "град")),
         }
-        run.shot("cyrillic_name", scroll_to=page.locator("#surname"))
-        run.shot("cyrillic_address", scroll_to=page.locator("#address"))
+        name_field = page.locator("#surname")
+        addr_field = page.locator("#address")
+        run.shot("cyrillic_name", scroll_to=name_field,
+                 highlight=None if checks["name"] else name_field,
+                 problem=None if checks["name"] else
+                 "Име и презиме на ћирилици нису прихваћени.")
+        run.shot("cyrillic_address", scroll_to=addr_field,
+                 highlight=None if checks["address"] else addr_field,
+                 problem=None if checks["address"] else
+                 "Адреса на ћирилици није прихваћена.")
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))
         run.shot("checkout_ready",
-                 scroll_to=page.locator("button.g-recaptcha:has-text('Naručujem')"))
+                 scroll_to=page.locator("button.g-recaptcha:visible").first)
         run.notes.append("дугме 'Naručujem' штити reCAPTCHA v3; заустављено пре "
                          "слања - наруџба НИЈЕ послата")
         return checks

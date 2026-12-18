@@ -113,18 +113,27 @@ class Vitapur(pregled.ChromeSessionFlow):
             match.click()
             page.wait_for_timeout(1000)
             return labels, True
-        page.keyboard.press("Escape")
         return labels, bool(labels)
 
     @staticmethod
     def submit(page):
-        btn = page.get_by_text("DALJE NA IZBOR PLAĆANJA", exact=False).first
+        btn = page.get_by_text("DALJE NA IZBOR PLAĆANJA", exact=False).or_(
+            page.get_by_text("ДАЉЕ НА ИЗБОР ПЛАЋАЊА", exact=False)).first
         if not btn.count():
             raise UIChangedError("'DALJE NA IZBOR PLAĆANJA' button not found")
         btn.scroll_into_view_if_needed()
         btn.click()
-        page.wait_for_timeout(6000)
-        return "4. Način plaćanja" in page.inner_text("body")
+        page.wait_for_timeout(1000)
+        try:
+            page.wait_for_function(
+                "() => { const b = document.querySelector('.loading-bar'); "
+                "return !b || b.offsetParent === null || "
+                "getComputedStyle(b).display === 'none'; }", timeout=20000)
+        except Exception:
+            pass
+        page.wait_for_timeout(2000)
+        body = page.inner_text("body")
+        return "4. Način plaćanja" in body or "4. Начин плаћања" in body
 
     def run(self, run):
         page = run.page
@@ -146,13 +155,23 @@ class Vitapur(pregled.ChromeSessionFlow):
                          "отворен корак 'Način plaćanja'")
         self.open_checkout(page)
 
-        # 2. Cyrillic test.
+        # 2. Cyrillic test. Note: /checkout/onepage/ does not load cyrillic.js,
+        # so Vitapur renders the checkout form in Latin even with Cyrillic on.
+        run.notes.append("страница /checkout/onepage/ не учитава cyrillic.js "
+                         "и приказује форму на латиници")
         self.fill_fields(page, FIRST_NAME, LAST_NAME, ADDRESS)
+        city_field = page.locator(".select-autocomplete-container").first
         cyr_labels, _ = self.pick_city(page, CITY)
         run.notes.append(
             f"препознавање града {CITY!r} (shippingPosts): "
             + (f"пронађено {cyr_labels!r}" if cyr_labels else
                "нема резултата (празна листа - само латинични називи градова)"))
+        run.shot("cyrillic_city", scroll_to=city_field, highlight=city_field,
+                 problem=None if cyr_labels else
+                 f"Град није могуће изабрати на ћирилици: претрага за „{CITY}“ "
+                 "не враћа резултате, па се град мора изабрати на латиници.")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(400)
         _, picked = self.pick_city(page, ZIP, pick_zip=ZIP)
         if not picked:
             raise UIChangedError("postcode selection failed in Cyrillic test")
@@ -160,11 +179,20 @@ class Vitapur(pregled.ChromeSessionFlow):
         run.notes.append(
             f"град/поштански број изабран из латиничне листе ({ZIP} / {CITY_CONTROL})")
 
-        run.shot("cyrillic_name", scroll_to=page.locator("#billing\\:lastname"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("#billing\\:street1"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator(".select-autocomplete-container").first)
+        name_field = page.locator("#billing\\:lastname")
+        addr_field = page.locator("#billing\\:street1")
+        pre_errors = pregled.field_errors(page)
+        pre_bad = " | ".join(f"{h} {m}" for h, m in pre_errors).lower()
+        name_bad = any(k in pre_bad for k in ("firstname", "lastname", "ime",
+                                              "prezime", "име", "презиме"))
+        addr_bad = any(k in pre_bad for k in ("street", "ulic", "adres",
+                                              "улиц", "адрес"))
+        run.shot("cyrillic_name", scroll_to=name_field,
+                 highlight=name_field if name_bad else None,
+                 problem="Име и презиме на ћирилици нису прихваћени." if name_bad else None)
+        run.shot("cyrillic_address", scroll_to=addr_field,
+                 highlight=addr_field if addr_bad else None,
+                 problem="Адреса на ћирилици није прихваћена." if addr_bad else None)
 
         advanced = self.submit(page)
         errors = pregled.field_errors(page)
@@ -176,9 +204,10 @@ class Vitapur(pregled.ChromeSessionFlow):
             return any(k in bad for k in keys)
 
         checks = {
-            "name": advanced and not rejected("firstname", "lastname", "ime",
-                                              "prezime"),
-            "address": advanced and not rejected("street", "ulic", "adres"),
+            "name": advanced and not name_bad and not rejected(
+                "firstname", "lastname", "ime", "prezime", "име", "презиме"),
+            "address": advanced and not addr_bad and not rejected(
+                "street", "ulic", "adres", "улиц", "адрес"),
             # City must be chosen from a Latin-only dropdown (Cyrillic city
             # search returns no Cyrillic city names).
             "city name": False,
@@ -187,7 +216,8 @@ class Vitapur(pregled.ChromeSessionFlow):
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))
         run.shot("checkout_ready",
-                 scroll_to=page.get_by_text("ZAVRŠITE KUPOVINU", exact=False).last)
+                 scroll_to=page.get_by_text("ZAVRŠITE KUPOVINU", exact=False).or_(
+                     page.get_by_text("ЗАВРШИТЕ КУПОВИНУ", exact=False)).last)
         run.notes.append("заустављено пре 'ZAVRŠITE KUPOVINU' - наруџба НИЈЕ послата")
         return checks
 
