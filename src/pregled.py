@@ -543,8 +543,10 @@ def field_errors(page, root_selector="body"):
           const vis = el => el.offsetParent !== null;
           const errs = [];
           const rootEl = document.querySelector(root) || document.body;
-          for (const el of rootEl.querySelectorAll(
-            '[class*=error], [role=alert]')) {
+          const sel = '[class*=error i], [class*=invalid i], ' +
+                      '[class*=not-valid i], [role=alert]';
+          for (const el of rootEl.querySelectorAll(sel)) {
+            if (el.querySelector(sel)) continue;
             const t = (el.innerText || '').trim();
             if (!t || !vis(el) || t.length > 200) continue;
             let cur = el, input = null;

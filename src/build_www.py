@@ -63,6 +63,10 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
+def site_href(url):
+    return url if url.startswith(("http://", "https://")) else f"https://{url}"
+
+
 def score(card):
     total = 100
     if cyrillic_ui_verdict(card) == "none":
@@ -132,7 +136,7 @@ def site_row(rank, store, card, sc):
     site = card["site"]
     return f"""<tr class="site">
 <td class="rank">{rank}</td>
-<td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a><div class="url">{esc(site["url"])}</div></td>
+<td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a><div class="url"><a href="{esc(site_href(site["url"]))}" target="_blank" rel="noopener noreferrer">{esc(site["url"])}</a></div></td>
 <td data-label="Ћирилични интерфејс">{pill(UI_VERDICT[cyrillic_ui_verdict(card)], PILL_MAIN)}</td>
 <td data-label="Наручивање ћирилицом">{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
 <td class="score" data-label="Оцена подршке ћирилици"><span class="score-num {tone(sc)}">{esc(score_label(card, sc))}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
@@ -258,7 +262,7 @@ def build_store(store, card, sc, analysis_date):
 <div class="detail-heading">
 <div class="detail-eyebrow">Процена нивоа подршке за ћирилицу</div>
 <h1 class="detail-title">{esc(site["name"])} <span class="badge">{esc(category)}</span></h1>
-<div class="detail-url">{esc(site["url"])}</div>
+<div class="detail-url"><a href="{esc(site_href(site["url"]))}" target="_blank" rel="noopener noreferrer">{esc(site["url"])}</a></div>
 </div>
 <div class="detail-score {tone(sc)}">{esc(label)}</div>
 </div>
