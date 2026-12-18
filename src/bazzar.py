@@ -260,7 +260,10 @@ class Bazzar:
 
         run.shot("cyrillic_name")
         run.shot("cyrillic_address")
-        run.shot("cyrillic_city")
+        city_loc = page.locator("select[name='address[zip_city]']:visible").first
+        run.shot("cyrillic_city", scroll_to=city_loc,
+                 highlight=None if city_ok else city_loc,
+                 problem=None if city_ok else pregled.list_problem("city name"))
 
         # advance with "Koristi ovu adresu" (next logistics step, not the
         # order); validation errors surface per field

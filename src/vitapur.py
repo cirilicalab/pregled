@@ -166,10 +166,10 @@ class Vitapur(pregled.ChromeSessionFlow):
             f"препознавање града {CITY!r} (shippingPosts): "
             + (f"пронађено {cyr_labels!r}" if cyr_labels else
                "нема резултата (празна листа - само латинични називи градова)"))
-        run.shot("cyrillic_city", scroll_to=city_field, highlight=city_field,
+        run.shot("cyrillic_city", scroll_to=city_field,
+                 highlight=None if cyr_labels else city_field,
                  problem=None if cyr_labels else
-                 f"Град није могуће изабрати на ћирилици: претрага за „{CITY}“ "
-                 "не враћа резултате, па се град мора изабрати на латиници.")
+                 pregled.list_problem("city name"))
         page.keyboard.press("Escape")
         page.wait_for_timeout(400)
         _, picked = self.pick_city(page, ZIP, pick_zip=ZIP)

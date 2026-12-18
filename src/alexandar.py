@@ -106,10 +106,9 @@ class Alexandar:
         self.fill_base(page, FIRST_NAME, LAST_NAME, ADDRESS)
         listed = self.pick_city(page, CITY)
         town = page.locator("#town")
-        run.shot("cyrillic_city", scroll_to=town, highlight=town,
-                 problem=None if listed else
-                 f"Град није могуће унети на ћирилици: претрага за „{CITY}“ не "
-                 "нуди предлоге, а унос мора бити изабран са латиничне листе.")
+        run.shot("cyrillic_city", scroll_to=town,
+                 highlight=None if listed else town,
+                 problem=None if listed else pregled.list_problem("city name"))
         if listed:
             self.pick_city(page, CITY, prefer=prefer)
         else:
@@ -142,8 +141,7 @@ class Alexandar:
         run.shot("checkout_ready", scroll_to=town,
                  highlight=None if checks["city name"] else town,
                  problem=None if checks["city name"] else
-                 "Сајт одбија град унет на ћирилици: „Grad ili poštanski broj "
-                 "mora biti izabran sa liste ponuđenih“ (листа је само на латиници).")
+                 pregled.list_problem("city name"))
         run.notes.append("заустављено пре корака плаћања - наруџба НИЈЕ послата")
         return checks
 

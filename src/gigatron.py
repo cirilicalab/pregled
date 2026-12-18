@@ -364,6 +364,7 @@ class Gigatron:
         name_ok = (self.fill(page, "#firstname", FIRST_NAME)
                    and self.fill(page, "#lastname", LAST_NAME))
         cyr_search = self.search_address(page, STREET)
+        address_partial = False
         if cyr_search:
             run.notes.append("препознавање адресе: ћирилична улица пронађена")
             address_ok = self.search_address(
@@ -373,6 +374,11 @@ class Gigatron:
         else:
             run.notes.append("препознавање адресе: ћирилица није пронађена "
                              "('Adresa nije pronađena'); проба ручни унос")
+            search_input = page.locator(
+                "input[placeholder='Pretražite adresu...']").first
+            run.shot("cyrillic_address", scroll_to=search_input,
+                     highlight=search_input, tone="partial",
+                     problem=pregled.list_problem("address", partial=True))
             manual = page.get_by_text("Unesi podatke ručno", exact=False).first
             if not manual.count():
                 raise UIChangedError(
@@ -383,13 +389,15 @@ class Gigatron:
             page.wait_for_timeout(500)
             address_ok = (self.fill(page, "#street", STREET)
                           and self.fill(page, "#number", STREET_NO))
+            address_partial = bool(address_ok)
             city_ok = self.fill(page, "#city", CITY)
             self.fill(page, "#postcode", ZIP)
 
         run.shot("cyrillic_name", scroll_to=page.locator("#lastname"))
-        addr_loc = page.locator("#street") if page.locator("#street").count() \
-            else page.locator("input[placeholder='Pretražite adresu...']")
-        run.shot("cyrillic_address", scroll_to=addr_loc.first)
+        if cyr_search:
+            addr_loc = page.locator("#street") if page.locator("#street").count() \
+                else page.locator("input[placeholder='Pretražite adresu...']")
+            run.shot("cyrillic_address", scroll_to=addr_loc.first)
         city_loc = page.locator("#city") if page.locator("#city").count() \
             else page.locator("#postcode")
         run.shot("cyrillic_city", scroll_to=city_loc.first)
@@ -403,15 +411,19 @@ class Gigatron:
         def rejected(*keys):
             return any(k in bad for k in keys)
 
+        address_passed = address_ok and not rejected("street", "number",
+                                                     "adres", "ulic")
         checks = {
             "name": name_ok and not rejected("firstname", "lastname", "ime",
                                              "prezime"),
-            "address": address_ok and not rejected("street", "number",
-                                                   "adres", "ulic"),
+            "address": ("partial" if address_partial else True)
+                       if address_passed else False,
             "city name": city_ok and not rejected("city", "grad"),
         }
         if self.payment_unlocked(page) and not errors:
-            checks = {k: True for k in checks}
+            checks["name"] = True
+            checks["city name"] = True
+            checks["address"] = "partial" if address_partial else True
             run.notes.append("форма прихватила све ћириличне вредности; "
                              "стигло се до корака плаћања")
         run.shot("checkout_ready",

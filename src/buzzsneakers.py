@@ -174,10 +174,16 @@ class Buzzsneakers:
 
         run.shot("cyrillic_name",
                  scroll_to=page.locator("#cart_onepage_lastname"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("#cart_onepage_city"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("#cart_onepage_street"))
+        city_loc = page.locator("#cart_onepage_city")
+        street_loc = page.locator("#cart_onepage_street")
+        run.shot("cyrillic_city", scroll_to=city_loc,
+                 highlight=None if cyr_city_found else city_loc,
+                 problem=None if cyr_city_found else
+                 pregled.list_problem("city name"))
+        run.shot("cyrillic_address", scroll_to=street_loc,
+                 highlight=None if cyr_street_found else street_loc,
+                 problem=None if cyr_street_found else
+                 pregled.list_problem("address"))
 
         self.advance(page)
         errors = pregled.field_errors(page)

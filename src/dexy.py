@@ -87,6 +87,9 @@ class Dexy:
         if "korpa je prazna" in page.inner_text("body").lower():
             raise UIChangedError("cart is empty after adding a product")
         self.next_step(page)
+        self.dismiss_overlays(page)
+        if not page.locator("#cart_onepage_firstname:visible").count():
+            self.next_step(page)
         if not page.locator("#cart_onepage_firstname:visible").count():
             raise UIChangedError("guest address form did not appear")
 
@@ -182,10 +185,16 @@ class Dexy:
 
         run.shot("cyrillic_name",
                  scroll_to=page.locator("#cart_onepage_lastname"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("#cart_onepage_city"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("#cart_onepage_street"))
+        city_loc = page.locator("#cart_onepage_city")
+        street_loc = page.locator("#cart_onepage_street")
+        run.shot("cyrillic_city", scroll_to=city_loc,
+                 highlight=None if cyr_city_found else city_loc,
+                 problem=None if cyr_city_found else
+                 pregled.list_problem("city name"))
+        run.shot("cyrillic_address", scroll_to=street_loc,
+                 highlight=None if cyr_street_found else street_loc,
+                 problem=None if cyr_street_found else
+                 pregled.list_problem("address"))
 
         self.next_step(page)
         errors = pregled.field_errors(page)

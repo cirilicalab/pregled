@@ -66,7 +66,10 @@ class Formaideale:
     def pick_combo(page, placeholder, query, prefer=None):
         loc = page.locator(f"input[placeholder='{placeholder}']").first
         loc.click()
-        loc.fill("")
+        if loc.input_value().strip() == query:
+            return True
+        loc.press("Control+A")
+        loc.press("Backspace")
         loc.press_sequentially(query, delay=60)
         page.wait_for_timeout(2000)
         opts = page.locator("[role=option]:visible")
@@ -124,8 +127,11 @@ class Formaideale:
                  scroll_to=page.locator("[name='shipping_last_name']"))
         run.shot("cyrillic_address",
                  scroll_to=page.locator("[name='shipping_address_1']"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("input[placeholder='Izaberite grad / mesto']"))
+        city_loc = page.locator("input[placeholder='Izaberite grad / mesto']")
+        run.shot("cyrillic_city", scroll_to=city_loc,
+                 highlight=None if city_found else city_loc,
+                 problem=None if city_found else
+                 pregled.list_problem("city name"))
 
         name_ok = (page.input_value("[name='shipping_first_name']") == FIRST_NAME
                    and page.input_value("[name='shipping_last_name']") == LAST_NAME)

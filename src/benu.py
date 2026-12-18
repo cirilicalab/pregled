@@ -170,7 +170,11 @@ class Benu(pregled.ChromeSessionFlow):
         }
         run.shot("cyrillic_name", scroll_to=page.locator("#lastName"))
         run.shot("cyrillic_address", scroll_to=page.locator("#billingStreet"))
-        run.shot("cyrillic_city", scroll_to=page.locator("#billingCity"))
+        city_loc = page.locator("#billingCity")
+        run.shot("cyrillic_city", scroll_to=city_loc,
+                 highlight=None if checks["city name"] else city_loc,
+                 problem=None if checks["city name"] else
+                 pregled.list_problem("city name"))
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

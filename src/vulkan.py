@@ -149,8 +149,11 @@ class Vulkan:
                  scroll_to=page.locator("#cart_onepage_lastname"))
         run.shot("cyrillic_address",
                  scroll_to=page.locator("#cart_onepage_street"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("#cart_onepage_city"))
+        city_loc = page.locator("#cart_onepage_city")
+        run.shot("cyrillic_city", scroll_to=city_loc,
+                 highlight=None if checks["city name"] else city_loc,
+                 problem=None if checks["city name"] else
+                 pregled.list_problem("city name"))
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

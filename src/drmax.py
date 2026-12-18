@@ -137,8 +137,11 @@ class DrMax(pregled.ChromeSessionFlow):
                  scroll_to=page.locator("input[name='lastname']:visible"))
         run.shot("cyrillic_address",
                  scroll_to=page.locator("input[name='street[0]']:visible"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("input[name='city']:visible"))
+        city_loc = page.locator("input[name='city']:visible").first
+        run.shot("cyrillic_city", scroll_to=city_loc,
+                 highlight=None if checks["city name"] else city_loc,
+                 problem=None if checks["city name"] else
+                 pregled.list_problem("city name"))
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

@@ -115,9 +115,6 @@ class Ekupi:
                  scroll_to=page.locator("[name='firstName']"))
         run.shot("cyrillic_address",
                  scroll_to=page.locator("[name='line1']"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("[name='townCity']"))
-
         pregled.js_click(page, "dalje|nastavi")
         page.wait_for_timeout(6000)
         errors = pregled.field_errors(page)
@@ -131,6 +128,11 @@ class Ekupi:
         checks = {"name": not rejected("firstname", "lastname"),
                   "address": not rejected("line1"),
                   "city name": not rejected("towncity")}
+        city_loc = page.locator("[name='townCity']").first
+        run.shot("cyrillic_city", scroll_to=city_loc,
+                 highlight=None if checks["city name"] else city_loc,
+                 problem=None if checks["city name"] else
+                 pregled.list_problem("city name"))
         run.shot("checkout_ready")
         run.notes.append("заустављено пре слања наруџбе - наруџба НИЈЕ послата")
         return checks

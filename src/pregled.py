@@ -10,7 +10,8 @@ Each site script defines a flow class with:
   STORE_NAME  - output directory name under out/
   BASE_URL    - homepage url used for script detection
   run(run)    - walks the guest checkout with the Cyrillic test data,
-                returns {"name": bool, "address": bool, "city name": bool}
+                returns {"name": bool|"yes"|"partial"|"no", "address": ...,
+                         "city name": ...}
 Flows must raise UIChangedError when the UI no longer matches expectations
 (so we exit instead of reporting unreliable results) and must NEVER place an
 order - follow the checkout only until payment is required.
@@ -355,11 +356,29 @@ def _problem_lines(draw, problem, width):
     return lines, font
 
 
-def draw_problem(img, boxes=(), problem=None, header=70):
-    """Insert a Cyrillic problem callout under the header and red field boxes.
+PROBLEM_TONES = {
+    "no": ("#e03131", "#fde2e2", "#b91c1c"),
+    "partial": ("#e07b12", "#fdf0d0", "#b45309"),
+}
+
+
+def list_problem(field, partial=False):
+    """Standard explanation for a Latin-only dropdown/autocomplete list."""
+    name = {"name": "имена", "address": "улица",
+            "city name": "градова"}.get(field, field)
+    if partial:
+        return (f"Листа {name} не подржава ћириличне називе али је могућ "
+                "унос произвољног назива ћирилицом.")
+    return f"Листа {name} не подржава ћириличне називе."
+
+
+def draw_problem(img, boxes=(), problem=None, header=70, tone="no"):
+    """Insert a Cyrillic problem callout under the header and field boxes.
 
     boxes are viewport-relative (x, y, width, height) tuples below `header`.
+    tone is 'no' (red) or 'partial' (orange, matching the main view pills).
     """
+    box_color, bg_color, ink_color = PROBLEM_TONES.get(tone, PROBLEM_TONES["no"])
     img = img.convert("RGB")
     lines, font = (_problem_lines(ImageDraw.Draw(img), problem, img.width)
                    if problem else ([], None))
@@ -371,20 +390,21 @@ def draw_problem(img, boxes=(), problem=None, header=70):
     out.paste(img.crop((0, header, img.width, img.height)), (0, header + extra))
     draw = ImageDraw.Draw(out)
     if lines:
-        draw.rectangle((0, header, out.width, header + extra), fill="#fde2e2")
+        draw.rectangle((0, header, out.width, header + extra), fill=bg_color)
         y = header + 8
         for line in lines:
-            draw.text((16, y), line, fill="#b91c1c", font=font)
+            draw.text((16, y), line, fill=ink_color, font=font)
             y += 24
     for x, y, w, h in boxes:
         draw.rectangle((max(0, x - 3), header + extra + y - 3,
                         min(out.width - 1, x + w + 3),
                         min(out.height - 1, header + extra + y + h + 3)),
-                       outline="#e03131", width=4)
+                       outline=box_color, width=4)
     return out
 
 
-def annotate(raw_path, final_path, evidence_name, url, boxes=(), problem=None):
+def annotate(raw_path, final_path, evidence_name, url, boxes=(), problem=None,
+             tone="no"):
     """Add the required header (url, date/time, evidence name) above a screenshot."""
     img = Image.open(raw_path).convert("RGB")
     band = 70
@@ -395,7 +415,8 @@ def annotate(raw_path, final_path, evidence_name, url, boxes=(), problem=None):
     stamp = datetime.now().astimezone().isoformat(sep=" ", timespec="seconds")
     draw.text((12, 8), f"Evidence: {evidence_name}", fill="black", font=font)
     draw.text((12, 38), f"{url}  |  {stamp}", fill="black", font=font)
-    draw_problem(out, boxes=boxes, problem=problem, header=band).save(final_path)
+    draw_problem(out, boxes=boxes, problem=problem, header=band,
+                 tone=tone).save(final_path)
 
 
 class SiteRun:
@@ -409,7 +430,8 @@ class SiteRun:
         self.evidence = {}
         self.notes = []
 
-    def shot(self, evidence_name, scroll_to=None, highlight=None, problem=None):
+    def shot(self, evidence_name, scroll_to=None, highlight=None, problem=None,
+             tone="no"):
         """Viewport screenshot with header band; registers it as evidence."""
         if scroll_to is not None:
             try:
@@ -429,7 +451,7 @@ class SiteRun:
         final = self.shots_dir / f"{evidence_name}.png"
         self.page.screenshot(path=str(raw))
         annotate(raw, final, evidence_name, self.page.url,
-                 boxes=boxes, problem=problem)
+                 boxes=boxes, problem=problem, tone=tone)
         raw.unlink()
         rel = f"screenshots/{evidence_name}.png"
         self.evidence[evidence_name] = rel
@@ -641,7 +663,9 @@ def run_site(flow):
             # 2. Site-specific checkout walk -------------------------------
             checks = flow.run(run)
 
-            detail = {k: ("yes" if v else "no") for k, v in checks.items()}
+            detail = {k: (v if v in ("yes", "partial", "no")
+                          else ("yes" if v else "no"))
+                      for k, v in checks.items()}
             if all(v == "yes" for v in detail.values()):
                 allows = "yes"
             elif all(v == "no" for v in detail.values()):

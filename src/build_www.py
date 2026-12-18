@@ -181,7 +181,7 @@ def build_index(scored, analysis_date):
 <div class="stat"><div class="stat-num">{avg}</div><div class="stat-label">просечна оцена</div></div>
 </section>
 <table class="board">
-<thead><tr><th>#</th><th>Веб сајт</th><th>Ћирилични интерфејс</th><th>Наручивање ћирилицом</th><th>Оцена подршке ћирилици</th></tr></thead>
+<thead><tr><th>#</th><th>Продавница</th><th>Ћирилични интерфејс</th><th>Наручивање ћирилицом</th><th>Оцена подршке ћирилици</th></tr></thead>
 <tbody>
 {chr(10).join(rows)}
 </tbody>

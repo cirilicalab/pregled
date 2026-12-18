@@ -101,7 +101,9 @@ class Tehnomedia:
 
         run.shot("cyrillic_name", scroll_to=page.locator("#prezime"))
         run.shot("cyrillic_address", scroll_to=page.locator("#adresa"))
-        run.shot("cyrillic_city")
+        run.shot("cyrillic_city", scroll_to=select,
+                 highlight=None if city_ok else select,
+                 problem=None if city_ok else pregled.list_problem("city name"))
 
         # client-side validation only; the order button is NOT clicked
         errors = pregled.field_errors(page)
