@@ -175,10 +175,10 @@ def site_row(rank, store, card, sc, name):
     site = card["site"]
     return f"""<tr class="site">
 <td class="rank">{rank}</td>
-<td class="site-cell"><div class="site-head"><a class="site-name" href="{esc(store)}/index.html">{esc(name)}</a><a class="more-btn" href="{esc(store)}/index.html">више</a></div><div class="url"><a href="{esc(site_href(site["url"]))}" target="_blank" rel="noopener noreferrer">{esc(site["url"])}</a></div></td>
+<td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(name)}</a><div class="url"><a href="{esc(site_href(site["url"]))}" target="_blank" rel="noopener noreferrer">{esc(site["url"])}</a></div></td>
 <td data-label="Ћирилични интерфејс" data-short="Интерфејс">{pill(UI_VERDICT[cyrillic_ui_verdict(card)], PILL_MAIN)}</td>
 <td data-label="Наручивање ћирилицом" data-short="Наручивање">{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
-<td class="score" data-label="Оцена подршке ћирилици" data-short="Оцена"><span class="score-num {tone(sc)}">{esc(score_label(card, sc))}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span></td>
+<td class="score" data-label="Оцена подршке ћирилици" data-short="Оцена"><span class="score-num {tone(sc)}">{esc(score_label(card, sc))}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span><a class="more-btn" href="{esc(store)}/index.html">више</a></td>
 </tr>"""
 
 
