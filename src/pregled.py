@@ -260,13 +260,17 @@ def dismiss_popups(page):
 
           const popupSel = '[role=dialog], .modal, .popup, .newsletter-popup, ' +
             '.ui-dialog, [class*=newsletter-modal i], [class*=promo-modal i], ' +
-            '[class*=upsell i]';
+            '[class*=upsell i], [class*=modalpopup i]';
           for (const el of document.querySelectorAll(popupSel)) {
             if (!vis(el) || el.querySelector(checkoutSel)) continue;
-            const close = el.querySelector(
+            let close = el.querySelector(
               '[aria-label*=close i], [data-dismiss=modal], [data-bs-dismiss=modal], ' +
               '.modal-close, .popup-close, .nb-btn-close, .close, ' +
               'button[aria-label*=zatvori i]');
+            if (!close || !vis(close)) {
+              close = Array.from(el.querySelectorAll('button, a, span, [role=button]'))
+                .find(b => vis(b) && /^(x|×|✕)$/i.test((b.innerText || '').trim()));
+            }
             if (close && vis(close)) close.click();
             else el.style.setProperty('display', 'none', 'important');
           }
@@ -600,11 +604,7 @@ class SiteRun:
         if anchor is None and highlights:
             anchor = highlights[0]
         if anchor is not None:
-            try:
-                anchor.first.scroll_into_view_if_needed(timeout=3000)
-                self.page.wait_for_timeout(400)
-            except Exception:
-                pass
+            self._scroll_anchor_clear(anchor, timeout=3000)
         vh = self.page.viewport_size["height"]
         for loc in highlights:
             try:
@@ -645,13 +645,11 @@ class SiteRun:
                 pass
         # Keep the anchor in view (scroll back if a secondary field moved us).
         if anchor is not None:
-            try:
-                anchor.first.scroll_into_view_if_needed(timeout=2000)
-                self.page.wait_for_timeout(300)
-            except Exception:
-                pass
+            self._scroll_anchor_clear(anchor, timeout=2000)
         measured = self.page.evaluate("""() => {
           const out = [], seen = new Set();
+          document.querySelectorAll('[data-pregled-hl]')
+            .forEach(e => e.removeAttribute('data-pregled-hl'));
           for (const el of document.querySelectorAll('[data-pregled-box]')) {
             el.removeAttribute('data-pregled-box');
             const r = el.getBoundingClientRect();
@@ -679,13 +677,39 @@ class SiteRun:
         self.evidence[evidence_name] = rel
         return rel
 
+    def _scroll_anchor_clear(self, anchor, timeout=3000):
+        """Scroll the anchor into view; if a sticky header or viewport edge
+        covers it, center it vertically so the field and box stay visible."""
+        try:
+            anchor.first.scroll_into_view_if_needed(timeout=timeout)
+            self.page.wait_for_timeout(300)
+            anchor.first.evaluate("""el => {
+              const r = el.getBoundingClientRect();
+              if (r.width < 2 || r.height < 2) return;
+              const cx = Math.max(1, Math.min(window.innerWidth - 2, r.x + r.width / 2));
+              const cy = Math.max(1, Math.min(window.innerHeight - 2, r.y + r.height / 2));
+              const top = document.elementFromPoint(cx, cy);
+              const lbl = el.closest('label');
+              const covered = top && top !== el && !el.contains(top) &&
+                              !top.contains(el) && !(lbl && lbl.contains(top));
+              if (covered || r.top < 4 || r.bottom > window.innerHeight - 4) {
+                el.scrollIntoView({block: 'center', inline: 'nearest',
+                                   behavior: 'instant'});
+              }
+            }""")
+            self.page.wait_for_timeout(250)
+        except Exception:
+            pass
+
 
 def by_label(page, label):
-    """Locate a visible input/textarea/select by its label or placeholder."""
+    """Locate a visible input/textarea/select by its label or placeholder.
+    Each call uses a distinct marker so several by_label locators can be
+    highlighted together in one shot(); shot() clears the markers."""
+    by_label._seq = getattr(by_label, "_seq", 0) + 1
+    token = str(by_label._seq)
     page.evaluate(
-        """(label) => {
-          document.querySelectorAll('[data-pregled-hl]')
-            .forEach(e => e.removeAttribute('data-pregled-hl'));
+        """([label, token]) => {
           const clean = s => (s || '').replace(/\\*$/, '').trim().toLowerCase();
           for (const inp of document.querySelectorAll('input, textarea, select')) {
             if (!inp.offsetParent ||
@@ -699,12 +723,12 @@ def by_label(page, label):
               if (prev && prev.tagName === 'LABEL') l = clean(prev.innerText);
             }
             if (l === clean(label) || l.startsWith(clean(label))) {
-              inp.setAttribute('data-pregled-hl', '1');
+              inp.setAttribute('data-pregled-hl', token);
               return;
             }
           }
-        }""", label)
-    return page.locator("[data-pregled-hl='1']")
+        }""", [label, token])
+    return page.locator(f"[data-pregled-hl='{token}']")
 
 
 def fill_verified(loc, value, retries=2, wait_ms=400):

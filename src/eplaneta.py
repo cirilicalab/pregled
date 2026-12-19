@@ -65,21 +65,26 @@ class Eplaneta:
             raise UIChangedError("guest checkout email field not found")
 
     def field_state(self, page, name):
-        """Magento marks invalid fields with .mage-error + div.mage-error."""
+        """Magento marks invalid fields with .mage-error + div.mage-error.
+        Skip the <input class="mage-error"> itself when reading the message."""
         return page.evaluate(
             """(name) => {
-              const el = document.querySelector(`[name="${name}"]`);
+              const el = document.querySelector(`[name="${name}"]:not([type=hidden])`) ||
+                         document.querySelector(`[name="${name}"]`);
               if (!el) return {missing: true};
               const field = el.closest('.field') || el.parentElement;
               const descId = el.getAttribute('aria-describedby');
-              const err = field.querySelector('.mage-error, [id^="error-"], [role="alert"]') ||
-                          (descId ? document.getElementById(descId) : null);
+              const err = Array.from(field.querySelectorAll(
+                '.mage-error:not(input):not(select):not(textarea), [id^="error-"], [role="alert"]'))
+                .find(e => e.offsetParent && (e.innerText || '').trim()) ||
+                (descId ? document.getElementById(descId) : null);
               const invalid = el.getAttribute('aria-invalid') === 'true' ||
+                              el.classList.contains('mage-error') ||
                               field.classList.contains('_error');
               return {
                 missing: false,
-                error: err && err.offsetParent ? err.innerText.trim()
-                       : (invalid ? 'aria-invalid' : '')
+                error: err && err.offsetParent ? (err.innerText || '').trim()
+                       : (invalid ? 'invalid' : '')
               };
             }""", name)
 

@@ -84,12 +84,34 @@ class Uradisam:
         page.fill("#BillingNewAddress_PhoneNumber", PHONE_DIGITS)
         page.wait_for_timeout(1000)
 
-        pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#BillingNewAddress_LastName"), True)
-        pregled.shot_field(run, "cyrillic_address",
-                           page.locator("#address1-base"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("#BillingNewAddress_City"), True)
+        def shoot(checks):
+            checks = {k: pregled.as_verdict(v) for k, v in checks.items()}
+            errs = " | ".join(f"{h} {m}" for h, m in pregled.field_errors(page)).lower()
+            def prob(key):
+                if checks[key] == "yes":
+                    return None
+                if "izaberite" in errs or "liste" in errs:
+                    return pregled.list_problem(key)
+                return pregled.validation_problem(key)
+            pregled.shot_field(
+                run, "cyrillic_name",
+                [page.locator("#BillingNewAddress_FirstName"),
+                 page.locator("#BillingNewAddress_LastName")],
+                checks["name"], problem=prob("name"))
+            pregled.shot_field(
+                run, "cyrillic_address",
+                [page.locator("#address1-base"), page.locator("#street-number")],
+                checks["address"], problem=prob("address"))
+            return pregled.shot_city_country(
+                run, page.locator("#BillingNewAddress_City"), checks["city name"],
+                city_reason=None if checks["city name"] == "yes" else "auto")
+
+        kept_checks = {key: True for key in ("name", "address", "city name")}
+        for key, sel, value in fields:
+            kept_checks[key] = kept_checks[key] and \
+                page.locator(sel).input_value() == value
+        pre = {k: pregled.as_verdict(v) for k, v in kept_checks.items()}
+        pre["city name"] = shoot(pre)
 
         # Confirm the address step to advance to delivery/payment (not order).
         if not page.locator("#billingaddress-next-button").count():
@@ -101,13 +123,18 @@ class Uradisam:
                          + (repr(errors) if errors else "(нема)"))
         bad = " | ".join(f"{h} {m}" for h, m in errors).lower()
         checks = {
-            "name": not any(k in bad for k in ("firstname", "lastname", "ime", "prezime")),
-            "address": not any(k in bad for k in ("address1", "streetnumber", "adres", "ulic")),
-            "city name": not any(k in bad for k in ("city", "zip", "grad", "поштанск")),
+            "name": kept_checks["name"] and not any(k in bad for k in ("firstname", "lastname", "ime", "prezime")),
+            "address": kept_checks["address"] and not any(k in bad for k in ("address1", "streetnumber", "adres", "ulic")),
+            "city name": pregled.combine_verdicts(
+                pre["city name"],
+                kept_checks["city name"] and not any(k in bad for k in ("city", "zip", "grad", "поштанск"))),
         }
-        for key, ok in checks.items():
+        checks = {k: pregled.as_verdict(v) for k, v in checks.items()}
+        if checks != pre:
+            shoot(checks)
+        for key, verdict in checks.items():
             run.notes.append(
-                f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))
+                f"поље '{key}': " + pregled.VERDICT_NAMES[verdict])
         run.shot("checkout_ready")
         run.notes.append("заустављено пре слања наруџбе - наруџба НИЈЕ послата")
         return checks

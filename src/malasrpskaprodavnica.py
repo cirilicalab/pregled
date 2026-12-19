@@ -169,6 +169,9 @@ class MalaSrpskaProdavnica:
             raise UIChangedError("UI changed: Cyrillic city query returned no "
                                  "suggestions while Latin control passed")
         city_field = page.locator("#city")
+        page.evaluate("() => { const d = document.querySelector('#cityDropdown');"
+                      " if (d) d.style.display = 'none'; }")
+        page.wait_for_timeout(300)
         checks_city = pregled.shot_city_country(
             run, city_field, cyr_listed,
             city_reason=None if cyr_listed else "list", country=country)

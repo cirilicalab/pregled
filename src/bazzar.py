@@ -1,14 +1,17 @@
 """Automation for bazzar.rs (see pregled.py for the shared library).
 
-bazzar uses passwordless login: after the cart the site asks for an email
-and emails a confirmation / password-creation link. The flow sends the
-DreamHost address from user/email.json, polls that mailbox over IMAP
-(mailwatch.py), opens the link itself, sets an account password if asked,
-then continues to the address form with Cyrillic test data and stops before
-placing the order.
+bazzar uses passwordless email login: after the cart the site asks for an
+email and sends either a 6-digit login code or a confirmation link. The flow
+reads the mailbox from user/email.json over IMAP (mailwatch.py), enters the
+code / opens the link, then continues to the address form with Cyrillic test
+data and stops before placing the order.
 
 Run:  .venv/bin/python src/bazzar.py
 """
+
+import re
+import time
+from datetime import datetime, timedelta
 
 import mailwatch
 import pregled
@@ -16,6 +19,22 @@ from pregled import (CITY, EMAIL, FIRST_NAME, LAST_NAME, PHONE_DIGITS,
                       STREET, STREET_NO, UIChangedError)
 
 WAIT_MINUTES = 20
+OTP_SEL = ("input[autocomplete='one-time-code']:visible, "
+           "input[name*='code' i]:visible, input[id*='code' i]:visible, "
+           "input[name*='otp' i]:visible, input[id*='otp' i]:visible")
+
+
+def latest_login_code():
+    cfg = mailwatch.load_config()
+    cfg["from_contains"] = "bazzar"
+    try:
+        msg = mailwatch.poll_once(cfg, datetime.now() - timedelta(minutes=15))
+    except Exception:
+        return None
+    if not msg:
+        return None
+    m = re.search(r"\b(\d{6})\b", msg["subject"] + "\n" + msg["body"])
+    return m.group(1) if m else None
 
 
 class Bazzar:
@@ -175,8 +194,57 @@ class Bazzar:
             run.notes.append("checkout отворен без потврде мејла")
         else:
             run.notes.append("наиђено на пријаву; уношење e-поште")
+            old_code = latest_login_code()
             self.submit_email(page)
-            if self.try_checkout(page) and \
+            otp = page.locator(OTP_SEL).first
+            if otp.count():
+                run.notes.append("пријава захтева 6-цифрени код послат на e-пошту")
+                print(f"\n[bazzar] >>> ЧЕКАМ bazzar OTP код на {EMAIL} ...\n",
+                      flush=True)
+                code = None
+                resent = False
+                deadline = time.monotonic() + 150
+                while time.monotonic() < deadline:
+                    try:
+                        msg = mailwatch.wait_for_message(
+                            timeout=20, label="bazzar", from_contains="bazzar")
+                        m = re.search(r"\b(\d{6})\b",
+                                      msg["subject"] + "\n" + msg["body"])
+                        if m and m.group(1) != old_code:
+                            code = m.group(1)
+                            run.notes.append(f"мејл стигао: {msg['subject'][:80]}")
+                            break
+                    except RuntimeError:
+                        pass
+                    if not resent and time.monotonic() > deadline - 125:
+                        if pregled.js_click(page, "pošalji novi kod"):
+                            resent = True
+                            run.notes.append(
+                                "затражен нови OTP код ('Pošalji novi kod')")
+                            page.wait_for_timeout(2000)
+                    time.sleep(8)
+                if not code and old_code:
+                    code = old_code
+                    run.notes.append(
+                        "сајт није послао нови код; користим најновији код "
+                        "из сандучета")
+                if not code:
+                    raise UIChangedError("bazzar OTP code did not arrive in time")
+                boxes = page.locator(OTP_SEL)
+                if boxes.count() >= 6:
+                    boxes.first.click()
+                    boxes.first.press_sequentially(code, delay=80)
+                else:
+                    otp.fill(code)
+                if not pregled.js_click(page, "^prijava$|nastavi|potvrdi|prijavi se"):
+                    page.keyboard.press("Enter")
+                page.wait_for_timeout(6000)
+                if not self.try_checkout(page):
+                    body = page.inner_text("body")[:200].replace("\n", " ")
+                    raise UIChangedError(
+                        f"OTP код прихваћен али checkout и даље затворен ({body})")
+                run.notes.append("OTP код прихваћен аутоматски; настављам")
+            elif self.try_checkout(page) and \
                     not self.confirmation_pending(page):
                 run.notes.append("пријава прихваћена без потврде мејла")
             else:
@@ -258,14 +326,30 @@ class Bazzar:
             raise UIChangedError("city (postal) select not found")
         page.wait_for_timeout(1000)
 
-        pregled.shot_field(run, "cyrillic_name",
-                           pregled.by_label(page, "ime i prezime"), True)
-        pregled.shot_field(run, "cyrillic_address",
-                           [pregled.by_label(page, "ulica"),
-                            pregled.by_label(page, "kućni broj")], True)
-        checks_city = pregled.shot_city_country(
-            run, page.locator("select[name='address[zip_city]']:visible").first,
-            city_ok, city_reason=None if city_ok else "list")
+        def shoot(checks):
+            checks = {k: pregled.as_verdict(v) for k, v in checks.items()}
+            pregled.shot_field(
+                run, "cyrillic_name", pregled.by_label(page, "ime i prezime"),
+                checks["name"],
+                problem=None if checks["name"] == "yes" else
+                pregled.validation_problem("name"))
+            pregled.shot_field(
+                run, "cyrillic_address",
+                [pregled.by_label(page, "ulica"),
+                 pregled.by_label(page, "kućni broj")],
+                checks["address"],
+                problem=None if checks["address"] == "yes" else
+                pregled.validation_problem("address"))
+            return pregled.shot_city_country(
+                run, page.locator("select[name='address[zip_city]']:visible").first,
+                checks["city name"],
+                city_reason=None if checks["city name"] == "yes" else "list")
+
+        kept = {k: filled.get(k) == v for k, v in expected.items()}
+        pre = {"name": kept["ime i prezime"],
+               "address": kept["ulica"] and kept["kućni broj"],
+               "city name": city_ok}
+        pre["city name"] = shoot(pre)
 
         # advance with "Koristi ovu adresu" (next logistics step, not the
         # order); validation errors surface per field
@@ -276,13 +360,16 @@ class Bazzar:
                          + (repr(errors) if errors else "(нема)"))
         bad = " | ".join(msg for _, msg in errors).lower()
         checks = {
-            "name": "ime" not in bad and "prezime" not in bad,
-            "address": not any(k in bad for k in ("adres", "ulic", "kućni")),
+            "name": pre["name"] and "ime" not in bad and "prezime" not in bad,
+            "address": pre["address"] and not any(k in bad for k in ("adres", "ulic", "kućni")),
             "city name": pregled.combine_verdicts(
-                checks_city, "poštanski" not in bad and "mesto" not in bad)}
-        for key, ok in checks.items():
+                pre["city name"], "poštanski" not in bad and "mesto" not in bad)}
+        checks = {k: pregled.as_verdict(v) for k, v in checks.items()}
+        if checks != pre:
+            shoot(checks)
+        for key, verdict in checks.items():
             run.notes.append(
-                f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))
+                f"поље '{key}': " + pregled.VERDICT_NAMES[verdict])
 
         run.shot("checkout_ready")
         run.notes.append("заустављено пре дугмета за наруџбу - наруџба НИЈЕ "

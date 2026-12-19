@@ -80,12 +80,16 @@ def poll_once(cfg, since_date):
     conn = cls(cfg["imap_host"], int(cfg.get("imap_port", 993)))
     try:
         conn.login(cfg["username"], cfg["password"])
-        since = since_date.strftime("%d-%b-%Y")
+        # IMAP SINCE has day granularity in the server's timezone, which can
+        # lag local time across midnight; use a 1-day buffer.
+        since = (since_date - timedelta(days=1)).strftime("%d-%b-%Y")
         for folder in FOLDERS:
             try:
-                conn.select(folder, readonly=True)
+                typ, _ = conn.select(folder, readonly=True)
             except imaplib.IMAP4.error:
                 continue  # folder does not exist on this server
+            if typ != "OK":
+                continue  # Python 3.12 select(readonly=True) returns NO
             typ, data = conn.search(None, "SINCE", since)
             if typ != "OK" or not data or not data[0]:
                 continue

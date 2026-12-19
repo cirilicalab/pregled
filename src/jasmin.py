@@ -9,8 +9,8 @@ Run:  .venv/bin/python src/jasmin.py
 import re
 
 import pregled
-from pregled import (ADDRESS, CITY, EMAIL, FIRST_NAME, LAST_NAME, PHONE_DIGITS,
-                      UIChangedError)
+from pregled import (ADDRESS, CITY, CITY_LATIN, EMAIL, FIRST_NAME, LAST_NAME,
+                      PHONE_DIGITS, UIChangedError)
 
 
 class Jasmin:
@@ -35,18 +35,31 @@ class Jasmin:
         raise UIChangedError("no product links found")
 
     def add_to_cart(self, page, product_url):
-        page.goto(product_url, wait_until="domcontentloaded")
-        page.wait_for_timeout(3000)
-        pregled.js_click(page, "odobri|odbij|prihvati|saglasan|slazem")
-        page.wait_for_timeout(800)
-        if not pregled.js_click(page, "dodaj(te)? u korpu"):
-            raise UIChangedError("add-to-cart button not found")
-        page.wait_for_timeout(3000)
-        page.goto(f"{self.BASE_URL}/checkout/cart/",
-                  wait_until="domcontentloaded")
-        page.wait_for_timeout(4000)
-        if not page.locator("input[id*=qty], .cart.item").count():
-            raise UIChangedError("cart page shows no items")
+        for _ in range(2):
+            page.goto(product_url, wait_until="domcontentloaded")
+            page.wait_for_timeout(4000)
+            pregled.js_click(page, "odobri|odbij|prihvati|saglasan|slazem")
+            page.wait_for_timeout(800)
+            btn = page.locator("#product-addtocart-button:visible").first
+            if btn.count():
+                btn.click()
+                try:
+                    page.wait_for_function(
+                        "() => { const b = document.querySelector("
+                        "'#product-addtocart-button'); return b && !b.disabled "
+                        "&& /DODAJ U KORPU/i.test(b.innerText); }",
+                        timeout=25000)
+                except Exception:
+                    pass
+            elif not pregled.js_click(page, "dodaj(te)? u korpu"):
+                raise UIChangedError("add-to-cart button not found")
+            page.wait_for_timeout(4000)
+            page.goto(f"{self.BASE_URL}/checkout/cart/",
+                      wait_until="domcontentloaded")
+            page.wait_for_timeout(4000)
+            if page.locator("input[id*=qty], .cart.item").count():
+                return
+        raise UIChangedError("cart page shows no items")
 
     def open_checkout(self, page):
         page.goto(f"{self.BASE_URL}/checkout/", wait_until="domcontentloaded")
@@ -57,21 +70,26 @@ class Jasmin:
             raise UIChangedError("guest checkout email field not found")
 
     def field_state(self, page, name):
-        """Magento marks invalid fields with .mage-error + div.mage-error."""
+        """Magento marks invalid fields with .mage-error + div.mage-error.
+        Skip the <input class="mage-error"> itself when reading the message."""
         return page.evaluate(
             """(name) => {
-              const el = document.querySelector(`[name="${name}"]`);
+              const el = document.querySelector(`[name="${name}"]:not([type=hidden])`) ||
+                         document.querySelector(`[name="${name}"]`);
               if (!el) return {missing: true};
               const field = el.closest('.field') || el.parentElement;
               const descId = el.getAttribute('aria-describedby');
-              const err = field.querySelector('.mage-error, [id^="error-"], [role="alert"]') ||
-                          (descId ? document.getElementById(descId) : null);
+              const err = Array.from(field.querySelectorAll(
+                '.mage-error:not(input):not(select):not(textarea), [id^="error-"], [role="alert"]'))
+                .find(e => e.offsetParent && (e.innerText || '').trim()) ||
+                (descId ? document.getElementById(descId) : null);
               const invalid = el.getAttribute('aria-invalid') === 'true' ||
+                              el.classList.contains('mage-error') ||
                               field.classList.contains('_error');
               return {
                 missing: false,
-                error: err && err.offsetParent ? err.innerText.trim()
-                       : (invalid ? 'aria-invalid' : '')
+                error: err && err.offsetParent ? (err.innerText || '').trim()
+                       : (invalid ? 'invalid' : '')
               };
             }""", name)
 
@@ -98,7 +116,8 @@ class Jasmin:
             problem=None if checks["address"] else pregled.validation_problem("address"))
         checks["city name"] = pregled.shot_city_country(
             run, page.locator("[name='city']:visible").first, checks["city name"],
-            city_reason=None if checks["city name"] else "validation")
+            city_reason=None if checks["city name"] else
+            getattr(run, "city_reason", "validation"))
 
     def run(self, run):
         page = run.page
@@ -113,58 +132,65 @@ class Jasmin:
         page.wait_for_timeout(3000)
 
         checks = {}
-        # (score card key, field, Cyrillic value)
         fields = [("name", "firstname", FIRST_NAME),
                   ("name", "lastname", LAST_NAME),
-                  ("address", "street[0]", ADDRESS),
-                  ("city name", "city", CITY)]
+                  ("address", "street[0]", ADDRESS)]
         for key, name, value in fields:
             self.fill(page, name, value)
-            checks[key] = checks.get(key, True)
+            checks[key] = True
 
+        run.city_reason = "validation"
         city_loc = page.locator("[name='city']:visible").first
+        city_loc.click()
+        city_loc.fill("")
+        city_loc.press_sequentially(CITY_LATIN, delay=60)
+        page.wait_for_timeout(2500)
+        sugg_sel = (".bac-suggestions li:visible, #bac-place-container li:visible, "
+                    "[role=option]:visible, .autocomplete-suggestion:visible")
+        latin_sugg = page.locator(sugg_sel).count()
+        if latin_sugg:
+            page.locator(sugg_sel).first.click()
+            page.wait_for_timeout(1000)
+            run.notes.append("контролна провера града: латинични унос "
+                             f"{CITY_LATIN!r} нуди предлоге")
+        self.fill(page, "city", CITY)
         city_loc.press("Tab")
         page.wait_for_timeout(2000)
-        sug = page.locator("[role=option]:visible, .autocomplete-suggestion:visible, [class*=suggestion]:visible").first
-        city_detail = "nema padajuće liste"
-        if sug.count():
-            city_detail = f"изабран предлог: {sug.inner_text().strip()!r}"
-            sug.click()
+        cyr_sugg = page.locator(sugg_sel).count()
+        if cyr_sugg:
+            page.locator(sugg_sel).first.click()
             page.wait_for_timeout(1000)
-        run.notes.append(f"поље 'city': {city_detail}")
+        elif latin_sugg:
+            run.city_reason = "list"
+            checks["city name"] = False
+            run.notes.append(f"поље 'city': ћирилични унос {CITY!r} не нуди "
+                             "предлоге са латиничне листе градова")
+        checks.setdefault("city name", True)
+
         tel = page.locator("[name='telephone']:visible").first
         if not tel.count():
             raise UIChangedError("checkout field 'telephone' not found")
         tel.fill(PHONE_DIGITS)
 
         page.wait_for_timeout(1000)
-        pre = {}
-        for key, name, _ in fields:
-            pre[key] = pre.get(key, True) and not self.field_state(page, name)["error"]
-        self.shoot_fields(run, pre)
+        for key, name, _ in fields + [("city name", "city", CITY)]:
+            state = self.field_state(page, name)
+            if state["error"]:
+                checks[key] = False
+                run.notes.append(
+                    f"поље '{name}': одбијено валидацијом сајта: "
+                    f"{state['error']!r}")
+        self.shoot_fields(run, checks)
 
-        # Try to advance: validation errors appear per field, or we reach
-        # the payment step (which means every value was accepted).
-        pregled.js_click(page, "nastavi|dalje")
-        page.wait_for_timeout(6000)
-        on_payment = page.locator("[name='city']:visible").count() == 0 and \
-            page.locator("#payment:visible, [id*=payment-method]:visible").count() > 0
-        if on_payment:
-            for key in checks:
-                checks[key] = pre.get(key, True)
-            run.notes.append("форма прихватила све ћириличне вредности; "
-                             "стигло се до корака плаћања")
+        # Amasty one-page checkout has only the final "Poruči" submit; click a
+        # non-submit "Nastavi"/"Dalje" button only if the theme provides one.
+        advanced = pregled.js_click(
+            page, "^(nastavi|dalje)( na plaćanje)?$")
+        if advanced:
+            page.wait_for_timeout(6000)
         else:
-            for key, name, _ in fields:
-                state = self.field_state(page, name)
-                if state["missing"]:
-                    raise UIChangedError(f"field '{name}' vanished")
-                if state["error"]:
-                    checks[key] = False
-                    run.notes.append(
-                        f"поље '{name}': одбијено валидацијом сајта: "
-                        f"{state['error']!r}")
-            self.shoot_fields(run, checks)
+            run.notes.append("једностранична наплата: заустављено пре финалног "
+                             "дугмета 'Poruči' - наруџба НИЈЕ послата")
         run.shot("checkout_ready")
         run.notes.append("заустављено пре слања наруџбе - наруџба НИЈЕ послата")
         return checks
