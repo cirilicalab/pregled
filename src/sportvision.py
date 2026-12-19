@@ -171,17 +171,6 @@ class Sportvision:
             f"вредности након бљура: град={page.input_value('#cart_onepage_city')!r}, "
             f"улица={page.input_value('#cart_onepage_street')!r}")
 
-        pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#cart_onepage_lastname"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("#cart_onepage_city"), cyr_city_found,
-                           problem=None if cyr_city_found else
-                           pregled.list_problem("city name"))
-        pregled.shot_field(run, "cyrillic_address",
-                           page.locator("#cart_onepage_street"), cyr_street_found,
-                           problem=None if cyr_street_found else
-                           pregled.list_problem("address"))
-
         self.advance(page)
         errors = pregled.field_errors(page)
         run.notes.append("поруке валидације после наставка: "
@@ -197,6 +186,21 @@ class Sportvision:
             "address": not street_rejected,
             "city name": not city_rejected,
         }
+        pregled.shot_field(run, "cyrillic_name",
+                           [page.locator("#cart_onepage_firstname"),
+                            page.locator("#cart_onepage_lastname")],
+                           checks["name"],
+                           problem=None if checks["name"] else
+                           pregled.validation_problem("name"))
+        pregled.shot_field(run, "cyrillic_address",
+                           [page.locator("#cart_onepage_street"),
+                            page.locator("#cart_onepage_street_no")],
+                           checks["address"],
+                           problem=None if checks["address"] else
+                           pregled.list_problem("address"))
+        checks["city name"] = pregled.shot_city_country(
+            run, page.locator("#cart_onepage_city"), checks["city name"],
+            city_reason=None if checks["city name"] else "list")
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

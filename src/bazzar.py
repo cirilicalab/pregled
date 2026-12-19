@@ -261,12 +261,11 @@ class Bazzar:
         pregled.shot_field(run, "cyrillic_name",
                            pregled.by_label(page, "ime i prezime"), True)
         pregled.shot_field(run, "cyrillic_address",
-                           pregled.by_label(page, "ulica"), True)
-        pregled.shot_field(
-            run, "cyrillic_city",
-            page.locator("select[name='address[zip_city]']:visible").first,
-            city_ok, problem=None if city_ok else
-            pregled.list_problem("city name"))
+                           [pregled.by_label(page, "ulica"),
+                            pregled.by_label(page, "kućni broj")], True)
+        checks_city = pregled.shot_city_country(
+            run, page.locator("select[name='address[zip_city]']:visible").first,
+            city_ok, city_reason=None if city_ok else "list")
 
         # advance with "Koristi ovu adresu" (next logistics step, not the
         # order); validation errors surface per field
@@ -279,8 +278,8 @@ class Bazzar:
         checks = {
             "name": "ime" not in bad and "prezime" not in bad,
             "address": not any(k in bad for k in ("adres", "ulic", "kućni")),
-            "city name": city_ok and "poštanski" not in bad and
-                         "mesto" not in bad}
+            "city name": pregled.combine_verdicts(
+                checks_city, "poštanski" not in bad and "mesto" not in bad)}
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

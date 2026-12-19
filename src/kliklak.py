@@ -160,11 +160,19 @@ class Kliklak:
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))
 
-        for shot, label in [("cyrillic_name", "ime i prezime"),
-                            ("cyrillic_address", "adresa"),
-                            ("cyrillic_city", "grad - mesto")]:
-            self.scroll_to_label(page, label)
-            run.shot(shot)
+        pregled.shot_field(run, "cyrillic_name",
+                           pregled.by_label(page, "ime i prezime"),
+                           checks["name"],
+                           problem=None if checks["name"] else
+                           pregled.validation_problem("name"))
+        pregled.shot_field(run, "cyrillic_address",
+                           pregled.by_label(page, "adresa"),
+                           checks["address"],
+                           problem=None if checks["address"] else
+                           pregled.validation_problem("address"))
+        checks["city name"] = pregled.shot_city_country(
+            run, pregled.by_label(page, "grad - mesto"), checks["city name"],
+            city_reason=None if checks["city name"] else "validation")
         run.shot("checkout_ready")
         run.notes.append("заустављено пре дугмета за наруџбу - наруџба НИЈЕ "
                          "послата (плаћање поузећем би је одмах послало)")

@@ -146,15 +146,20 @@ class Aksa:
         }
 
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#cart_onepage_lastname"), checks["name"])
+                           [page.locator("#cart_onepage_firstname"),
+                            page.locator("#cart_onepage_lastname")],
+                           checks["name"],
+                           problem=None if checks["name"] else
+                           pregled.validation_problem("name"))
         pregled.shot_field(run, "cyrillic_address",
-                           page.locator("#cart_onepage_street"), checks["address"],
+                           [page.locator("#cart_onepage_street"),
+                            page.locator("#cart_onepage_street_no")],
+                           checks["address"],
                            problem=None if checks["address"] else
                            pregled.list_problem("address"))
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("#cart_onepage_city"), checks["city name"],
-                           problem=None if checks["city name"] else
-                           pregled.list_problem("city name"))
+        checks["city name"] = pregled.shot_city_country(
+            run, page.locator("#cart_onepage_city"), checks["city name"],
+            city_reason=None if checks["city name"] else "list")
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

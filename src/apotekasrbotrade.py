@@ -98,11 +98,11 @@ class ApotekaSrbotrade(pregled.ChromeSessionFlow):
         # 2. Cyrillic test.
         self.fill_guest_form(page, FIRST_NAME, LAST_NAME, ADDRESS, CITY)
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#lastname"), True)
+                           [page.locator("#name"), page.locator("#lastname")], True)
         pregled.shot_field(run, "cyrillic_address",
                            page.locator("#address"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("#city"), True)
+        checks_city = pregled.shot_city_country(
+            run, page.locator("#city"), True)
 
         advanced = self.submit(page)
         errors = pregled.field_errors(page)
@@ -117,7 +117,8 @@ class ApotekaSrbotrade(pregled.ChromeSessionFlow):
             "name": advanced and not (
                 rejected("name", "ime") or rejected("lastname", "prezime")),
             "address": advanced and not rejected("address", "adres", "ulic"),
-            "city name": advanced and not rejected("city", "grad"),
+            "city name": pregled.combine_verdicts(
+                checks_city, advanced and not rejected("city", "grad")),
         }
         for key, ok in checks.items():
             run.notes.append(

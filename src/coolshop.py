@@ -84,11 +84,11 @@ class Coolshop:
         page.wait_for_timeout(800)
 
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#name"), True)
+                           [page.locator("#name"), page.locator("#surname")], True)
         pregled.shot_field(run, "cyrillic_address",
                            page.locator("#address"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("#city"), True)
+        checks_city = pregled.shot_city_country(
+            run, page.locator("#city"), True)
 
         # Try to advance; inline validation errors appear per field, or the
         # next checkout step loads (which means the values were accepted).
@@ -104,12 +104,28 @@ class Coolshop:
             raise UIChangedError(
                 "neither validation errors nor the next step appeared - "
                 "cannot verify the verdict")
-        checks = {"name": True, "address": True, "city name": True}
+        checks = {"name": True, "address": True,
+                  "city name": pregled.combine_verdicts(
+                      checks_city, "grad" not in " | ".join(
+                          m for _, m in errors).lower() and
+                      "mesto" not in " | ".join(m for _, m in errors).lower())}
         if errors and not on_next:
             low = " | ".join(msg for _, msg in errors).lower()
             checks["name"] = "ime" not in low and "prezime" not in low
             checks["address"] = "adres" not in low
-            checks["city name"] = "grad" not in low and "mesto" not in low
+            if page.locator("#address").count():
+                pregled.shot_field(
+                    run, "cyrillic_name",
+                    [page.locator("#name"), page.locator("#surname")],
+                    checks["name"],
+                    problem=None if checks["name"] else pregled.validation_problem("name"))
+                pregled.shot_field(
+                    run, "cyrillic_address", page.locator("#address"),
+                    checks["address"],
+                    problem=None if checks["address"] else pregled.validation_problem("address"))
+                checks["city name"] = pregled.shot_city_country(
+                    run, page.locator("#city"), checks["city name"],
+                    city_reason=None if checks["city name"] else "validation")
         run.shot("checkout_ready")
         run.notes.append("заустављено пре слања наруџбе - наруџба НИЈЕ послата")
         return checks

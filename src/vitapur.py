@@ -166,11 +166,11 @@ class Vitapur(pregled.ChromeSessionFlow):
             f"препознавање града {CITY!r} (shippingPosts): "
             + (f"пронађено {cyr_labels!r}" if cyr_labels else
                "нема резултата (празна листа - само латинични називи градова)"))
-        pregled.shot_field(run, "cyrillic_city", city_field, bool(cyr_labels),
-                           problem=None if cyr_labels else
-                           pregled.list_problem("city name"))
         page.keyboard.press("Escape")
         page.wait_for_timeout(400)
+        checks_city = pregled.shot_city_country(
+            run, city_field, bool(cyr_labels),
+            city_reason=None if cyr_labels else "list")
         _, picked = self.pick_city(page, ZIP, pick_zip=ZIP)
         if not picked:
             raise UIChangedError("postcode selection failed in Cyrillic test")
@@ -178,7 +178,8 @@ class Vitapur(pregled.ChromeSessionFlow):
         run.notes.append(
             f"град/поштански број изабран из латиничне листе ({ZIP} / {CITY_CONTROL})")
 
-        name_field = page.locator("#billing\\:lastname")
+        name_fields = [page.locator("#billing\\:firstname"),
+                       page.locator("#billing\\:lastname")]
         addr_field = page.locator("#billing\\:street1")
         pre_errors = pregled.field_errors(page)
         pre_bad = " | ".join(f"{h} {m}" for h, m in pre_errors).lower()
@@ -187,11 +188,11 @@ class Vitapur(pregled.ChromeSessionFlow):
         addr_bad = any(k in pre_bad for k in ("street", "ulic", "adres",
                                               "улиц", "адрес"))
         pregled.shot_field(
-            run, "cyrillic_name", name_field, not name_bad,
-            problem="Име и презиме на ћирилици нису прихваћени." if name_bad else None)
+            run, "cyrillic_name", name_fields, not name_bad,
+            problem=None if not name_bad else pregled.validation_problem("name"))
         pregled.shot_field(
             run, "cyrillic_address", addr_field, not addr_bad,
-            problem="Адреса на ћирилици није прихваћена." if addr_bad else None)
+            problem=None if not addr_bad else pregled.validation_problem("address"))
 
         advanced = self.submit(page)
         errors = pregled.field_errors(page)
@@ -207,9 +208,9 @@ class Vitapur(pregled.ChromeSessionFlow):
                 "firstname", "lastname", "ime", "prezime", "име", "презиме"),
             "address": advanced and not addr_bad and not rejected(
                 "street", "ulic", "adres", "улиц", "адрес"),
-            # City must be chosen from a Latin-only dropdown (Cyrillic city
-            # search returns no Cyrillic city names).
-            "city name": False,
+            "city name": pregled.combine_verdicts(
+                checks_city, advanced and not rejected(
+                    "post", "city", "grad", "поштанск", "град")),
         }
         for key, ok in checks.items():
             run.notes.append(

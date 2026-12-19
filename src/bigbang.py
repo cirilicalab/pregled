@@ -78,9 +78,7 @@ class Bigbang:
         loc = page.locator(f"#cartForm [name='{field_name}']")
         if not loc.count():
             raise UIChangedError(f"checkout field '{field_name}' not found")
-        loc.fill(value)
-        loc.press("Tab")  # blur, to trigger the site's JS validation
-        page.wait_for_timeout(600)
+        kept = pregled.fill_verified(loc, value, wait_ms=600)
         state = loc.evaluate("""e => {
             const ff = e.closest('.form-floating') || e.parentElement;
             const err = ff.querySelector('.error');
@@ -89,7 +87,6 @@ class Bigbang:
                 error: err && err.offsetParent ? err.innerText.trim() : ''
             };
         }""")
-        kept = loc.input_value()
         if kept != value:
             return False, f"сајт је изменио вредност у {kept!r}"
         if state["invalid"] or state["error"]:
@@ -156,20 +153,20 @@ class Bigbang:
 
         form = page.locator("#cartForm")
         pregled.shot_field(
-            run, "cyrillic_name", page.locator("#cartForm [name='lname']"),
+            run, "cyrillic_name",
+            [page.locator("#cartForm [name='name']"),
+             page.locator("#cartForm [name='lname']")],
             checks["name"],
             problem=None if checks["name"] else
-            "Сајт одбија ћириличне знакове у пољима за име и презиме.")
+            pregled.validation_problem("name"))
         pregled.shot_field(
             run, "cyrillic_address", page.locator("#cartForm [name='adr']"),
             checks["address"],
             problem=None if checks["address"] else
-            "Валидација адресе на сајту одбија ћирилични унос.")
-        pregled.shot_field(
-            run, "cyrillic_city", page.locator("#cartForm [name='city']"),
-            checks["city name"],
-            problem=None if checks["city name"] else
-            "Сајт одбија ћириличне знакове у пољу за град.")
+            pregled.validation_problem("address"))
+        checks["city name"] = pregled.shot_city_country(
+            run, page.locator("#cartForm [name='city']"), checks["city name"],
+            city_reason=None if checks["city name"] == "yes" else "validation")
         run.shot("checkout_ready", scroll_to=form)
         run.notes.append("заустављено пре 'Naruči i plati' - наруџба НИЈЕ послата")
         return checks

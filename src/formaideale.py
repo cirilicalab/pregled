@@ -124,20 +124,20 @@ class Formaideale:
                "нема предлога у падајућој листи (само латинични називи)"))
 
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("[name='shipping_last_name']"), True)
+                           [page.locator("[name='shipping_first_name']"),
+                            page.locator("[name='shipping_last_name']")], True)
         pregled.shot_field(run, "cyrillic_address",
-                           page.locator("[name='shipping_address_1']"), True)
-        pregled.shot_field(
-            run, "cyrillic_city",
-            page.locator("input[placeholder='Izaberite grad / mesto']"),
-            city_found, problem=None if city_found else
-            pregled.list_problem("city name"))
+                           [page.locator("[name='shipping_address_1']"),
+                            page.locator("[name='shipping_address_number']")], True)
+        checks_city = pregled.shot_city_country(
+            run, page.locator("input[placeholder='Izaberite grad / mesto']"),
+            city_found, city_reason=None if city_found else "list")
 
         name_ok = (page.input_value("[name='shipping_first_name']") == FIRST_NAME
                    and page.input_value("[name='shipping_last_name']") == LAST_NAME)
         street_ok = (page.input_value("[name='shipping_address_1']") == STREET
                      and page.input_value("[name='shipping_address_number']") == STREET_NO)
-        checks = {"name": name_ok, "address": street_ok, "city name": city_found}
+        checks = {"name": name_ok, "address": street_ok, "city name": checks_city}
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

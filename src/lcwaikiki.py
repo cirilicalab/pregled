@@ -80,12 +80,16 @@ class LcWaikiki(pregled.ChromeSessionFlow):
         run.notes.append("OTP код прихваћен; отворен корак 'Vrsta isporuke'")
 
     def ensure_cart(self, page, run):
-        page.goto(f"{self.BASE_URL}/home/women-rs", wait_until="domcontentloaded")
-        page.wait_for_timeout(5000)
-        pregled.accept_cookies(page)
-        hrefs = page.evaluate("""() => Array.from(document.querySelectorAll('a[href*="-o-"]'))
-          .filter(a => a.offsetParent && /-o-\\d+/.test(a.getAttribute('href')))
-          .map(a => a.href).slice(0, 8)""")
+        hrefs = []
+        for path in ("/zenska-odeca", "/home/women-rs"):
+            page.goto(self.BASE_URL + path, wait_until="domcontentloaded")
+            page.wait_for_timeout(5000)
+            pregled.accept_cookies(page)
+            hrefs = page.evaluate("""() => Array.from(document.querySelectorAll('a[href*="-o-"]'))
+              .filter(a => a.offsetParent && /-o-\\d+/.test(a.getAttribute('href')))
+              .map(a => a.href).slice(0, 8)""")
+            if hrefs:
+                break
         for href in dict.fromkeys(hrefs):
             page.goto(href, wait_until="domcontentloaded")
             page.wait_for_timeout(4000)
@@ -163,12 +167,13 @@ class LcWaikiki(pregled.ChromeSessionFlow):
             page.locator("input[placeholder='Puno ime']:visible"), True)
         pregled.shot_field(
             run, "cyrillic_address",
-            page.locator("input[placeholder='Unesite broj ulice']:visible"), True)
+            [page.locator("input[placeholder='Unesite broj ulice']:visible"),
+             page.locator("input[placeholder='Unesite broj kuće']:visible")], True)
         postal_box = page.get_by_text(ZIP, exact=False).filter(
             has_text="BEOGRAD").last
         if not postal_box.count():
             postal_box = page.locator("input[placeholder='Odaberite']:visible")
-        pregled.shot_field(run, "cyrillic_city", postal_box, True)
+        checks_city = pregled.shot_city_country(run, postal_box, True)
         saved = self.save_address(page)
         errors = pregled.field_errors(page)
         run.notes.append("поруке валидације после чувања: "
@@ -181,7 +186,9 @@ class LcWaikiki(pregled.ChromeSessionFlow):
         checks = {
             "name": saved and not rejected("ime", "puno", "name"),
             "address": saved and not rejected("ulic", "kuć", "adres", "street"),
-            "city name": saved and not rejected("poštansk", "grad", "city", "zip"),
+            "city name": pregled.combine_verdicts(
+                checks_city,
+                saved and not rejected("poštansk", "grad", "city", "zip")),
         }
         for key, ok in checks.items():
             run.notes.append(

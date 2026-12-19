@@ -134,16 +134,21 @@ class DrMax(pregled.ChromeSessionFlow):
                          and not any(k in bad for k in ("city", "grad")),
         }
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("input[name='lastname']:visible"),
-                           checks["name"])
+                           [page.locator("input[name='firstname']:visible"),
+                            page.locator("input[name='lastname']:visible")],
+                           checks["name"],
+                           problem=None if checks["name"] else
+                           pregled.validation_problem("name"))
         pregled.shot_field(run, "cyrillic_address",
-                           page.locator("input[name='street[0]']:visible"),
-                           checks["address"])
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("input[name='city']:visible").first,
-                           checks["city name"],
-                           problem=None if checks["city name"] else
-                           pregled.list_problem("city name"))
+                           [page.locator("input[name='street[0]']:visible"),
+                            page.locator("input[name='street[1]']:visible")],
+                           checks["address"],
+                           problem=None if checks["address"] else
+                           pregled.validation_problem("address"))
+        checks["city name"] = pregled.shot_city_country(
+            run, page.locator("input[name='city']:visible").first,
+            checks["city name"],
+            city_reason=None if checks["city name"] else "list")
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

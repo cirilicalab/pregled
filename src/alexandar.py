@@ -106,9 +106,10 @@ class Alexandar:
         self.fill_base(page, FIRST_NAME, LAST_NAME, ADDRESS)
         listed = self.pick_city(page, CITY)
         town = page.locator("#town")
-        pregled.shot_field(run, "cyrillic_city", town, listed,
-                           problem=None if listed else
-                           pregled.list_problem("city name"))
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(300)
+        checks_city = pregled.shot_city_country(
+            run, town, listed, city_reason=None if listed else "list")
         if listed:
             self.pick_city(page, CITY, prefer=prefer)
         else:
@@ -116,7 +117,7 @@ class Alexandar:
             page.wait_for_timeout(400)
 
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#surname"), True)
+                           [page.locator("#name"), page.locator("#surname")], True)
         pregled.shot_field(run, "cyrillic_address",
                            page.locator("#address"), True)
 
@@ -132,8 +133,9 @@ class Alexandar:
                                                "prezime", "име", "презиме")),
             "address": not any(k in bad for k in ("address", "adres", "ulic",
                                                   "адрес", "улиц")),
-            "city name": listed and not any(
-                k in bad for k in ("town", "grad", "postal", "поштанск", "град")),
+            "city name": pregled.combine_verdicts(
+                checks_city, listed and not any(
+                    k in bad for k in ("town", "grad", "postal", "поштанск", "град"))),
         }
         for key, ok in checks.items():
             run.notes.append(

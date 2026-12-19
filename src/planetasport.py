@@ -113,11 +113,12 @@ class PlanetaSport(pregled.ChromeSessionFlow):
         # 2. Cyrillic test.
         self.fill_fields(page, FIRST_NAME, LAST_NAME, ADDRESS, CITY)
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("input[name='lastname']:visible"), True)
+                           [page.locator("input[name='firstname']:visible"),
+                            page.locator("input[name='lastname']:visible")], True)
         pregled.shot_field(run, "cyrillic_address",
                            page.locator("input[name='street[0]']:visible"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("input[name='city']:visible"), True)
+        checks_city = pregled.shot_city_country(
+            run, page.locator("input[name='city']:visible"), True)
 
         advanced = self.submit(page)
         errors = pregled.field_errors(page)
@@ -132,7 +133,8 @@ class PlanetaSport(pregled.ChromeSessionFlow):
             "name": advanced and not (
                 rejected("firstname", "ime") or rejected("lastname", "prezime")),
             "address": advanced and not rejected("street", "adres", "ulic"),
-            "city name": advanced and not rejected("city", "grad"),
+            "city name": pregled.combine_verdicts(
+                checks_city, advanced and not rejected("city", "grad")),
         }
         for key, ok in checks.items():
             run.notes.append(

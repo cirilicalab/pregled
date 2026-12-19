@@ -162,16 +162,16 @@ class MalaSrpskaProdavnica:
 
         # 2. Cyrillic test (never click 'Naručujem').
         self.fill_fields(page, FIRST_NAME, LAST_NAME, STREET)
+        country = pregled.check_country(page)
         prefer = f"{CITY_LATIN} - {CITY_CONTROL}"
         cyr_listed = self.select_city(page, CITY)
         if not cyr_listed:
             raise UIChangedError("UI changed: Cyrillic city query returned no "
                                  "suggestions while Latin control passed")
         city_field = page.locator("#city")
-        pregled.shot_field(
-            run, "cyrillic_city", city_field, cyr_listed,
-            problem=None if cyr_listed else
-            f"Претрага града за „{CITY}“ на ћирилици не враћа резултате.")
+        checks_city = pregled.shot_city_country(
+            run, city_field, cyr_listed,
+            city_reason=None if cyr_listed else "list", country=country)
 
         # Selecting a suggestion writes the Latin label into #city.
         picked = self.select_city(page, CITY, prefer=prefer)
@@ -210,17 +210,19 @@ class MalaSrpskaProdavnica:
             "address": values["#address"] == f"{STREET} {STREET_NO}"
                        and not any(k in bad for k in ("address", "adres", "ulic",
                                                       "адрес", "улиц")),
-            "city name": bool(picked and city_id) and zip_kept == ZIP
-                         and not any(k in bad for k in ("city", "grad", "град")),
+            "city name": pregled.combine_verdicts(
+                checks_city, bool(picked and city_id) and zip_kept == ZIP
+                and not any(k in bad for k in ("city", "grad", "град"))),
         }
         pregled.shot_field(
-            run, "cyrillic_name", page.locator("#surname"), checks["name"],
+            run, "cyrillic_name",
+            [page.locator("#name"), page.locator("#surname")], checks["name"],
             problem=None if checks["name"] else
-            "Име и презиме на ћирилици нису прихваћени.")
+            pregled.validation_problem("name"))
         pregled.shot_field(
             run, "cyrillic_address", page.locator("#address"), checks["address"],
             problem=None if checks["address"] else
-            "Адреса на ћирилици није прихваћена.")
+            pregled.validation_problem("address"))
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

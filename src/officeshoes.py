@@ -84,13 +84,6 @@ class Officeshoes:
         page.locator("#billing_country").click()
         page.wait_for_timeout(800)
 
-        pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#billing_surname"), True)
-        pregled.shot_field(run, "cyrillic_address",
-                           page.locator("#billing_address"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("#billing_city"), True)
-
         checks = {}
         for key, sel, value in fields:
             state = page.locator(sel).evaluate(
@@ -103,6 +96,21 @@ class Officeshoes:
             run.notes.append(
                 f"поље '{sel}' <- {value!r}: задржано={state['kept']!r}, "
                 f"HTML5 валидно={state['valid']}")
+
+        pregled.shot_field(run, "cyrillic_name",
+                           [page.locator("#billing_name"),
+                            page.locator("#billing_surname")], checks["name"],
+                           problem=None if checks["name"] else
+                           pregled.validation_problem("name"))
+        pregled.shot_field(run, "cyrillic_address",
+                           [page.locator("#billing_address"),
+                            page.locator("#billing_address_number")],
+                           checks["address"],
+                           problem=None if checks["address"] else
+                           pregled.validation_problem("address"))
+        checks["city name"] = pregled.shot_city_country(
+            run, page.locator("#billing_city"), checks["city name"],
+            city_reason=None if checks["city name"] else "validation")
         run.notes.append("дозвољено је само клијентско тестирање поља; "
                          "дугме за слање наруџбе није кликнуто")
         for key, ok in checks.items():

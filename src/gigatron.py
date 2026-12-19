@@ -376,32 +376,39 @@ class Gigatron:
                              "('Adresa nije pronađena'); проба ручни унос")
             search_input = page.locator(
                 "input[placeholder='Pretražite adresu...']").first
-            run.shot("cyrillic_address", scroll_to=search_input,
-                     highlight=search_input, tone="partial",
-                     problem=pregled.list_problem("address", partial=True))
-            manual = page.get_by_text("Unesi podatke ručno", exact=False).first
-            if not manual.count():
+            manual = page.locator(
+                "button:has-text('Unesi podatke ručno'):visible, "
+                "a:has-text('Unesi podatke ručno'):visible").first
+            if manual.count():
+                manual.click()
+                page.wait_for_timeout(2000)
+            elif not page.locator("#street:visible").count():
                 raise UIChangedError(
                     "Cyrillic address not found and no manual entry option")
-            manual.click()
-            page.wait_for_timeout(2000)
             page.keyboard.press("Escape")
             page.wait_for_timeout(500)
             address_ok = (self.fill(page, "#street", STREET)
                           and self.fill(page, "#number", STREET_NO))
+            pregled.shot_field(
+                run, "cyrillic_address",
+                [search_input, page.locator("#street"),
+                 page.locator("#number")], "partial",
+                problem=pregled.list_problem("address", partial=True))
             address_partial = bool(address_ok)
             city_ok = self.fill(page, "#city", CITY)
             self.fill(page, "#postcode", ZIP)
 
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#lastname"), True)
+                           [page.locator("#firstname"),
+                            page.locator("#lastname")], True)
         if cyr_search:
-            addr_loc = page.locator("#street") if page.locator("#street").count() \
-                else page.locator("input[placeholder='Pretražite adresu...']")
-            pregled.shot_field(run, "cyrillic_address", addr_loc.first, True)
+            addr_locs = ([page.locator("#street"), page.locator("#number")]
+                         if page.locator("#street").count()
+                         else [page.locator("input[placeholder='Pretražite adresu...']")])
+            pregled.shot_field(run, "cyrillic_address", addr_locs, True)
         city_loc = page.locator("#city") if page.locator("#city").count() \
             else page.locator("#postcode")
-        pregled.shot_field(run, "cyrillic_city", city_loc.first, True)
+        checks_city = pregled.shot_city_country(run, city_loc.first, True)
 
         self.advance_address_step(page)
         errors = pregled.field_errors(page)
@@ -419,11 +426,12 @@ class Gigatron:
                                              "prezime"),
             "address": ("partial" if address_partial else True)
                        if address_passed else False,
-            "city name": city_ok and not rejected("city", "grad"),
+            "city name": pregled.combine_verdicts(
+                checks_city, city_ok and not rejected("city", "grad")),
         }
         if self.payment_unlocked(page) and not errors:
             checks["name"] = True
-            checks["city name"] = True
+            checks["city name"] = checks_city
             checks["address"] = "partial" if address_partial else True
             run.notes.append("форма прихватила све ћириличне вредности; "
                              "стигло се до корака плаћања")

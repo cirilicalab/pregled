@@ -160,6 +160,7 @@ STREET = CONTACT["street"]                    # Ulica
 STREET_NO = CONTACT["street_no"]              # Broj
 ADDRESS = f"{STREET} {STREET_NO}"             # Ulica i broj (single-field sites)
 CITY = CONTACT["city"]                        # Grad / Mesto
+COUNTRY = CONTACT.get("country", "Србија")    # Država
 ZIP = CONTACT["zip"]                          # Poštanski broj
 PHONE = CONTACT["phone"]                      # Broj telefona
 PHONE_DIGITS = re.sub(r"\D", "", PHONE)       # digits only, with leading 0
@@ -174,6 +175,7 @@ NAME_LATIN = f"{FIRST_NAME_LATIN} {LAST_NAME_LATIN}"
 STREET_LATIN = _LATIN["street"]
 ADDRESS_LATIN = f"{STREET_LATIN} {STREET_NO}"
 CITY_LATIN = _LATIN["city"]
+COUNTRY_LATIN = _LATIN.get("country", "Srbija")
 CITY_CONTROL = _LATIN.get("city_control", CITY_LATIN)
 STREET_QUERY_LATIN = STREET_LATIN.split()[-1]
 
@@ -186,20 +188,25 @@ CONSENT_SELECTORS = [
     "#onetrust-accept-btn-handler",
     "#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll",
     "#CybotCookiebotDialogBodyButtonAccept",
+    "#eu-cookie-ok",
     ".cky-btn-accept",
     ".cookie-banner-btn-allow",
     "dialog.cookie-banner button:has-text('Prihvati sve')",
-    "button:has-text('Prihvati sve')",
-    "button:has-text('DOZVOLI KOLAČIĆE')",
-    "a:has-text('DOZVOLI KOLAČIĆE')",
-    "button:has-text('Prihvatam sve')",
-    "button:has-text('Prihvati')",
-    "button:has-text('Prihvatam')",
-    "button:has-text('Slažem se')",
-    "button:has-text('Samo neophodni kolačići')",
-    "button:has-text('Samo neophodno')",
-    "a:has-text('Prihvati sve')",
-    "button:has-text('Accept all')",
+    ":is(button, a, [role=button]):has-text('Prihvati sve')",
+    ":is(button, a, [role=button]):has-text('DOZVOLI KOLAČIĆE')",
+    ":is(button, a, [role=button]):has-text('Prihvatam sve')",
+    ":is(button, a, [role=button]):has-text('Prihvati kolačiće')",
+    ":is(button, a, [role=button]):has-text('Prihvatam')",
+    ":is(button, a, [role=button]):has-text('Prihvati')",
+    ":is(button, a, [role=button]):has-text('Slažem se')",
+    ":is(button, a, [role=button]):has-text('Samo neophodni kolačići')",
+    ":is(button, a, [role=button]):has-text('Samo neophodni')",
+    ":is(button, a, [role=button]):has-text('Samo neophodno')",
+    ":is(button, a, [role=button]):has-text('Razumem')",
+    "[class*=cookie i] :is(button, a):has-text('OK')",
+    "[id*=cookie i] :is(button, a):has-text('OK')",
+    "[class*=consent i] :is(button, a):has-text('OK')",
+    ":is(button, a):has-text('Accept all')",
 ]
 
 
@@ -209,12 +216,116 @@ def accept_cookies(page):
         try:
             loc = page.locator(sel).first
             if loc.count() and loc.is_visible():
-                loc.click(timeout=2500)
-                page.wait_for_timeout(1000)
+                loc.click(timeout=2000)
+                page.wait_for_timeout(800)
                 return sel
         except Exception:
             continue
     return None
+
+
+CHECKOUT_FIELD_HINT = (
+    "input[name*=first i], input[name*=last i], input[name*=street i], "
+    "input[name*=address i], input[name*=city i], input[name*=email i], "
+    "#firstName, #cart_onepage_firstname, #billing_name, #cartForm, "
+    "input[placeholder='Puno ime'], #checkout_form_submit, "
+    "input[placeholder='Pretražite adresu...'], #street"
+)
+
+
+def dismiss_popups(page):
+    """Accept cookie banners and close non-checkout popups before screenshots.
+
+    Never reloads the page (filled checkout values must survive) and never
+    closes a dialog that contains the checkout form itself (e.g. LC Waikiki).
+    """
+    accept_cookies(page)
+    try:
+        page.evaluate("""(checkoutSel) => {
+          const vis = el => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return r.width > 0 && r.height > 0 && cs.display !== 'none' &&
+                   cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
+          };
+          try {
+            if (window.Mautic && window.Mautic.closeFocusModal)
+              window.Mautic.closeFocusModal('modal');
+          } catch (e) {}
+          document.querySelectorAll(
+            '.mf-modal-overlay, .mf-modal-iframe, .datepicker-dropdown, ' +
+            '.modals-overlay, .modal-backdrop').forEach(e => e.remove());
+          document.querySelectorAll('.MauticFocusModal, .modal-open')
+            .forEach(e => { e.classList.remove('MauticFocusModal', 'modal-open'); });
+
+          const popupSel = '[role=dialog], .modal, .popup, .newsletter-popup, ' +
+            '.ui-dialog, [class*=newsletter-modal i], [class*=promo-modal i], ' +
+            '[class*=upsell i]';
+          for (const el of document.querySelectorAll(popupSel)) {
+            if (!vis(el) || el.querySelector(checkoutSel)) continue;
+            const close = el.querySelector(
+              '[aria-label*=close i], [data-dismiss=modal], [data-bs-dismiss=modal], ' +
+              '.modal-close, .popup-close, .nb-btn-close, .close, ' +
+              'button[aria-label*=zatvori i]');
+            if (close && vis(close)) close.click();
+            else el.style.setProperty('display', 'none', 'important');
+          }
+
+          const chatSel = [
+            '[id*=chat-widget i]', '[class*=chat-widget i]', '[class*=chatWidget]',
+            '[class*=livechat i]', '[id*=tawk i]', '[class*=tawk i]',
+            '[id*=intercom i]', 'iframe[src*=tawk]', 'iframe[src*=livechat]',
+            'iframe[title*=chat i]', '[class*=chat-bubble i]',
+            '[class*=agent-chat i]', '[class*=ai-chat i]',
+            '#ctslv_bbl', '[id^=ctslv]', '#chatwoot_live_chat_widget',
+            '#crisp-chatbox', '[class*=chatwoot i]', '[id*=chatwoot i]',
+            '#chat-widget-container', '[id^=chat-widget]'
+          ].join(',');
+          for (const el of document.querySelectorAll(chatSel)) {
+            if (!el.querySelector(checkoutSel)) el.style.setProperty('display', 'none', 'important');
+          }
+
+          // Fixed/sticky floating bubbles or side promo tabs near viewport edges
+          // (chat launchers, back-to-top, sticky "-60%" tabs) that cover the form.
+          for (const el of document.querySelectorAll('body *')) {
+            if (el.matches('header, nav') || el.querySelector(checkoutSel) ||
+                el.querySelector('nav, header')) continue;
+            const cs = getComputedStyle(el);
+            if (cs.position !== 'fixed' || !vis(el)) continue;
+            const z = parseInt(cs.zIndex || '0', 10);
+            if (z < 5) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width > window.innerWidth * 0.6 || r.height > window.innerHeight * 0.8)
+              continue;
+            if (el.tagName === 'IFRAME' &&
+                /recaptcha|turnstile|hcaptcha/i.test(el.src + ' ' + el.title))
+              continue;
+            const t = (el.innerText || '').trim();
+            const edge = r.right > window.innerWidth - 90 ||
+                         r.left < 90 || r.bottom > window.innerHeight - 60;
+            if (edge && (r.width < 420 && r.height < 260) &&
+                !/kolačić|cookie|прихват|prihvat|nastavi|поручи|poruč|naruč|plaćanje|sledeći|sačuv|сачув|dodaj|potvrdi|kupovin/i.test(t)) {
+              if (el.tagName === 'IFRAME' || !el.querySelector('input, select, textarea'))
+                el.style.setProperty('display', 'none', 'important');
+            }
+          }
+          let st = document.getElementById('pregled-popup-style');
+          if (!st) {
+            st = document.createElement('style');
+            st.id = 'pregled-popup-style';
+            st.textContent = [
+              '#ctslv_bbl', '[id^=ctslv]', '#chat-widget-container',
+              '[id^=chat-widget]', '.item.item-main.bottom-left', '.open-promo',
+              'button.positive-logo', '.mf-modal-overlay', '.mf-modal-iframe',
+              'iframe[src*=tawk]', 'iframe[src*=livechat]'
+            ].join(',') + '{display:none !important;}';
+            document.head.appendChild(st);
+          }
+          if (!document.querySelector('[role=dialog] form, .modal.show form'))
+            document.body.style.overflow = '';
+        }""", CHECKOUT_FIELD_HINT)
+    except Exception:
+        pass
 
 
 class ChromeSessionFlow:
@@ -309,7 +420,7 @@ def enable_cyrillic_ui(page, run):
             elif label.lower() not in ("latinica", "латиница"):
                 loc.click()
                 page.wait_for_timeout(2000)
-            accept_cookies(page)
+            dismiss_popups(page)
             _, cyr, lat = classify_script(page.inner_text("body"))
             run.notes.append(
                 f"пре наручбенице изабрана ћирилица ({label or sel}): "
@@ -345,13 +456,14 @@ EVIDENCE_LABELS = {
     "cyrillic_ui_option": "Ћирилични интерфејс",
     "cyrillic_name": "Име и презиме",
     "cyrillic_address": "Адреса",
-    "cyrillic_city": "Град",
+    "cyrillic_city": "Град и држава",
     "checkout_ready": "Наручбеница",
     "payment_step": "Корак плаћања",
     "error_state": "Грешка у току",
 }
 
-FIELD_NAMES = {"name": "Име и презиме", "address": "Адреса", "city name": "Град"}
+FIELD_NAMES = {"name": "име и презиме", "address": "адреса", "city name": "град и држава"}
+VALIDATION_NAMES = {"name": "име и презиме", "address": "адресу", "city name": "град и држава"}
 
 
 def _problem_lines(draw, problem, width):
@@ -376,10 +488,26 @@ PROBLEM_TONES = {
     "partial": ("#e07b12", "#fdf0d0", "#b45309"),
 }
 
+_VERDICT_RANK = {"yes": 0, "partial": 1, "no": 2}
+
+
+def as_verdict(value):
+    if value in ("yes", "partial", "no"):
+        return value
+    return "yes" if value else "no"
+
+
+def combine_verdicts(*values):
+    """Worst of the given verdicts; None means the sub-field is absent."""
+    present = [as_verdict(v) for v in values if v is not None]
+    if not present:
+        return "no"
+    return max(present, key=_VERDICT_RANK.get)
+
 
 def list_problem(field, partial=False):
     """Standard explanation for a Latin-only dropdown/autocomplete list."""
-    name = FIELD_NAMES.get(field, field)
+    name = FIELD_NAMES.get(field, field).capitalize()
     if partial:
         return (f"{name} дозвољава одабир из предефинисане листе вредности "
                 "која нема ћириличне називе, сајт дозвољава унос произвољних "
@@ -387,6 +515,12 @@ def list_problem(field, partial=False):
                 "произвољни назив ћирилицом.")
     return (f"{name} дозвољава одабир из предефинисане листе вредности "
             "која нема ћириличне називе.")
+
+
+def validation_problem(field):
+    """Standard explanation when site validation rejects Cyrillic characters."""
+    name = VALIDATION_NAMES.get(field, FIELD_NAMES.get(field, field))
+    return f"Сајт одбија ћириличне знакове у пољима за {name}."
 
 
 def draw_problem(img, boxes=(), problem=None, header=70, tone="no"):
@@ -450,51 +584,91 @@ class SiteRun:
 
     def shot(self, evidence_name, scroll_to=None, highlight=None, problem=None,
              tone="no"):
-        """Viewport screenshot with header band; registers it as evidence."""
-        if scroll_to is not None:
+        """Viewport screenshot with header band; registers it as evidence.
+
+        `highlight` may be a single Locator or a list/tuple of Locators (e.g.
+        both Ime and Prezime, or Grad and Država); each gets its own box.
+        """
+        dismiss_popups(self.page)
+        highlights = []
+        if highlight is not None:
+            if isinstance(highlight, (list, tuple)):
+                highlights = [h for h in highlight if h is not None]
+            else:
+                highlights = [highlight]
+        anchor = scroll_to
+        if anchor is None and highlights:
+            anchor = highlights[0]
+        if anchor is not None:
             try:
-                scroll_to.first.scroll_into_view_if_needed(timeout=3000)
+                anchor.first.scroll_into_view_if_needed(timeout=3000)
                 self.page.wait_for_timeout(400)
             except Exception:
                 pass
-        boxes = []
-        if highlight is not None and highlight.count():
+        vh = self.page.viewport_size["height"]
+        for loc in highlights:
             try:
-                target = highlight.first
-                bb = target.bounding_box(timeout=3000)
-                hidden = target.evaluate(
-                    "e => { const cs = getComputedStyle(e); "
-                    "return cs.display === 'none' || cs.visibility === 'hidden' "
-                    "|| Number(cs.opacity) === 0 || e.offsetParent === null; }")
-                offscreen = bb and (
-                    bb["x"] < -20 or bb["y"] < -20 or
-                    bb["x"] > self.page.viewport_size["width"] or
-                    bb["y"] > self.page.viewport_size["height"])
-                if hidden or offscreen or not bb or \
-                        bb["width"] < 40 or bb["height"] < 15:
-                    wrapper = target.element_handle().evaluate_handle(
-                        """el => {
-                          let cur = el.parentElement;
-                          while (cur && cur !== document.body) {
-                            const r = cur.getBoundingClientRect();
-                            const cs = getComputedStyle(cur);
-                            if (r.width >= 100 && r.height >= 25 &&
-                                r.height <= 90 && r.left >= -20 &&
-                                r.top >= -20 && r.left < window.innerWidth &&
-                                r.top < window.innerHeight &&
-                                cs.display !== 'none' &&
-                                cs.visibility !== 'hidden')
-                              return cur;
-                            cur = cur.parentElement;
+                if not loc.count():
+                    continue
+                loc.first.evaluate(
+                    """el => {
+                      const cs = getComputedStyle(el);
+                      const r0 = el.getBoundingClientRect();
+                      const hidden = cs.display === 'none' ||
+                        cs.visibility === 'hidden' || Number(cs.opacity) === 0 ||
+                        el.offsetParent === null || r0.width < 40 || r0.height < 15;
+                      let target = el;
+                      if (hidden) {
+                        let cur = el.parentElement, fallback = null;
+                        while (cur && cur !== document.body) {
+                          const r = cur.getBoundingClientRect();
+                          const c = getComputedStyle(cur);
+                          const ok = r.width >= 80 && r.height >= 20 &&
+                            r.height <= 120 && r.left >= -20 &&
+                            r.left < window.innerWidth &&
+                            c.display !== 'none' && c.visibility !== 'hidden';
+                          if (ok) {
+                            if (/control|select|combobox|input|field|trigger/i
+                                .test(cur.className + ' ' + cur.getAttribute('role'))) {
+                              target = cur;
+                              break;
+                            }
+                            if (!fallback) fallback = cur;
                           }
-                          return el.parentElement;
-                        }""").as_element()
-                    if wrapper is not None:
-                        bb = wrapper.bounding_box()
-                if bb:
-                    boxes.append((bb["x"], bb["y"], bb["width"], bb["height"]))
+                          cur = cur.parentElement;
+                        }
+                        if (target === el && fallback) target = fallback;
+                      }
+                      target.setAttribute('data-pregled-box', '1');
+                    }""")
             except Exception:
                 pass
+        # Keep the anchor in view (scroll back if a secondary field moved us).
+        if anchor is not None:
+            try:
+                anchor.first.scroll_into_view_if_needed(timeout=2000)
+                self.page.wait_for_timeout(300)
+            except Exception:
+                pass
+        measured = self.page.evaluate("""() => {
+          const out = [], seen = new Set();
+          for (const el of document.querySelectorAll('[data-pregled-box]')) {
+            el.removeAttribute('data-pregled-box');
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+            if (r.width < 4 || r.height < 4) continue;
+            if (r.bottom < 10 || r.top > window.innerHeight - 10 ||
+                r.right < 10 || r.left > window.innerWidth - 10) continue;
+            const x = Math.max(0, r.x), y = Math.max(0, r.y);
+            const w = Math.min(window.innerWidth, r.right) - x;
+            const h = Math.min(window.innerHeight, r.bottom) - y;
+            const key = [Math.round(x), Math.round(y), Math.round(w), Math.round(h)].join(',');
+            if (!seen.has(key)) { seen.add(key); out.push([x, y, w, h]); }
+          }
+          return out;
+        }""")
+        boxes = [tuple(b) for b in measured]
         raw = self.shots_dir / f".raw_{evidence_name}.png"
         final = self.shots_dir / f"{evidence_name}.png"
         self.page.screenshot(path=str(raw))
@@ -533,11 +707,262 @@ def by_label(page, label):
     return page.locator("[data-pregled-hl='1']")
 
 
+def fill_verified(loc, value, retries=2, wait_ms=400):
+    """Fill an input, verify the value stuck after blur, and retry if a late
+    page/AJAX update wiped or truncated it. Returns the kept value."""
+    kept = ""
+    for _ in range(retries + 1):
+        loc.fill(value)
+        loc.press("Tab")
+        loc.page.wait_for_timeout(wait_ms)
+        kept = loc.input_value()
+        if kept == value:
+            return kept
+    return kept
+
+
 def shot_field(run, evidence_name, loc, verdict, problem=None):
-    """Screenshot a checked checkout field with a verdict-colored rectangle."""
-    tone = verdict if verdict in PROBLEM_TONES else ("yes" if verdict else "no")
-    run.shot(evidence_name, scroll_to=loc, highlight=loc,
+    """Screenshot checked checkout field(s) with verdict-colored rectangles."""
+    tone = as_verdict(verdict)
+    first = loc[0] if isinstance(loc, (list, tuple)) and loc else loc
+    run.shot(evidence_name, scroll_to=first, highlight=loc,
              problem=problem, tone=tone)
+
+
+_NOT_PHONE = (
+    ":not([name*='phone' i]):not([id*='phone' i]):not([name*='tel' i])"
+    ":not([id*='tel' i]):not([name*='prefix' i]):not([id*='prefix' i])"
+)
+COUNTRY_CONTROL_SEL = ", ".join(sel + _NOT_PHONE for sel in (
+    "select[name*='country' i]:visible:not([disabled])",
+    "select[id*='country' i]:visible:not([disabled])",
+    "select[id*='drzava' i]:visible:not([disabled])",
+    "select[name*='drzava' i]:visible:not([disabled])",
+    "input[name*='country' i]:visible:not([type=hidden]):not([disabled]):not([readonly])",
+    "input[id*='country' i]:visible:not([type=hidden]):not([disabled]):not([readonly])",
+    "input[name*='drzava' i]:visible:not([type=hidden]):not([disabled]):not([readonly])",
+    "input[id*='drzava' i]:visible:not([type=hidden]):not([disabled]):not([readonly])",
+    "input[name*='zemlja' i]:visible:not([type=hidden]):not([disabled]):not([readonly])",
+    "input[id*='zemlja' i]:visible:not([type=hidden]):not([disabled]):not([readonly])",
+    "input[placeholder*='država' i]:visible:not([disabled]):not([readonly])",
+    "input[placeholder*='држава' i]:visible:not([disabled]):not([readonly])",
+    "input[aria-label*='država' i]:visible:not([disabled]):not([readonly])",
+    "button[id*='country' i]:visible:not([disabled])",
+    "[role=combobox][id*='country' i]:visible:not([disabled])",
+    "[role=combobox][id*='drzava' i]:visible:not([disabled])",
+    "[role=combobox][aria-label*='država' i]:visible:not([disabled])",
+))
+
+COUNTRY_OPTION_SEL = (
+    "[role=option]:visible, [role=listbox]:visible li:visible, "
+    "[role=listbox]:visible button:visible, "
+    "ul[q='slot=body'] button:visible, ul[q='slot=body'] li:visible, "
+    "[data-radix-collection-item]:visible, [cmdk-item]:visible, "
+    ".ss-option:visible, .tt-suggestion:visible, "
+    "[id*=react-select][id*=option]:visible, [id*=downshift][role=option]:visible"
+)
+
+
+def find_country_field(page, near=None):
+    """Return a visible, editable country control in checkout, or None.
+
+    When `near` (the city locator) is given, prefer the country control inside
+    the same <form>/checkout section. Readonly/disabled fields and phone
+    prefix selectors are not country inputs.
+    """
+    if near is not None:
+        try:
+            first = near[0] if isinstance(near, (list, tuple)) else near
+            first.first.evaluate(
+                "e => e.setAttribute('data-pregled-near', '1')")
+        except Exception:
+            pass
+    found = page.evaluate("""(sel) => {
+      document.querySelectorAll('[data-pregled-country]')
+        .forEach(e => e.removeAttribute('data-pregled-country'));
+      const nearEl = document.querySelector('[data-pregled-near]');
+      let scope = document;
+      if (nearEl) {
+        scope = nearEl.closest('form') || nearEl.closest('main') || document;
+        nearEl.removeAttribute('data-pregled-near');
+      }
+      const bad = el => !el || !el.offsetParent || el.matches(
+        'input[type=hidden], [disabled], [readonly], [name*=phone i], [id*=phone i], ' +
+        '[name*=tel i], [id*=tel i], [name*=prefix i], [id*=prefix i]') ||
+        (el.value || '').trim().startsWith('+');
+      const pick = root => {
+        if (!root || !root.querySelectorAll) return null;
+        for (const el of root.querySelectorAll(sel)) {
+          if (!bad(el)) return el;
+        }
+        return null;
+      };
+      let ctrl = pick(scope);
+      if (!ctrl && scope !== document) ctrl = pick(document);
+      if (ctrl) { ctrl.setAttribute('data-pregled-country', '1'); return true; }
+      const clean = s => (s || '').replace(/[*:]/g, '').trim().toLowerCase();
+      const names = ['država', 'држава', 'zemlja', 'земља', 'country'];
+      const ctrlSel = 'select, input:not([type=hidden]), button, [role=combobox]';
+      for (const root of (scope === document ? [document] : [scope, document])) {
+        for (const lab of root.querySelectorAll('label, legend')) {
+          if (lab.children.length > 2 || !names.includes(clean(lab.innerText))) continue;
+          let c = lab.htmlFor ? document.getElementById(lab.htmlFor) : null;
+          if (!c && lab.nextElementSibling && lab.nextElementSibling.matches(ctrlSel))
+            c = lab.nextElementSibling;
+          if (!c && lab.parentElement && lab.parentElement.querySelectorAll('label').length <= 1)
+            c = lab.parentElement.querySelector(ctrlSel);
+          if (bad(c)) continue;
+          c.setAttribute('data-pregled-country', '1');
+          return true;
+        }
+      }
+      return false;
+    }""", COUNTRY_CONTROL_SEL.replace(":visible", ""))
+    return page.locator("[data-pregled-country='1']") if found else None
+
+
+def check_country(page, near=None):
+    """Test Cyrillic entry in the checkout country field, if one exists.
+
+    Returns (verdict, loc, reason) where verdict is 'yes' | 'partial' | 'no',
+    or (None, None, None) when the site has no visible country input.
+    reason is 'list' (Latin-only options), 'list_free' (Latin list + free
+    Cyrillic text allowed), 'validation' (rejected/wiped), or None ('yes').
+    """
+    loc = find_country_field(page, near=near)
+    if loc is None:
+        return None, None, None
+    tag = loc.evaluate("e => e.tagName.toLowerCase()")
+    if tag == "select":
+        options = loc.evaluate(
+            "e => Array.from(e.options).map(o => ({v: o.value, t: o.textContent.trim()}))")
+        cyr = next((o for o in options
+                    if re.search(r"србија", o["t"], re.I)), None)
+        if cyr:
+            loc.select_option(value=cyr["v"])
+            page.wait_for_timeout(500)
+            return "yes", loc, None
+        return "no", loc, "list"
+
+    original = loc.input_value()
+    has_popup_list = loc.evaluate(
+        "e => e.getAttribute('role') === 'combobox' || "
+        "!!e.getAttribute('aria-autocomplete') || "
+        "!!e.getAttribute('aria-haspopup')")
+    if not has_popup_list:
+        try:
+            loc.click()
+            page.wait_for_timeout(400)
+            has_popup_list = loc.evaluate(
+                "e => { let p = e.parentElement; "
+                "for (let i = 0; i < 3 && p; i++, p = p.parentElement) "
+                "if (p.querySelector('ul[q=\"slot=body\"], [role=listbox], " +
+                "'[class*=dropdown-menu]')) return true; "
+                "return false; }")
+        except Exception:
+            pass
+
+    def type_query(q):
+        nonlocal has_popup_list
+        loc.click()
+        loc.press("Control+A")
+        loc.press("Backspace")
+        loc.press_sequentially(q, delay=60)
+        page.wait_for_timeout(1500)
+        opts = page.locator(COUNTRY_OPTION_SEL)
+        if opts.count():
+            has_popup_list = True
+        return opts
+
+    try:
+        # Latin control first so we know how the widget behaves.
+        latin_opts = type_query(COUNTRY_LATIN)
+        if latin_opts.count():
+            latin_opts.filter(has_text=COUNTRY_LATIN).first.click()
+            page.wait_for_timeout(600)
+        cyr_opts = type_query(COUNTRY)
+        cyr_pick = cyr_opts.filter(has_text=COUNTRY) if cyr_opts.count() else None
+        if cyr_pick is not None and cyr_pick.count():
+            cyr_pick.first.click()
+            page.wait_for_timeout(600)
+            return "yes", loc, None
+        page.keyboard.press("Escape")
+        loc.press("Tab")
+        page.wait_for_timeout(600)
+        kept = loc.input_value()
+        errs = field_errors(page)
+        bad = " | ".join(f"{h} {m}" for h, m in errs).lower()
+        rejected = any(k in bad for k in ("country", "država", "drzava",
+                                          "држава", "zemlja", "земља"))
+        if kept.strip() == COUNTRY and not rejected:
+            return ("partial", loc, "list_free") if has_popup_list else ("yes", loc, None)
+        return "no", loc, "list" if has_popup_list else "validation"
+    except Exception:
+        return "no", loc, "validation"
+    finally:
+        try:
+            if original:
+                loc.click()
+                loc.press("Control+A")
+                loc.press("Backspace")
+                loc.press_sequentially(original, delay=50)
+                page.wait_for_timeout(1000)
+                opts = page.locator(COUNTRY_OPTION_SEL)
+                if opts.count():
+                    opts.filter(has_text=original).first.click()
+                else:
+                    page.keyboard.press("Escape")
+                    loc.press("Tab")
+                page.wait_for_timeout(400)
+        except Exception:
+            pass
+
+
+def shot_city_country(run, city_loc, city_verdict, city_reason="auto",
+                      country=None):
+    """Check the country field (if any), combine with city (worst-of), and
+    capture cyrillic_city highlighting both fields.
+
+    city_reason: 'list' (Latin-only list, no free text), 'list_free' (Latin
+    list + free Cyrillic accepted), 'validation' (validator rejects Cyrillic),
+    None (no problem), or 'auto' (list if not accepted, else None).
+    country: optional precomputed (verdict, loc, reason) from check_country().
+    """
+    page = run.page
+    if country is None:
+        country = check_country(page, near=city_loc)
+    c_verdict, c_loc, c_reason = country
+    combined = combine_verdicts(city_verdict, c_verdict)
+    reasons = []
+    if as_verdict(city_verdict) != "yes":
+        reasons.append("list" if city_reason == "auto" else city_reason)
+    if c_verdict is not None and as_verdict(c_verdict) != "yes":
+        reasons.append(c_reason)
+    problem = None
+    if combined != "yes":
+        if "validation" in reasons and "list" not in reasons and "list_free" not in reasons:
+            problem = validation_problem("city name")
+        elif "list" in reasons:
+            problem = list_problem("city name")
+        elif "list_free" in reasons:
+            problem = list_problem("city name", partial=True)
+        else:
+            problem = validation_problem("city name")
+    if isinstance(city_loc, (list, tuple)):
+        locs = [loc for loc in city_loc if loc is not None]
+    else:
+        locs = [city_loc] if city_loc is not None else []
+    if c_loc is not None:
+        locs.append(c_loc)
+    if c_verdict is not None:
+        run.notes.append(
+            f"поље 'држава' <- {COUNTRY!r}: " + {
+                "yes": "прихваћено",
+                "partial": "листа без ћирилице, али произвољан унос ћирилицом прихваћен",
+                "no": "ОДБИЈЕНО (листа/валидација без ћирилице)",
+            }[as_verdict(c_verdict)])
+    shot_field(run, "cyrillic_city", locs, combined, problem=problem)
+    return combined
 
 
 def write_json(run, scorecard):
@@ -549,7 +974,7 @@ SCRIPT_NAMES = {"latin": "латиница", "cyrillic": "ћирилица", "bo
 VERDICT_NAMES = {"yes": "да", "no": "не", "partial": "делимично"}
 UI_NAMES = {"default": "да (подразумевано)", "optional": "делимично (избор језика)",
             "none": "не"}
-DETAIL_NAMES = {"name": "име", "address": "адреса", "city name": "назив града"}
+DETAIL_NAMES = {"name": "име и презиме", "address": "адреса", "city name": "град и држава"}
 
 
 def write_md(run, scorecard):
@@ -732,6 +1157,7 @@ def run_site(flow):
             consent = accept_cookies(page)
             if consent:
                 run.notes.append("прихваћени колачићи на почетној страни")
+            dismiss_popups(page)
             script, cyr, lat = classify_script(page.inner_text("body"))
             run.shot("site_script")
             run.notes.append(f"класификација писма на основу текста почетне "
@@ -745,9 +1171,7 @@ def run_site(flow):
             # 2. Site-specific checkout walk -------------------------------
             checks = flow.run(run)
 
-            detail = {k: (v if v in ("yes", "partial", "no")
-                          else ("yes" if v else "no"))
-                      for k, v in checks.items()}
+            detail = {k: as_verdict(v) for k, v in checks.items()}
             if all(v == "yes" for v in detail.values()):
                 allows = "yes"
             elif all(v == "no" for v in detail.values()):

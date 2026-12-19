@@ -92,11 +92,13 @@ class Legend:
         page.wait_for_timeout(1000)
 
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#delivery_last_name"), True)
+                           [page.locator("#delivery_first_name"),
+                            page.locator("#delivery_last_name")], True)
         pregled.shot_field(run, "cyrillic_address",
                            page.locator("#delivery_address"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("#delivery_city"), True)
+        checks_city = pregled.shot_city_country(
+            run, [page.locator("#delivery_city"),
+                  page.locator("#delivery_municipality")], True)
 
         if not pregled.js_click(page, "^nastavi$"):
             raise UIChangedError("'NASTAVI' on buyer step not found")
@@ -108,7 +110,9 @@ class Legend:
         checks = {
             "name": not any(k in bad for k in ("first_name", "last_name", "ime", "prezime")),
             "address": not any(k in bad for k in ("address", "adres", "ulic")),
-            "city name": not any(k in bad for k in ("city", "municipality", "pnum", "grad", "поштанск")),
+            "city name": pregled.combine_verdicts(
+                checks_city,
+                not any(k in bad for k in ("city", "municipality", "pnum", "grad", "поштанск"))),
         }
         if not page.locator("#delivery_first_name:visible").count():
             run.notes.append("подаци прихваћени; отворен корак '4. PLAĆANJE'")

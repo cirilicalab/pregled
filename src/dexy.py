@@ -29,25 +29,7 @@ class Dexy:
     ADD_BTN = ("button[aria-label='Dodaj u korpu']:not([data-product-comb-id='-1']):visible")
 
     def dismiss_overlays(self, page):
-        for frame in page.frames:
-            if frame == page.main_frame:
-                continue
-            try:
-                if frame.locator(".mf-modal-close").count():
-                    frame.evaluate(
-                        "() => { if (window.Mautic) "
-                        "window.Mautic.closeFocusModal('modal'); }")
-                    page.wait_for_timeout(1500)
-                    page.reload(wait_until="domcontentloaded")
-                    page.wait_for_timeout(3500)
-                    break
-            except Exception:
-                pass
-        page.evaluate("""() => {
-          document.querySelectorAll('.mf-modal-overlay, .mf-modal-iframe')
-            .forEach(e => e.remove());
-          document.body.classList.remove('MauticFocusModal');
-        }""")
+        pregled.dismiss_popups(page)
 
     def add_to_cart(self, page):
         for path in self.CATEGORIES:
@@ -183,17 +165,6 @@ class Dexy:
             f"вредности након бљура: град={page.input_value('#cart_onepage_city')!r}, "
             f"улица={page.input_value('#cart_onepage_street')!r}")
 
-        pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#cart_onepage_lastname"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("#cart_onepage_city"), cyr_city_found,
-                           problem=None if cyr_city_found else
-                           pregled.list_problem("city name"))
-        pregled.shot_field(run, "cyrillic_address",
-                           page.locator("#cart_onepage_street"), cyr_street_found,
-                           problem=None if cyr_street_found else
-                           pregled.list_problem("address"))
-
         self.next_step(page)
         errors = pregled.field_errors(page)
         run.notes.append("поруке валидације после наставка: "
@@ -209,6 +180,21 @@ class Dexy:
             "address": not street_rejected,
             "city name": not city_rejected,
         }
+        pregled.shot_field(run, "cyrillic_name",
+                           [page.locator("#cart_onepage_firstname"),
+                            page.locator("#cart_onepage_lastname")],
+                           checks["name"],
+                           problem=None if checks["name"] else
+                           pregled.validation_problem("name"))
+        pregled.shot_field(run, "cyrillic_address",
+                           [page.locator("#cart_onepage_street"),
+                            page.locator("#cart_onepage_street_no")],
+                           checks["address"],
+                           problem=None if checks["address"] else
+                           pregled.list_problem("address"))
+        checks["city name"] = pregled.shot_city_country(
+            run, page.locator("#cart_onepage_city"), checks["city name"],
+            city_reason=None if checks["city name"] else "list")
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

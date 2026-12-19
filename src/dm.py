@@ -93,15 +93,6 @@ class Dm:
             page.wait_for_timeout(500)
 
         page.wait_for_timeout(1000)
-        pregled.shot_field(
-            run, "cyrillic_name", page.locator("#firstName-input"), False,
-            problem="Сајт одбија ћириличне знакове у пољима за име и презиме.")
-        pregled.shot_field(
-            run, "cyrillic_address", page.locator("#street-input"), False,
-            problem="Валидација сајта одбија ћирилични унос адресе.")
-        pregled.shot_field(
-            run, "cyrillic_city", page.locator("#town-input"), False,
-            problem="Валидација сајта одбија ћирилични назив града.")
 
         # Advance: dm validates per field and shows inline errors; reaching
         # the payment step means every Cyrillic value was accepted.
@@ -118,6 +109,20 @@ class Dm:
         checks = {"name": not rejected("firstname", "lastname"),
                   "address": not rejected("street"),
                   "city name": not rejected("town")}
+        pregled.shot_field(
+            run, "cyrillic_name",
+            [page.locator("#firstName-input"), page.locator("#lastName-input")],
+            checks["name"],
+            problem=None if checks["name"] else
+            pregled.validation_problem("name"))
+        pregled.shot_field(
+            run, "cyrillic_address", page.locator("#street-input"),
+            checks["address"],
+            problem=None if checks["address"] else
+            pregled.validation_problem("address"))
+        checks["city name"] = pregled.shot_city_country(
+            run, page.locator("#town-input"), checks["city name"],
+            city_reason=None if checks["city name"] == "yes" else "validation")
 
         # Latin control: refill ALL scorecard fields with Latin values; if
         # any of them is still rejected, the site validates something else

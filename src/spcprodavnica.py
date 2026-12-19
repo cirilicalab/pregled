@@ -184,11 +184,11 @@ class SpcProdavnica:
                          + (repr(errors) if errors else "(нема)"))
 
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#last_name"), True)
+                           [page.locator("#name"), page.locator("#last_name")], True)
         pregled.shot_field(run, "cyrillic_address",
                            page.locator("#address"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("#city"), True)
+        checks_city = pregled.shot_city_country(
+            run, page.locator("#city"), True)
 
         cyr_advanced = self.submit_step3(page)
         after_errors = self.field_errors(page)
@@ -204,8 +204,9 @@ class SpcProdavnica:
                     and not any(k in bad_all for k in ("name", "ime", "prezime")),
             "address": values["#address"] == f"{STREET} {STREET_NO}"
                        and not any(k in bad_all for k in ("address", "adres", "ulic")),
-            "city name": values["#city"] == CITY
-                         and not any(k in bad_all for k in ("city", "grad")),
+            "city name": pregled.combine_verdicts(
+                checks_city, values["#city"] == CITY
+                and not any(k in bad_all for k in ("city", "grad"))),
         }
         for key, ok in checks.items():
             run.notes.append(

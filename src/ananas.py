@@ -165,13 +165,18 @@ class Ananas:
         checks["city name"] = city_ok
 
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#lastName"), checks["name"])
+                           [page.locator("#firstName"), page.locator("#lastName")],
+                           checks["name"],
+                           problem=None if checks["name"] else
+                           pregled.validation_problem("name"))
         pregled.shot_field(run, "cyrillic_address",
-                           page.locator("#autocomplete-street-input"),
-                           checks["address"])
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("#autocomplete-zip-and-city"),
-                           checks["city name"])
+                           [page.locator("#autocomplete-street-input"),
+                            page.locator("#streetNumber")],
+                           checks["address"],
+                           problem=None if checks["address"] else
+                           pregled.validation_problem("address"))
+        checks["city name"] = pregled.shot_city_country(
+            run, page.locator("#autocomplete-zip-and-city"), checks["city name"])
 
         # remaining required fields (not part of the score card)
         self.fill_and_check(page, "#email", EMAIL)

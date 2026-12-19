@@ -126,6 +126,7 @@ class Delfi:
         self.fill_text(page, "naturalStreetNumber", STREET_NO)
         self.fill_text(page, "naturalPhone", PHONE_LOCAL)
         self.fill_text(page, "naturalEmail", EMAIL)
+        country = pregled.check_country(page)
         city_found = self.select_react(page, "#grad_fizicko_lice", CITY)
         run.notes.append(
             f"поље 'city': ћирилични унос {CITY!r} -> "
@@ -135,11 +136,11 @@ class Delfi:
         pregled.shot_field(run, "cyrillic_name",
                            page.locator("[name='naturalName']"), True)
         pregled.shot_field(run, "cyrillic_address",
-                           page.locator("[name='naturalStreet']"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("#grad_fizicko_lice"), city_found,
-                           problem=None if city_found else
-                           pregled.list_problem("city name"))
+                           [page.locator("[name='naturalStreet']"),
+                            page.locator("[name='naturalStreetNumber']")], True)
+        checks_city = pregled.shot_city_country(
+            run, page.locator("#grad_fizicko_lice"), city_found,
+            city_reason=None if city_found else "list", country=country)
 
         self.advance(page)
         errors = pregled.field_errors(page)
@@ -148,8 +149,10 @@ class Delfi:
         body = page.inner_text("body").lower()
         name_ok = not any(k in body for k in ("ime i prezime je obavezno",))
         street_ok = not any(k in body for k in ("ulica je obavezno",))
-        city_ok = city_found and "поштански" not in body and \
-            "mesto je obavezno" not in body and "grad je obavezan" not in body
+        city_ok = pregled.combine_verdicts(
+            checks_city,
+            city_found and "поштански" not in body and
+            "mesto je obavezno" not in body and "grad je obavezan" not in body)
         checks = {"name": name_ok, "address": street_ok, "city name": city_ok}
         for key, ok in checks.items():
             run.notes.append(

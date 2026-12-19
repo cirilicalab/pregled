@@ -100,12 +100,11 @@ class Tehnomedia:
         run.notes.append(f"поље 'city name': {city_detail}")
 
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("#prezime"), True)
+                           [page.locator("#ime"), page.locator("#prezime")], True)
         pregled.shot_field(run, "cyrillic_address",
                            page.locator("#adresa"), True)
-        pregled.shot_field(run, "cyrillic_city", select, city_ok,
-                           problem=None if city_ok else
-                           pregled.list_problem("city name"))
+        checks_city = pregled.shot_city_country(
+            run, select, city_ok, city_reason=None if city_ok else "list")
 
         # client-side validation only; the order button is NOT clicked
         errors = pregled.field_errors(page)
@@ -114,7 +113,7 @@ class Tehnomedia:
         bad = " | ".join(msg for _, msg in errors).lower()
         checks = {"name": not any(k in bad for k in ("ime", "prezime")),
                   "address": not any(k in bad for k in ("adres", "ulic")),
-                  "city name": city_ok}
+                  "city name": checks_city}
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

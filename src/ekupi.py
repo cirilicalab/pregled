@@ -112,7 +112,8 @@ class Ekupi:
         page.wait_for_timeout(1000)
 
         pregled.shot_field(run, "cyrillic_name",
-                           page.locator("[name='firstName']"), True)
+                           [page.locator("[name='firstName']"),
+                            page.locator("[name='lastName']")], True)
         pregled.shot_field(run, "cyrillic_address",
                            page.locator("[name='line1']"), True)
         pregled.js_click(page, "dalje|nastavi")
@@ -128,11 +129,9 @@ class Ekupi:
         checks = {"name": not rejected("firstname", "lastname"),
                   "address": not rejected("line1"),
                   "city name": not rejected("towncity")}
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("[name='townCity']").first,
-                           checks["city name"],
-                           problem=None if checks["city name"] else
-                           pregled.list_problem("city name"))
+        checks["city name"] = pregled.shot_city_country(
+            run, page.locator("[name='townCity']").first, checks["city name"],
+            city_reason=None if checks["city name"] else "list")
         run.shot("checkout_ready")
         run.notes.append("заустављено пре слања наруџбе - наруџба НИЈЕ послата")
         return checks

@@ -85,6 +85,7 @@ class Laguna:
             raise UIChangedError("country option 'Srbija' not found")
         opt.click()
         page.wait_for_timeout(800)
+        country = pregled.check_country(page)
 
         fields = [
             ("E-mail adresa", EMAIL),
@@ -108,8 +109,11 @@ class Laguna:
                            pregled.by_label(page, "Ime i prezime"), True)
         pregled.shot_field(run, "cyrillic_address",
                            pregled.by_label(page, "Adresa"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           pregled.by_label(page, "Mesto"), True)
+        mesto = pregled.by_label(page, "Mesto")
+        mesto_kept = mesto.input_value()
+        checks_city = pregled.shot_city_country(
+            run, mesto, "partial" if mesto_kept == CITY else False,
+            city_reason="list_free", country=country)
 
         if not pregled.js_click(page, "^dodaj i nastavi$"):
             raise UIChangedError("'DODAJ I NASTAVI' button not found")
@@ -127,7 +131,9 @@ class Laguna:
         checks = {
             "name": not any(k in bad for k in ("ime", "prezime")),
             "address": not any(k in bad for k in ("adres", "kuće", "stana")),
-            "city name": not any(k in bad for k in ("mesto", "grad", "poštanski")),
+            "city name": pregled.combine_verdicts(
+                checks_city,
+                not any(k in bad for k in ("mesto", "grad", "poštanski"))),
         }
         if not errors:
             run.notes.append("адреса сачувана без грешака валидације; "

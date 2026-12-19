@@ -136,16 +136,6 @@ class Jysk:
 
         # 2. Cyrillic test.
         self.fill_fields(page, FIRST_NAME, LAST_NAME, STREET, CITY)
-        pregled.shot_field(
-            run, "cyrillic_name", page.locator("#edit-lastname"), False,
-            problem="Сајт одбија ћириличне знакове у пољима за име и презиме.")
-        pregled.shot_field(
-            run, "cyrillic_address", page.locator("#edit-street"), False,
-            problem="Валидација сајта одбија ћирилични унос улице.")
-        pregled.shot_field(
-            run, "cyrillic_city", page.locator("#edit-city"), False,
-            problem="Сајт одбија ћирилични назив града (не подудара се са латиничком листом).")
-
         advanced = self.submit(page)
         errors = pregled.field_errors(page)
         invalid = self.invalid_fields(page)
@@ -156,7 +146,11 @@ class Jysk:
         bad = " | ".join(f"{h} {m}" for h, m in errors).lower()
         city_ok = advanced or not (
             invalid["city"] or any(k in bad for k in ("city", "grad", "mestu")))
-
+        name_ok = advanced or not (
+            invalid["firstname"] or invalid["lastname"] or
+            any(k in bad for k in ("firstname", "lastname", "ime", "prezime")))
+        addr_ok = advanced or not (
+            invalid["street"] or any(k in bad for k in ("street", "ulic")))
         # Client-side inline validation stops the POST when Cyrillic name or
         # street is present, masking server-side city/postcode validation.
         if not advanced and not invalid["city"]:
@@ -172,15 +166,21 @@ class Jysk:
                 "провера града без клијентске блокаде (латинично име и улица): "
                 + ("град прихваћен" if city_ok else
                    f"град одбијен ({city_errors!r})"))
+            self.open_address_form(page)
+            self.fill_fields(page, FIRST_NAME, LAST_NAME, STREET, CITY)
 
-        checks = {
-            "name": advanced or not (
-                invalid["firstname"] or invalid["lastname"] or
-                any(k in bad for k in ("firstname", "lastname", "ime", "prezime"))),
-            "address": advanced or not (
-                invalid["street"] or any(k in bad for k in ("street", "ulic"))),
-            "city name": city_ok,
-        }
+        pregled.shot_field(
+            run, "cyrillic_name",
+            [page.locator("#edit-firstname"), page.locator("#edit-lastname")],
+            name_ok, problem=None if name_ok else pregled.validation_problem("name"))
+        pregled.shot_field(
+            run, "cyrillic_address", page.locator("#edit-street"), addr_ok,
+            problem=None if addr_ok else pregled.validation_problem("address"))
+        city_ok = pregled.shot_city_country(
+            run, page.locator("#edit-city"), city_ok,
+            city_reason=None if city_ok else "validation")
+
+        checks = {"name": name_ok, "address": addr_ok, "city name": city_ok}
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

@@ -50,7 +50,9 @@ class Eplaneta:
             raise UIChangedError("cart page shows no items")
 
     def open_checkout(self, page):
-        btn = page.get_by_text("Nastavi na plaćanje", exact=False).first
+        btn = page.locator(
+            "a:has-text('Nastavi na plaćanje'):visible, "
+            "button:has-text('Nastavi na plaćanje'):visible").first
         if not btn.count():
             raise UIChangedError("'Nastavi na plaćanje' button not found")
         btn.scroll_into_view_if_needed()
@@ -69,10 +71,15 @@ class Eplaneta:
               const el = document.querySelector(`[name="${name}"]`);
               if (!el) return {missing: true};
               const field = el.closest('.field') || el.parentElement;
-              const err = field.querySelector('.mage-error');
+              const descId = el.getAttribute('aria-describedby');
+              const err = field.querySelector('.mage-error, [id^="error-"], [role="alert"]') ||
+                          (descId ? document.getElementById(descId) : null);
+              const invalid = el.getAttribute('aria-invalid') === 'true' ||
+                              field.classList.contains('_error');
               return {
                 missing: false,
-                error: err && err.offsetParent ? err.innerText.trim() : ''
+                error: err && err.offsetParent ? err.innerText.trim()
+                       : (invalid ? 'aria-invalid' : '')
               };
             }""", name)
 
@@ -83,6 +90,23 @@ class Eplaneta:
         loc.fill(value)
         loc.press("Tab")
         page.wait_for_timeout(400)
+
+    @staticmethod
+    def shoot_fields(run, checks):
+        page = run.page
+        pregled.shot_field(
+            run, "cyrillic_name",
+            [page.locator("[name='firstname']:visible"),
+             page.locator("[name='lastname']:visible")],
+            checks["name"],
+            problem=None if checks["name"] else pregled.validation_problem("name"))
+        pregled.shot_field(
+            run, "cyrillic_address", page.locator("[name='street[0]']:visible"),
+            checks["address"],
+            problem=None if checks["address"] else pregled.validation_problem("address"))
+        checks["city name"] = pregled.shot_city_country(
+            run, page.locator("[name='city']:visible").first, checks["city name"],
+            city_reason=None if checks["city name"] else "list")
 
     def run(self, run):
         page = run.page
@@ -114,21 +138,20 @@ class Eplaneta:
             loc.fill(value)
 
         page.wait_for_timeout(1000)
-        pregled.shot_field(run, "cyrillic_name",
-                           page.locator("[name='firstname']"), True)
-        pregled.shot_field(run, "cyrillic_address",
-                           page.locator("[name='street[0]']"), True)
-        pregled.shot_field(run, "cyrillic_city",
-                           page.locator("[name='city']"), True)
+        pre = {}
+        for key, name, _ in fields:
+            pre[key] = pre.get(key, True) and not self.field_state(page, name)["error"]
+        self.shoot_fields(run, pre)
 
         # Try to advance: validation errors appear per field, or we reach
         # the payment step (which means every value was accepted).
         pregled.js_click(page, "nastavi|dalje")
         page.wait_for_timeout(6000)
-        on_payment = page.locator("#payment, [id*=payment-method]").count() > 0
+        on_payment = page.locator("[name='city']:visible").count() == 0 and \
+            page.locator("#payment:visible, [id*=payment-method]:visible").count() > 0
         if on_payment:
             for key in checks:
-                checks[key] = True
+                checks[key] = pre.get(key, True)
             run.notes.append("форма прихватила све ћириличне вредности; "
                              "стигло се до корака плаћања")
         else:
@@ -141,6 +164,7 @@ class Eplaneta:
                     run.notes.append(
                         f"поље '{name}': одбијено валидацијом сајта: "
                         f"{state['error']!r}")
+            self.shoot_fields(run, checks)
         run.shot("checkout_ready")
         run.notes.append("заустављено пре слања наруџбе - наруџба НИЈЕ послата")
         return checks
