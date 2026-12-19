@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_ROOT = ROOT / "out"
 WWW_DIR = ROOT / "www"
 RES_DIR = ROOT / "www-resources"
+SITELIST_PATH = ROOT / "sitelist" / "sitelist.txt"
+DICTIONARY_PATH = ROOT / "sitelist" / "dictionary.tsv"
 
 MONTHS = ["јануар", "фебруар", "март", "април", "мај", "јун",
           "јул", "август", "септембар", "октобар", "новембар", "децембар"]
@@ -132,18 +134,55 @@ def load_cards():
     return cards
 
 
-def site_row(rank, store, card, sc):
+def normalize_host(url):
+    host = url.strip().lower()
+    for prefix in ("https://", "http://"):
+        if host.startswith(prefix):
+            host = host[len(prefix):]
+    return host.split("/", 1)[0].removeprefix("www.")
+
+
+def load_dictionary(path=DICTIONARY_PATH):
+    if not path.exists():
+        return {}
+    names = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        cols = [c.strip() for c in line.split("\t")]
+        if len(cols) >= 3 and cols[0] and cols[1] and cols[2].lower() == "true":
+            names[cols[0]] = cols[1]
+    return names
+
+
+def load_sitelist_order(path=SITELIST_PATH):
+    if not path.exists():
+        return {}
+    order = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            order.setdefault(normalize_host(line), len(order))
+    return order
+
+
+def display_name(card, dictionary):
+    name = card["site"]["name"]
+    return dictionary.get(name, name)
+
+
+def site_row(rank, store, card, sc, name):
     site = card["site"]
     return f"""<tr class="site">
 <td class="rank">{rank}</td>
-<td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(site["name"])}</a><div class="url"><a href="{esc(site_href(site["url"]))}" target="_blank" rel="noopener noreferrer">{esc(site["url"])}</a></div></td>
+<td class="site-cell"><a class="site-name" href="{esc(store)}/index.html">{esc(name)}</a><div class="url"><a href="{esc(site_href(site["url"]))}" target="_blank" rel="noopener noreferrer">{esc(site["url"])}</a></div></td>
 <td data-label="Ћирилични интерфејс" data-short="Интерфејс">{pill(UI_VERDICT[cyrillic_ui_verdict(card)], PILL_MAIN)}</td>
 <td data-label="Наручивање ћирилицом" data-short="Наручивање">{pill(card["allows_cyrillic_input"], PILL_MAIN)}</td>
 <td class="score" data-label="Оцена подршке ћирилици" data-short="Оцена"><span class="score-num {tone(sc)}">{esc(score_label(card, sc))}</span><span class="bar"><span class="fill {tone(sc)}" style="width:{sc}%"></span></span><a class="more-btn" href="{esc(store)}/index.html">више</a></td>
 </tr>"""
 
 
-def build_index(scored, analysis_date):
+def build_index(scored, analysis_date, dictionary):
     n = len(scored)
     cyr_default = sum(1 for _, c, _ in scored
                       if cyrillic_ui_verdict(c) == "default")
@@ -166,7 +205,8 @@ def build_index(scored, analysis_date):
         rows.append(f'<tr class="group"><td colspan="5">{esc(label)}</td></tr>')
         for store, card, sc in members:
             rank += 1
-            rows.append(site_row(rank, store, card, sc))
+            rows.append(site_row(rank, store, card, sc,
+                                 display_name(card, dictionary)))
     if not rows:
         rows.append('<tr><td class="empty" colspan="5">Нема резултата анализе.</td></tr>')
 
@@ -215,8 +255,9 @@ def deduction(verdict, full_penalty):
     return DETAIL_PENALTY[verdict] * full_penalty // 20
 
 
-def build_store(store, card, sc, analysis_date):
+def build_store(store, card, sc, analysis_date, dictionary):
     site = card["site"]
+    name = display_name(card, dictionary)
     category = CATEGORY_LABEL.get(site["category"], site["category"])
     rows = []
     penalties = []
@@ -253,15 +294,15 @@ def build_store(store, card, sc, analysis_date):
     formula_terms = " - ".join(str(p) for p in penalties) if penalties else "0"
     formula = f"Оцена = 100 - {formula_terms} = {esc(label)}"
 
-    return page_start(f"{site['name']} — Ћирилица и интернет продавнице",
+    return page_start(f"{name} — Ћирилица и интернет продавнице",
                       "../style.css", analysis_date) + f"""
 <main class="wrap">
-<nav class="crumbs"><a href="../index.html">← Главни приказ</a><span class="sep">/</span><span class="here">{esc(site["name"])}</span></nav>
+<nav class="crumbs"><a href="../index.html">← Главни приказ</a><span class="sep">/</span><span class="here">{esc(name)}</span></nav>
 <section class="card">
 <div class="detail-head">
 <div class="detail-heading">
 <div class="detail-eyebrow">Процена нивоа подршке за ћирилицу</div>
-<h1 class="detail-title">{esc(site["name"])} <span class="badge">{esc(category)}</span></h1>
+<h1 class="detail-title">{esc(name)} <span class="badge">{esc(category)}</span></h1>
 <div class="detail-url"><a href="{esc(site_href(site["url"]))}" target="_blank" rel="noopener noreferrer">{esc(site["url"])}</a></div>
 </div>
 <div class="detail-score {tone(sc)}">{esc(label)}</div>
@@ -283,9 +324,14 @@ def build_store(store, card, sc, analysis_date):
 
 def main():
     cards = load_cards()
-    scored = sorted(((st, c, score(c)) for st, c in cards),
-                    key=lambda t: (-sort_score(t[1], t[2]),
-                                   t[1]["site"]["name"].lower()))
+    dictionary = load_dictionary()
+    site_order = load_sitelist_order()
+    scored = sorted(
+        ((st, c, score(c)) for st, c in cards),
+        key=lambda t: (-sort_score(t[1], t[2]),
+                       site_order.get(normalize_host(t[1]["site"]["url"]),
+                                      len(site_order)),
+                       display_name(t[1], dictionary).lower()))
     analysis_date = (fmt_date(max(c["generated_at"] for _, c in cards))
                      if cards else "нема података")
 
@@ -295,7 +341,7 @@ def main():
     shutil.copy2(RES_DIR / "style.css", WWW_DIR / "style.css")
 
     (WWW_DIR / "index.html").write_text(
-        build_index(scored, analysis_date), encoding="utf-8")
+        build_index(scored, analysis_date, dictionary), encoding="utf-8")
     for store, card, sc in scored:
         store_dir = WWW_DIR / store
         store_dir.mkdir(parents=True, exist_ok=True)
@@ -306,7 +352,8 @@ def main():
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src, dst)
         (store_dir / "index.html").write_text(
-            build_store(store, card, sc, analysis_date), encoding="utf-8")
+            build_store(store, card, sc, analysis_date, dictionary),
+            encoding="utf-8")
 
     print(f"www generated: {WWW_DIR} ({len(scored)} stores)")
 
