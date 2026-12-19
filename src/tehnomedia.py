@@ -99,11 +99,13 @@ class Tehnomedia:
                                "(латинични називи); ћирилица није могућа")
         run.notes.append(f"поље 'city name': {city_detail}")
 
-        run.shot("cyrillic_name", scroll_to=page.locator("#prezime"))
-        run.shot("cyrillic_address", scroll_to=page.locator("#adresa"))
-        run.shot("cyrillic_city", scroll_to=select,
-                 highlight=None if city_ok else select,
-                 problem=None if city_ok else pregled.list_problem("city name"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("#prezime"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("#adresa"), True)
+        pregled.shot_field(run, "cyrillic_city", select, city_ok,
+                           problem=None if city_ok else
+                           pregled.list_problem("city name"))
 
         # client-side validation only; the order button is NOT clicked
         errors = pregled.field_errors(page)

@@ -83,9 +83,12 @@ class Coolshop:
         self.fill(page, "#email", EMAIL)
         page.wait_for_timeout(800)
 
-        run.shot("cyrillic_name", scroll_to=page.locator("#name"))
-        run.shot("cyrillic_address", scroll_to=page.locator("#address"))
-        run.shot("cyrillic_city", scroll_to=page.locator("#city"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("#name"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("#address"), True)
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("#city"), True)
 
         # Try to advance; inline validation errors appear per field, or the
         # next checkout step loads (which means the values were accepted).

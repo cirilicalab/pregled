@@ -123,15 +123,15 @@ class Formaideale:
             + ("предлог пронађен" if city_found else
                "нема предлога у падајућој листи (само латинични називи)"))
 
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("[name='shipping_last_name']"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("[name='shipping_address_1']"))
-        city_loc = page.locator("input[placeholder='Izaberite grad / mesto']")
-        run.shot("cyrillic_city", scroll_to=city_loc,
-                 highlight=None if city_found else city_loc,
-                 problem=None if city_found else
-                 pregled.list_problem("city name"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("[name='shipping_last_name']"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("[name='shipping_address_1']"), True)
+        pregled.shot_field(
+            run, "cyrillic_city",
+            page.locator("input[placeholder='Izaberite grad / mesto']"),
+            city_found, problem=None if city_found else
+            pregled.list_problem("city name"))
 
         name_ok = (page.input_value("[name='shipping_first_name']") == FIRST_NAME
                    and page.input_value("[name='shipping_last_name']") == LAST_NAME)

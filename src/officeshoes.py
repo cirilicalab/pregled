@@ -84,10 +84,12 @@ class Officeshoes:
         page.locator("#billing_country").click()
         page.wait_for_timeout(800)
 
-        run.shot("cyrillic_name", scroll_to=page.locator("#billing_surname"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("#billing_address"))
-        run.shot("cyrillic_city", scroll_to=page.locator("#billing_city"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("#billing_surname"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("#billing_address"), True)
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("#billing_city"), True)
 
         checks = {}
         for key, sel, value in fields:

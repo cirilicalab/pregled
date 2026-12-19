@@ -164,11 +164,14 @@ class Ananas:
         run.notes.append(f"поље 'zipAndCity' <- {CITY!r}: {city_detail}")
         checks["city name"] = city_ok
 
-        run.shot("cyrillic_name", scroll_to=page.locator("#lastName"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("#autocomplete-street-input"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("#autocomplete-zip-and-city"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("#lastName"), checks["name"])
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("#autocomplete-street-input"),
+                           checks["address"])
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("#autocomplete-zip-and-city"),
+                           checks["city name"])
 
         # remaining required fields (not part of the score card)
         self.fill_and_check(page, "#email", EMAIL)

@@ -166,10 +166,9 @@ class Vitapur(pregled.ChromeSessionFlow):
             f"препознавање града {CITY!r} (shippingPosts): "
             + (f"пронађено {cyr_labels!r}" if cyr_labels else
                "нема резултата (празна листа - само латинични називи градова)"))
-        run.shot("cyrillic_city", scroll_to=city_field,
-                 highlight=None if cyr_labels else city_field,
-                 problem=None if cyr_labels else
-                 pregled.list_problem("city name"))
+        pregled.shot_field(run, "cyrillic_city", city_field, bool(cyr_labels),
+                           problem=None if cyr_labels else
+                           pregled.list_problem("city name"))
         page.keyboard.press("Escape")
         page.wait_for_timeout(400)
         _, picked = self.pick_city(page, ZIP, pick_zip=ZIP)
@@ -187,12 +186,12 @@ class Vitapur(pregled.ChromeSessionFlow):
                                               "prezime", "име", "презиме"))
         addr_bad = any(k in pre_bad for k in ("street", "ulic", "adres",
                                               "улиц", "адрес"))
-        run.shot("cyrillic_name", scroll_to=name_field,
-                 highlight=name_field if name_bad else None,
-                 problem="Име и презиме на ћирилици нису прихваћени." if name_bad else None)
-        run.shot("cyrillic_address", scroll_to=addr_field,
-                 highlight=addr_field if addr_bad else None,
-                 problem="Адреса на ћирилици није прихваћена." if addr_bad else None)
+        pregled.shot_field(
+            run, "cyrillic_name", name_field, not name_bad,
+            problem="Име и презиме на ћирилици нису прихваћени." if name_bad else None)
+        pregled.shot_field(
+            run, "cyrillic_address", addr_field, not addr_bad,
+            problem="Адреса на ћирилици није прихваћена." if addr_bad else None)
 
         advanced = self.submit(page)
         errors = pregled.field_errors(page)

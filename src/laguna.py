@@ -104,9 +104,12 @@ class Laguna:
             page.wait_for_timeout(400)
         page.wait_for_timeout(1000)
 
-        run.shot("cyrillic_name")
-        run.shot("cyrillic_address")
-        run.shot("cyrillic_city")
+        pregled.shot_field(run, "cyrillic_name",
+                           pregled.by_label(page, "Ime i prezime"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           pregled.by_label(page, "Adresa"), True)
+        pregled.shot_field(run, "cyrillic_city",
+                           pregled.by_label(page, "Mesto"), True)
 
         if not pregled.js_click(page, "^dodaj i nastavi$"):
             raise UIChangedError("'DODAJ I NASTAVI' button not found")

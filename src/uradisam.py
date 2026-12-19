@@ -84,11 +84,12 @@ class Uradisam:
         page.fill("#BillingNewAddress_PhoneNumber", PHONE_DIGITS)
         page.wait_for_timeout(1000)
 
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("#BillingNewAddress_LastName"))
-        run.shot("cyrillic_address", scroll_to=page.locator("#address1-base"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("#BillingNewAddress_City"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("#BillingNewAddress_LastName"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("#address1-base"), True)
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("#BillingNewAddress_City"), True)
 
         # Confirm the address step to advance to delivery/payment (not order).
         if not page.locator("#billingaddress-next-button").count():

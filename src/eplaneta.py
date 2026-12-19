@@ -30,11 +30,19 @@ class Eplaneta:
     def add_to_cart(self, page, product_url):
         page.goto(product_url, wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
-        pregled.js_click(page, "odobri|odbij|prihvati|saglasan|slazem")
-        page.wait_for_timeout(800)
-        if not pregled.js_click(page, "dodaj u korpu"):
+        pregled.accept_cookies(page)
+        btn = page.locator("#product-addtocart-button:visible").first
+        if not btn.count():
             raise UIChangedError("add-to-cart button not found")
-        page.wait_for_timeout(3000)
+        page.wait_for_function(
+            "() => { const b = document.getElementById('product-addtocart-button'); "
+            "return b && !b.disabled; }", timeout=20000)
+        btn.scroll_into_view_if_needed()
+        btn.click()
+        try:
+            page.wait_for_selector(".message-success:visible", timeout=10000)
+        except Exception:
+            page.wait_for_timeout(3000)
         page.goto(f"{self.BASE_URL}/checkout/cart/",
                   wait_until="domcontentloaded")
         page.wait_for_timeout(4000)
@@ -42,8 +50,15 @@ class Eplaneta:
             raise UIChangedError("cart page shows no items")
 
     def open_checkout(self, page):
-        pregled.js_click(page, "nastavi na plaćanje")
-        page.wait_for_timeout(6000)
+        btn = page.get_by_text("Nastavi na plaćanje", exact=False).first
+        if not btn.count():
+            raise UIChangedError("'Nastavi na plaćanje' button not found")
+        btn.scroll_into_view_if_needed()
+        btn.click()
+        try:
+            page.wait_for_selector("#customer-email:visible", timeout=25000)
+        except Exception:
+            page.wait_for_timeout(5000)
         if not page.locator("#customer-email").count():
             raise UIChangedError("guest checkout email field not found")
 
@@ -99,11 +114,12 @@ class Eplaneta:
             loc.fill(value)
 
         page.wait_for_timeout(1000)
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("[name='firstname']"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("[name='street[0]']"))
-        run.shot("cyrillic_city", scroll_to=page.locator("[name='city']"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("[name='firstname']"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("[name='street[0]']"), True)
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("[name='city']"), True)
 
         # Try to advance: validation errors appear per field, or we reach
         # the payment step (which means every value was accepted).

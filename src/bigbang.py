@@ -155,12 +155,21 @@ class Bigbang:
                              f"{PHONE!r} у {phone_kept!r} (маска за унос на сајту)")
 
         form = page.locator("#cartForm")
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("#cartForm [name='lname']"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("#cartForm [name='adr']"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("#cartForm [name='city']"))
+        pregled.shot_field(
+            run, "cyrillic_name", page.locator("#cartForm [name='lname']"),
+            checks["name"],
+            problem=None if checks["name"] else
+            "Сајт одбија ћириличне знакове у пољима за име и презиме.")
+        pregled.shot_field(
+            run, "cyrillic_address", page.locator("#cartForm [name='adr']"),
+            checks["address"],
+            problem=None if checks["address"] else
+            "Валидација адресе на сајту одбија ћирилични унос.")
+        pregled.shot_field(
+            run, "cyrillic_city", page.locator("#cartForm [name='city']"),
+            checks["city name"],
+            problem=None if checks["city name"] else
+            "Сајт одбија ћириличне знакове у пољу за град.")
         run.shot("checkout_ready", scroll_to=form)
         run.notes.append("заустављено пре 'Naruči i plati' - наруџба НИЈЕ послата")
         return checks

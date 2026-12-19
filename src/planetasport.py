@@ -112,12 +112,12 @@ class PlanetaSport(pregled.ChromeSessionFlow):
 
         # 2. Cyrillic test.
         self.fill_fields(page, FIRST_NAME, LAST_NAME, ADDRESS, CITY)
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("input[name='lastname']:visible"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("input[name='street[0]']:visible"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("input[name='city']:visible"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("input[name='lastname']:visible"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("input[name='street[0]']:visible"), True)
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("input[name='city']:visible"), True)
 
         advanced = self.submit(page)
         errors = pregled.field_errors(page)

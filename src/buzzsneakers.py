@@ -172,18 +172,16 @@ class Buzzsneakers:
             f"вредности након бљура: град={page.input_value('#cart_onepage_city')!r}, "
             f"улица={page.input_value('#cart_onepage_street')!r}")
 
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("#cart_onepage_lastname"))
-        city_loc = page.locator("#cart_onepage_city")
-        street_loc = page.locator("#cart_onepage_street")
-        run.shot("cyrillic_city", scroll_to=city_loc,
-                 highlight=None if cyr_city_found else city_loc,
-                 problem=None if cyr_city_found else
-                 pregled.list_problem("city name"))
-        run.shot("cyrillic_address", scroll_to=street_loc,
-                 highlight=None if cyr_street_found else street_loc,
-                 problem=None if cyr_street_found else
-                 pregled.list_problem("address"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("#cart_onepage_lastname"), True)
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("#cart_onepage_city"), cyr_city_found,
+                           problem=None if cyr_city_found else
+                           pregled.list_problem("city name"))
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("#cart_onepage_street"), cyr_street_found,
+                           problem=None if cyr_street_found else
+                           pregled.list_problem("address"))
 
         self.advance(page)
         errors = pregled.field_errors(page)

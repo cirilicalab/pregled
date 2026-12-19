@@ -183,9 +183,12 @@ class SpcProdavnica:
         run.notes.append("поруке валидације поља: "
                          + (repr(errors) if errors else "(нема)"))
 
-        run.shot("cyrillic_name", scroll_to=page.locator("#last_name"))
-        run.shot("cyrillic_address", scroll_to=page.locator("#address"))
-        run.shot("cyrillic_city", scroll_to=page.locator("#city"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("#last_name"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("#address"), True)
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("#city"), True)
 
         cyr_advanced = self.submit_step3(page)
         after_errors = self.field_errors(page)

@@ -106,19 +106,19 @@ class Alexandar:
         self.fill_base(page, FIRST_NAME, LAST_NAME, ADDRESS)
         listed = self.pick_city(page, CITY)
         town = page.locator("#town")
-        run.shot("cyrillic_city", scroll_to=town,
-                 highlight=None if listed else town,
-                 problem=None if listed else pregled.list_problem("city name"))
+        pregled.shot_field(run, "cyrillic_city", town, listed,
+                           problem=None if listed else
+                           pregled.list_problem("city name"))
         if listed:
             self.pick_city(page, CITY, prefer=prefer)
         else:
             town.press("Tab")
             page.wait_for_timeout(400)
 
-        name_field = page.locator("#surname")
-        addr_field = page.locator("#address")
-        run.shot("cyrillic_name", scroll_to=name_field)
-        run.shot("cyrillic_address", scroll_to=addr_field)
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("#surname"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("#address"), True)
 
         if not pregled.js_click(page, "^nastavi$"):
             raise UIChangedError("'Nastavi' button not found")

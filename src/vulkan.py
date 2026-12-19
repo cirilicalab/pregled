@@ -145,15 +145,21 @@ class Vulkan:
             "city name": bool(city_found and city_kept),
         }
 
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("#cart_onepage_lastname"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("#cart_onepage_street"))
-        city_loc = page.locator("#cart_onepage_city")
-        run.shot("cyrillic_city", scroll_to=city_loc,
-                 highlight=None if checks["city name"] else city_loc,
-                 problem=None if checks["city name"] else
-                 pregled.list_problem("city name"))
+        pregled.shot_field(
+            run, "cyrillic_name", page.locator("#cart_onepage_lastname"),
+            checks["name"],
+            problem=None if checks["name"] else
+            "Сајт одбија ћириличне знакове у пољима за име и презиме.")
+        pregled.shot_field(
+            run, "cyrillic_address", page.locator("#cart_onepage_street"),
+            checks["address"],
+            problem=None if checks["address"] else
+            "Сајт брише ћирилични унос улице након напуштања поља; "
+            "аутокомплетација и HTML5 pattern дозвољавају само латиничне називе.")
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("#cart_onepage_city"), checks["city name"],
+                           problem=None if checks["city name"] else
+                           pregled.list_problem("city name"))
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

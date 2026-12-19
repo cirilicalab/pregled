@@ -168,10 +168,10 @@ class MalaSrpskaProdavnica:
             raise UIChangedError("UI changed: Cyrillic city query returned no "
                                  "suggestions while Latin control passed")
         city_field = page.locator("#city")
-        run.shot("cyrillic_city", scroll_to=city_field,
-                 highlight=None if cyr_listed else city_field,
-                 problem=None if cyr_listed else
-                 f"Претрага града за „{CITY}“ на ћирилици не враћа резултате.")
+        pregled.shot_field(
+            run, "cyrillic_city", city_field, cyr_listed,
+            problem=None if cyr_listed else
+            f"Претрага града за „{CITY}“ на ћирилици не враћа резултате.")
 
         # Selecting a suggestion writes the Latin label into #city.
         picked = self.select_city(page, CITY, prefer=prefer)
@@ -213,16 +213,14 @@ class MalaSrpskaProdavnica:
             "city name": bool(picked and city_id) and zip_kept == ZIP
                          and not any(k in bad for k in ("city", "grad", "град")),
         }
-        name_field = page.locator("#surname")
-        addr_field = page.locator("#address")
-        run.shot("cyrillic_name", scroll_to=name_field,
-                 highlight=None if checks["name"] else name_field,
-                 problem=None if checks["name"] else
-                 "Име и презиме на ћирилици нису прихваћени.")
-        run.shot("cyrillic_address", scroll_to=addr_field,
-                 highlight=None if checks["address"] else addr_field,
-                 problem=None if checks["address"] else
-                 "Адреса на ћирилици није прихваћена.")
+        pregled.shot_field(
+            run, "cyrillic_name", page.locator("#surname"), checks["name"],
+            problem=None if checks["name"] else
+            "Име и презиме на ћирилици нису прихваћени.")
+        pregled.shot_field(
+            run, "cyrillic_address", page.locator("#address"), checks["address"],
+            problem=None if checks["address"] else
+            "Адреса на ћирилици није прихваћена.")
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

@@ -79,12 +79,45 @@ class LcWaikiki(pregled.ChromeSessionFlow):
             raise UIChangedError("OTP verification did not open /naplata")
         run.notes.append("OTP код прихваћен; отворен корак 'Vrsta isporuke'")
 
+    def ensure_cart(self, page, run):
+        page.goto(f"{self.BASE_URL}/home/women-rs", wait_until="domcontentloaded")
+        page.wait_for_timeout(5000)
+        pregled.accept_cookies(page)
+        hrefs = page.evaluate("""() => Array.from(document.querySelectorAll('a[href*="-o-"]'))
+          .filter(a => a.offsetParent && /-o-\\d+/.test(a.getAttribute('href')))
+          .map(a => a.href).slice(0, 8)""")
+        for href in dict.fromkeys(hrefs):
+            page.goto(href, wait_until="domcontentloaded")
+            page.wait_for_timeout(4000)
+            pregled.accept_cookies(page)
+            size = page.locator("button.option-size-box:not([disabled]):visible").first
+            add = page.locator("button.add-to-card:visible").first
+            if not size.count() or not add.count():
+                continue
+            size.click()
+            page.wait_for_timeout(600)
+            add.click()
+            try:
+                page.wait_for_function(
+                    "() => /[1-9]/.test(document.querySelector("
+                    "'a[href*=\"/korpa\"]')?.innerText || '')", timeout=10000)
+                run.notes.append(f"додат производ у корпу: {href}")
+                return
+            except Exception:
+                continue
+        raise UIChangedError("no product with available size could be added to cart")
+
     def run(self, run):
         page = run.page
         page.wait_for_timeout(4000)
         page.goto(f"{self.BASE_URL}/korpa", wait_until="domcontentloaded")
         page.wait_for_timeout(5000)
         pregled.accept_cookies(page)
+        if not page.locator("button:has-text('Završi kupovinu'):visible").count():
+            self.ensure_cart(page, run)
+            page.goto(f"{self.BASE_URL}/korpa", wait_until="domcontentloaded")
+            page.wait_for_timeout(5000)
+            pregled.accept_cookies(page)
         co = page.locator("button:has-text('Završi kupovinu'):visible").first
         if not co.count():
             raise UIChangedError("cart is empty or 'Završi kupovinu' not found")
@@ -125,12 +158,17 @@ class LcWaikiki(pregled.ChromeSessionFlow):
 
         # 2. Cyrillic test.
         self.fill_address(page, NAME, STREET)
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("input[placeholder='Puno ime']:visible"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("input[placeholder='Unesite broj ulice']:visible"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("input[placeholder='Odaberite']:visible"))
+        pregled.shot_field(
+            run, "cyrillic_name",
+            page.locator("input[placeholder='Puno ime']:visible"), True)
+        pregled.shot_field(
+            run, "cyrillic_address",
+            page.locator("input[placeholder='Unesite broj ulice']:visible"), True)
+        postal_box = page.get_by_text(ZIP, exact=False).filter(
+            has_text="BEOGRAD").last
+        if not postal_box.count():
+            postal_box = page.locator("input[placeholder='Odaberite']:visible")
+        pregled.shot_field(run, "cyrillic_city", postal_box, True)
         saved = self.save_address(page)
         errors = pregled.field_errors(page)
         run.notes.append("поруке валидације после чувања: "

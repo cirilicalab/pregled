@@ -93,11 +93,15 @@ class Dm:
             page.wait_for_timeout(500)
 
         page.wait_for_timeout(1000)
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("#firstName-input"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("#street-input"))
-        run.shot("cyrillic_city", scroll_to=page.locator("#town-input"))
+        pregled.shot_field(
+            run, "cyrillic_name", page.locator("#firstName-input"), False,
+            problem="Сајт одбија ћириличне знакове у пољима за име и презиме.")
+        pregled.shot_field(
+            run, "cyrillic_address", page.locator("#street-input"), False,
+            problem="Валидација сајта одбија ћирилични унос адресе.")
+        pregled.shot_field(
+            run, "cyrillic_city", page.locator("#town-input"), False,
+            problem="Валидација сајта одбија ћирилични назив града.")
 
         # Advance: dm validates per field and shows inline errors; reaching
         # the payment step means every Cyrillic value was accepted.

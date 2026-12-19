@@ -108,11 +108,12 @@ class Matis:
             loc.fill(value)
 
         page.wait_for_timeout(1000)
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("[name='firstname']:visible"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("[name='street[0]']:visible"))
-        run.shot("cyrillic_city", scroll_to=page.locator("[name='city']:visible"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("[name='firstname']:visible"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("[name='street[0]']:visible"), True)
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("[name='city']:visible"), True)
 
         # Try to advance: validation errors appear per field, or we reach
         # the payment step (which means every value was accepted).

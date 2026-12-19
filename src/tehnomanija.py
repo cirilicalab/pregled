@@ -131,12 +131,15 @@ class Tehnomanija(pregled.ChromeSessionFlow):
             "city name": values["city"] == CITY
                          and not any(k in bad for k in ("city", "grad")),
         }
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("input[name='lastname']:visible"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("input[name='street[0]']:visible"))
-        run.shot("cyrillic_city",
-                 scroll_to=page.locator("input[name='city']:visible"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("input[name='lastname']:visible"),
+                           checks["name"])
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("input[name='street[0]']:visible"),
+                           checks["address"])
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("input[name='city']:visible"),
+                           checks["city name"])
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

@@ -136,9 +136,15 @@ class Jysk:
 
         # 2. Cyrillic test.
         self.fill_fields(page, FIRST_NAME, LAST_NAME, STREET, CITY)
-        run.shot("cyrillic_name", scroll_to=page.locator("#edit-lastname"))
-        run.shot("cyrillic_address", scroll_to=page.locator("#edit-street"))
-        run.shot("cyrillic_city", scroll_to=page.locator("#edit-city"))
+        pregled.shot_field(
+            run, "cyrillic_name", page.locator("#edit-lastname"), False,
+            problem="Сајт одбија ћириличне знакове у пољима за име и презиме.")
+        pregled.shot_field(
+            run, "cyrillic_address", page.locator("#edit-street"), False,
+            problem="Валидација сајта одбија ћирилични унос улице.")
+        pregled.shot_field(
+            run, "cyrillic_city", page.locator("#edit-city"), False,
+            problem="Сајт одбија ћирилични назив града (не подудара се са латиничком листом).")
 
         advanced = self.submit(page)
         errors = pregled.field_errors(page)

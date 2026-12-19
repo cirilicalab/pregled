@@ -258,12 +258,15 @@ class Bazzar:
             raise UIChangedError("city (postal) select not found")
         page.wait_for_timeout(1000)
 
-        run.shot("cyrillic_name")
-        run.shot("cyrillic_address")
-        city_loc = page.locator("select[name='address[zip_city]']:visible").first
-        run.shot("cyrillic_city", scroll_to=city_loc,
-                 highlight=None if city_ok else city_loc,
-                 problem=None if city_ok else pregled.list_problem("city name"))
+        pregled.shot_field(run, "cyrillic_name",
+                           pregled.by_label(page, "ime i prezime"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           pregled.by_label(page, "ulica"), True)
+        pregled.shot_field(
+            run, "cyrillic_city",
+            page.locator("select[name='address[zip_city]']:visible").first,
+            city_ok, problem=None if city_ok else
+            pregled.list_problem("city name"))
 
         # advance with "Koristi ovu adresu" (next logistics step, not the
         # order); validation errors surface per field

@@ -340,9 +340,23 @@ def _load_font(size):
         return ImageFont.load_default()
 
 
+EVIDENCE_LABELS = {
+    "site_script": "Писмо и интерфејс сајта",
+    "cyrillic_ui_option": "Ћирилични интерфејс",
+    "cyrillic_name": "Име и презиме",
+    "cyrillic_address": "Адреса",
+    "cyrillic_city": "Град",
+    "checkout_ready": "Наручбеница",
+    "payment_step": "Корак плаћања",
+    "error_state": "Грешка у току",
+}
+
+FIELD_NAMES = {"name": "Име и презиме", "address": "Адреса", "city name": "Град"}
+
+
 def _problem_lines(draw, problem, width):
     font = _load_font(18)
-    words = f"Проблем: {problem}".split()
+    words = problem.split()
     lines, cur = [], ""
     for word in words:
         trial = f"{cur} {word}".strip()
@@ -357,6 +371,7 @@ def _problem_lines(draw, problem, width):
 
 
 PROBLEM_TONES = {
+    "yes": ("#22a447", "#d7f5e4", "#0a7d43"),
     "no": ("#e03131", "#fde2e2", "#b91c1c"),
     "partial": ("#e07b12", "#fdf0d0", "#b45309"),
 }
@@ -364,12 +379,14 @@ PROBLEM_TONES = {
 
 def list_problem(field, partial=False):
     """Standard explanation for a Latin-only dropdown/autocomplete list."""
-    name = {"name": "имена", "address": "улица",
-            "city name": "градова"}.get(field, field)
+    name = FIELD_NAMES.get(field, field)
     if partial:
-        return (f"Листа {name} не подржава ћириличне називе али је могућ "
-                "унос произвољног назива ћирилицом.")
-    return f"Листа {name} не подржава ћириличне називе."
+        return (f"{name} дозвољава одабир из предефинисане листе вредности "
+                "која нема ћириличне називе, сајт дозвољава унос произвољних "
+                "вредности (ван предефинисане листе) па је могуће унети и "
+                "произвољни назив ћирилицом.")
+    return (f"{name} дозвољава одабир из предефинисане листе вредности "
+            "која нема ћириличне називе.")
 
 
 def draw_problem(img, boxes=(), problem=None, header=70, tone="no"):
@@ -413,7 +430,8 @@ def annotate(raw_path, final_path, evidence_name, url, boxes=(), problem=None,
     draw = ImageDraw.Draw(out)
     font = _load_font(20)
     stamp = datetime.now().astimezone().isoformat(sep=" ", timespec="seconds")
-    draw.text((12, 8), f"Evidence: {evidence_name}", fill="black", font=font)
+    label = EVIDENCE_LABELS.get(evidence_name, evidence_name)
+    draw.text((12, 8), f"Доказ: {label}", fill="black", font=font)
     draw.text((12, 38), f"{url}  |  {stamp}", fill="black", font=font)
     draw_problem(out, boxes=boxes, problem=problem, header=band,
                  tone=tone).save(final_path)
@@ -440,9 +458,39 @@ class SiteRun:
             except Exception:
                 pass
         boxes = []
-        if highlight is not None:
+        if highlight is not None and highlight.count():
             try:
-                bb = highlight.first.bounding_box(timeout=3000)
+                target = highlight.first
+                bb = target.bounding_box(timeout=3000)
+                hidden = target.evaluate(
+                    "e => { const cs = getComputedStyle(e); "
+                    "return cs.display === 'none' || cs.visibility === 'hidden' "
+                    "|| Number(cs.opacity) === 0 || e.offsetParent === null; }")
+                offscreen = bb and (
+                    bb["x"] < -20 or bb["y"] < -20 or
+                    bb["x"] > self.page.viewport_size["width"] or
+                    bb["y"] > self.page.viewport_size["height"])
+                if hidden or offscreen or not bb or \
+                        bb["width"] < 40 or bb["height"] < 15:
+                    wrapper = target.element_handle().evaluate_handle(
+                        """el => {
+                          let cur = el.parentElement;
+                          while (cur && cur !== document.body) {
+                            const r = cur.getBoundingClientRect();
+                            const cs = getComputedStyle(cur);
+                            if (r.width >= 100 && r.height >= 25 &&
+                                r.height <= 90 && r.left >= -20 &&
+                                r.top >= -20 && r.left < window.innerWidth &&
+                                r.top < window.innerHeight &&
+                                cs.display !== 'none' &&
+                                cs.visibility !== 'hidden')
+                              return cur;
+                            cur = cur.parentElement;
+                          }
+                          return el.parentElement;
+                        }""").as_element()
+                    if wrapper is not None:
+                        bb = wrapper.bounding_box()
                 if bb:
                     boxes.append((bb["x"], bb["y"], bb["width"], bb["height"]))
             except Exception:
@@ -456,6 +504,40 @@ class SiteRun:
         rel = f"screenshots/{evidence_name}.png"
         self.evidence[evidence_name] = rel
         return rel
+
+
+def by_label(page, label):
+    """Locate a visible input/textarea/select by its label or placeholder."""
+    page.evaluate(
+        """(label) => {
+          document.querySelectorAll('[data-pregled-hl]')
+            .forEach(e => e.removeAttribute('data-pregled-hl'));
+          const clean = s => (s || '').replace(/\\*$/, '').trim().toLowerCase();
+          for (const inp of document.querySelectorAll('input, textarea, select')) {
+            if (!inp.offsetParent ||
+                ['hidden','checkbox','radio','submit','button'].includes(inp.type))
+              continue;
+            let l = inp.labels && inp.labels[0] ? clean(inp.labels[0].innerText)
+                    : clean(inp.placeholder);
+            if (!l && inp.parentElement) {
+              const prev = inp.parentElement.previousElementSibling ||
+                           inp.previousElementSibling;
+              if (prev && prev.tagName === 'LABEL') l = clean(prev.innerText);
+            }
+            if (l === clean(label) || l.startsWith(clean(label))) {
+              inp.setAttribute('data-pregled-hl', '1');
+              return;
+            }
+          }
+        }""", label)
+    return page.locator("[data-pregled-hl='1']")
+
+
+def shot_field(run, evidence_name, loc, verdict, problem=None):
+    """Screenshot a checked checkout field with a verdict-colored rectangle."""
+    tone = verdict if verdict in PROBLEM_TONES else ("yes" if verdict else "no")
+    run.shot(evidence_name, scroll_to=loc, highlight=loc,
+             problem=problem, tone=tone)
 
 
 def write_json(run, scorecard):

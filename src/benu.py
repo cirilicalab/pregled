@@ -168,13 +168,14 @@ class Benu(pregled.ChromeSessionFlow):
                        and not any(k in bad for k in ("street", "adres", "ulic")),
             "city name": bool(cyr_city) and not any(k in bad for k in ("city", "grad")),
         }
-        run.shot("cyrillic_name", scroll_to=page.locator("#lastName"))
-        run.shot("cyrillic_address", scroll_to=page.locator("#billingStreet"))
-        city_loc = page.locator("#billingCity")
-        run.shot("cyrillic_city", scroll_to=city_loc,
-                 highlight=None if checks["city name"] else city_loc,
-                 problem=None if checks["city name"] else
-                 pregled.list_problem("city name"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("#lastName"), checks["name"])
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("#billingStreet"), checks["address"])
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("#billingCity"), checks["city name"],
+                           problem=None if checks["city name"] else
+                           pregled.list_problem("city name"))
         for key, ok in checks.items():
             run.notes.append(
                 f"поље '{key}': " + ("прихваћено" if ok else "ОДБИЈЕНО"))

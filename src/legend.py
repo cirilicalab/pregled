@@ -91,11 +91,12 @@ class Legend:
             page.fill(sel, value)
         page.wait_for_timeout(1000)
 
-        run.shot("cyrillic_name",
-                 scroll_to=page.locator("#delivery_last_name"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("#delivery_address"))
-        run.shot("cyrillic_city", scroll_to=page.locator("#delivery_city"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("#delivery_last_name"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("#delivery_address"), True)
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("#delivery_city"), True)
 
         if not pregled.js_click(page, "^nastavi$"):
             raise UIChangedError("'NASTAVI' on buyer step not found")

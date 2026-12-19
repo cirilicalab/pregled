@@ -132,14 +132,14 @@ class Delfi:
             + ("предлог пронађен" if city_found else
                "нема предлога у падајућој листи (само латинични називи)"))
 
-        run.shot("cyrillic_name", scroll_to=page.locator("[name='naturalName']"))
-        run.shot("cyrillic_address",
-                 scroll_to=page.locator("[name='naturalStreet']"))
-        city_loc = page.locator("#grad_fizicko_lice")
-        run.shot("cyrillic_city", scroll_to=city_loc,
-                 highlight=None if city_found else city_loc,
-                 problem=None if city_found else
-                 pregled.list_problem("city name"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("[name='naturalName']"), True)
+        pregled.shot_field(run, "cyrillic_address",
+                           page.locator("[name='naturalStreet']"), True)
+        pregled.shot_field(run, "cyrillic_city",
+                           page.locator("#grad_fizicko_lice"), city_found,
+                           problem=None if city_found else
+                           pregled.list_problem("city name"))
 
         self.advance(page)
         errors = pregled.field_errors(page)

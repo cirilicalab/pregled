@@ -393,14 +393,15 @@ class Gigatron:
             city_ok = self.fill(page, "#city", CITY)
             self.fill(page, "#postcode", ZIP)
 
-        run.shot("cyrillic_name", scroll_to=page.locator("#lastname"))
+        pregled.shot_field(run, "cyrillic_name",
+                           page.locator("#lastname"), True)
         if cyr_search:
             addr_loc = page.locator("#street") if page.locator("#street").count() \
                 else page.locator("input[placeholder='Pretražite adresu...']")
-            run.shot("cyrillic_address", scroll_to=addr_loc.first)
+            pregled.shot_field(run, "cyrillic_address", addr_loc.first, True)
         city_loc = page.locator("#city") if page.locator("#city").count() \
             else page.locator("#postcode")
-        run.shot("cyrillic_city", scroll_to=city_loc.first)
+        pregled.shot_field(run, "cyrillic_city", city_loc.first, True)
 
         self.advance_address_step(page)
         errors = pregled.field_errors(page)
