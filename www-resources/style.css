@@ -251,30 +251,6 @@ h1 {
 .fill.mid { background: var(--orange); }
 .fill.low { background: var(--red); }
 
-.more-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 24px;
-  padding: 6px 16px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface);
-  color: var(--purple-ink);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.3;
-  text-decoration: none;
-  white-space: nowrap;
-  vertical-align: middle;
-  transition: background-color .15s ease, border-color .15s ease;
-}
-.more-btn:hover {
-  background: var(--purple-bg);
-  border-color: var(--purple);
-  text-decoration: none;
-}
-
 .legend { font-size: 13px; margin-top: 22px; line-height: 1.7; color: var(--text); }
 .legend b { color: var(--ink); }
 
@@ -495,7 +471,6 @@ h1 {
     width: 100%;
     margin-top: 6px;
   }
-  .board td.score .more-btn { margin-left: 0; margin-top: 12px; }
 
   .detail-head { padding: 18px 20px; }
   .detail-title { font-size: 21px; gap: 8px; }
