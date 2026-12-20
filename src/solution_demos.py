@@ -12,100 +12,83 @@ ULICE_PATH = RES_DIR / "ulice-srbija.json"
 
 DRZAVA_LISTA_CORE_JS = r"""
   var COUNTRIES = __COUNTRIES_JSON__;
-  var currentScript = "cyr";
 
-  function countryLabel(c) {
-    return currentScript === "cyr" ? c.naziv : c.name;
+  function sortedCountries() {
+    var region = COUNTRIES.filter(function (c) { return c.region; });
+    var others = COUNTRIES.filter(function (c) { return !c.region; }).sort(function (a, b) {
+      return a.naziv.localeCompare(b.naziv, "sr");
+    });
+    return region.concat(others);
   }
 
-  function populateSelect(select, placeholder) {
-    var selected = select.value || "RS";
-    select.innerHTML = "";
-    if (placeholder) {
-      var ph = document.createElement("option");
-      ph.value = "";
-      ph.textContent = placeholder;
-      select.appendChild(ph);
-    }
-    var groups = [
-      [currentScript === "cyr" ? "Регион" : "Region", COUNTRIES.filter(function (c) { return c.region; })],
-      [currentScript === "cyr" ? "Остале државе" : "Other countries",
-       COUNTRIES.filter(function (c) { return !c.region; }).sort(function (a, b) {
-         return a.naziv.localeCompare(b.naziv, "sr");
-       })]
-    ];
-    groups.forEach(function (g) {
-      var og = document.createElement("optgroup");
-      og.label = g[0];
-      g[1].forEach(function (c) {
+  function populateCountryList(datalist) {
+    sortedCountries().forEach(function (c) {
+      [c.naziv, c.name].forEach(function (label) {
         var opt = document.createElement("option");
-        opt.value = c.code;
-        opt.textContent = countryLabel(c);
-        og.appendChild(opt);
+        opt.value = label;
+        datalist.appendChild(opt);
       });
-      select.appendChild(og);
     });
-    select.value = selected;
   }
 
-  function bindScriptToggle(toggleEl, onChange) {
-    toggleEl.querySelectorAll("button[data-script]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        currentScript = btn.getAttribute("data-script");
-        toggleEl.querySelectorAll("button[data-script]").forEach(function (b) {
-          var isActive = b === btn;
-          b.classList.toggle("active", isActive);
-          b.setAttribute("aria-pressed", isActive ? "true" : "false");
-        });
-        onChange(currentScript);
-      });
-    });
+  function findCountry(value) {
+    var q = value.trim().toLocaleLowerCase("sr");
+    if (!q) return null;
+    for (var i = 0; i < COUNTRIES.length; i++) {
+      var c = COUNTRIES[i];
+      if (c.naziv.toLocaleLowerCase("sr") === q ||
+          c.name.toLocaleLowerCase("sr") === q) {
+        return c;
+      }
+    }
+    return null;
   }
 """
 
-DRZAVA_LISTA_SNIPPET_TEMPLATE = r"""<!-- Падајућа листа за државу са ћирилицом, латиницом и ISO кодовима -->
+DRZAVA_LISTA_SNIPPET_TEMPLATE = r"""<!-- Падајућа листа за државу са називима на ћирилици и латиници и ISO кодовима -->
 <div class="country-field">
-  <div class="country-label-row">
-    <label for="country">Држава</label>
-    <div class="script-toggle" id="script-toggle" role="group" aria-label="Избор писма">
-      <button type="button" data-script="cyr" class="active" aria-pressed="true">Ћир</button>
-      <button type="button" data-script="lat" aria-pressed="false">Lat</button>
-    </div>
-  </div>
-  <select id="country" name="country"></select>
+  <label for="country-input">Држава</label>
+  <input id="country-input" name="country_label" type="text" list="country-list"
+         placeholder="Укуцајте или изаберите државу" autocomplete="off" required>
+  <datalist id="country-list"></datalist>
+  <input id="country" name="country" type="hidden">
   <input id="country_latin" name="country_latin" type="hidden">
 </div>
 
 <style>
 .country-field { margin-bottom: 12px; max-width: 340px; }
-.country-label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-.country-label-row label { font-weight: 600; }
-.country-field select { width: 100%; padding: 8px 10px; box-sizing: border-box; }
-.script-toggle { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid #ccc; border-radius: 999px; }
-.script-toggle button { border: none; background: transparent; padding: 2px 10px; border-radius: 999px; cursor: pointer; font-size: 13px; }
-.script-toggle button.active { background: #5b4fd8; color: #fff; }
+.country-field label { display: block; font-weight: 600; margin-bottom: 4px; }
+.country-field input[list] { width: 100%; padding: 8px 10px; box-sizing: border-box; }
 </style>
 
 <script>
 (function () {
 __CORE_JS__
 
-  var select = document.getElementById("country");
+  var input = document.getElementById("country-input");
+  var codeInput = document.getElementById("country");
   var latInput = document.getElementById("country_latin");
+  var form = input.form;
 
-  function syncLatin() {
-    var c = COUNTRIES.find(function (item) { return item.code === select.value; });
+  populateCountryList(document.getElementById("country-list"));
+
+  function syncCountry() {
+    var c = findCountry(input.value);
+    codeInput.value = c ? c.code : "";
     latInput.value = c ? c.name : "";
+    input.setCustomValidity(input.value.trim() && !c ? "Изаберите државу са листе." : "");
   }
 
-  populateSelect(select, "— Изаберите државу —");
-  syncLatin();
-
-  select.addEventListener("change", syncLatin);
-  bindScriptToggle(document.getElementById("script-toggle"), function (script) {
-    populateSelect(select, script === "cyr" ? "— Изаберите државу —" : "— Select country —");
-    syncLatin();
-  });
+  input.addEventListener("input", syncCountry);
+  input.addEventListener("change", syncCountry);
+  if (form) {
+    form.noValidate = true;
+    form.addEventListener("submit", function () {
+      syncCountry();
+      if (!input.checkValidity()) input.reportValidity();
+    });
+  }
+  syncCountry();
 })();
 </script>"""
 
@@ -1016,20 +999,21 @@ def demo_drzava_lista():
     demo_js = "\n(function () {\n" + core_js + r"""
 
   var form = document.getElementById("demo-form");
-  var select = document.getElementById("demo-country");
+  form.noValidate = true;
+  var input = document.getElementById("demo-country");
+  var codeInput = document.getElementById("demo-country-code");
   var latInput = document.getElementById("demo-country-latin");
   var payload = document.getElementById("demo-payload");
   var message = document.getElementById("demo-message");
 
-  function selectedCountry() {
-    return COUNTRIES.find(function (c) { return c.code === select.value; }) || null;
-  }
-
   function updatePayload() {
-    var c = selectedCountry();
+    var c = findCountry(input.value);
+    codeInput.value = c ? c.code : "";
+    latInput.value = c ? c.name : "";
     payload.textContent = "country=" + (c ? c.code : "—") +
-      " · country_name=" + (c ? countryLabel(c) : "—") +
+      " · country_name=" + (c ? c.naziv : "—") +
       " · country_latin=" + (c ? c.name : "—");
+    return c;
   }
 
   function setMessage(text, kind) {
@@ -1037,22 +1021,17 @@ def demo_drzava_lista():
     message.className = "demo-message" + (kind ? " " + kind : "");
   }
 
-  populateSelect(select, "— Изаберите државу —");
+  populateCountryList(document.getElementById("demo-country-list"));
   updatePayload();
 
-  select.addEventListener("change", function () {
+  input.addEventListener("input", function () {
     setMessage("", "");
-    updatePayload();
-  });
-
-  bindScriptToggle(document.getElementById("demo-script-toggle"), function (script) {
-    populateSelect(select, script === "cyr" ? "— Изаберите државу —" : "— Select country —");
     updatePayload();
   });
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var c = selectedCountry();
+    var c = updatePayload();
     if (c) {
       setMessage("Изабрана држава: „" + c.naziv + "“ / " + c.name +
                  " (ISO код " + c.code + "). Наручбеница може да настави.", "ok");
@@ -1092,7 +1071,7 @@ def demo_drzava_lista():
 """
     return {
         "chips": '',
-        "form": f'<form class="demo-form" id="demo-form" novalidate>\n<div class="demo-field">\n<div class="country-label-row">\n<label for="demo-country">Држава</label>\n<div class="script-toggle" id="demo-script-toggle" role="group" aria-label="Избор писма">\n<button type="button" data-script="cyr" class="active" aria-pressed="true">Ћир</button>\n<button type="button" data-script="lat" aria-pressed="false">Lat</button>\n</div>\n</div>\n<select id="demo-country" name="country"></select>\n<input id="demo-country-latin" name="country_latin" type="hidden">\n</div>\n<div class="demo-actions">\n<button type="submit" class="btn-primary">Настави на доставу</button>\n</div>\n</form>\n<div class="demo-output">\n<div class="demo-output-title">Подаци који се шаљу на сервер</div>\n<code id="demo-payload">country=— · country_name=— · country_latin=—</code>\n<div id="demo-message" class="demo-message" aria-live="polite"></div>\n</div>',
+        "form": f'<form class="demo-form" id="demo-form" novalidate>\n<div class="demo-field">\n<label for="demo-country">Држава</label>\n<input id="demo-country" name="country_label" type="text" list="demo-country-list" placeholder="Укуцајте или изаберите државу" autocomplete="off">\n<datalist id="demo-country-list"></datalist>\n<input id="demo-country-code" name="country" type="hidden">\n<input id="demo-country-latin" name="country_latin" type="hidden">\n</div>\n<div class="demo-actions">\n<button type="submit" class="btn-primary">Настави на доставу</button>\n</div>\n</form>\n<div class="demo-output">\n<div class="demo-output-title">Подаци који се шаљу на сервер</div>\n<code id="demo-payload">country=— · country_name=— · country_latin=—</code>\n<div id="demo-message" class="demo-message" aria-live="polite"></div>\n</div>',
         "actions": '<a class="btn-secondary" href="../../drzave.json" download="drzave.json">Преузми JSON листу</a>\n<button type="button" id="copy-json" class="btn-secondary">Копирај JSON</button>\n<button type="button" id="copy-snippet" class="btn-secondary">Копирај решење</button>',
         "code": html.escape(drzava_lista_snippet(load_drzave()), quote=False),
         "demo_js": demo_js,

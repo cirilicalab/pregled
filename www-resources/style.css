@@ -434,43 +434,6 @@ h1 {
   border-color: var(--purple);
 }
 
-.script-toggle {
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 999px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  vertical-align: middle;
-}
-
-.script-toggle button {
-  border: none;
-  background: transparent;
-  color: var(--muted);
-  padding: 3px 12px;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.script-toggle button.active {
-  background: var(--purple);
-  color: #fff;
-}
-
-.country-label-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-
-.country-label-row label { margin-bottom: 0 !important; }
-
 .streets-form { grid-template-columns: 1fr 1.5fr 0.7fr; }
 
 .street-note {
