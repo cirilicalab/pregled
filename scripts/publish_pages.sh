@@ -37,6 +37,7 @@ rm -f "$tmp_index"
 
 cp -r www/. "$tmp_tree/"
 touch "$tmp_tree/.nojekyll"
+echo "pregled.cirilicalab.org" > "$tmp_tree/CNAME"
 
 GIT_INDEX_FILE="$tmp_index" git --work-tree="$tmp_tree" add -f -A
 tree="$(GIT_INDEX_FILE="$tmp_index" git write-tree)"
