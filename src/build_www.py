@@ -224,9 +224,9 @@ def build_index(scored, analysis_date, dictionary, latest_iso, ga_id):
     return page_start(SITE_NAME, description, SITE_ORIGIN + "/", "style.css",
                       analysis_date, ga_id, json_ld) + f"""
 <main class="wrap">
+<p class="beta-note">Овај веб сајт је у бета тестирању и могуће је да садржи грешке!</p>
 <h1>Подршка за ћирилицу на српским сајтовима за куповину</h1>
 <p class="subtitle">Резултати аутоматизоване анализе процеса наручивања</p>
-<p class="beta-note">Ова веб страница је се тестира и могуће је да садржи грешке.</p>
 <div class="solutions-intro">
 <p>Уочене неправилности се лако исправљају и примере решења можете пронаћи на страници: <a href="common-errors/index.html">решења за подршку ћирилици на веб сајтовима</a>.</p>
 </div>
