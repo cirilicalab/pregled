@@ -10,6 +10,7 @@ Run:  .venv/bin/python src/build_www.py
 import hashlib
 import html
 import json
+import re
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -20,6 +21,10 @@ WWW_DIR = ROOT / "www"
 RES_DIR = ROOT / "www-resources"
 SITELIST_PATH = ROOT / "sitelist" / "sitelist.txt"
 DICTIONARY_PATH = ROOT / "sitelist" / "dictionary.tsv"
+ANALYTICS_PATH = ROOT / "user" / "analytics.json"
+
+SITE_ORIGIN = "https://pregled.cirilicalab.org"
+SITE_NAME = "Ћирилица и интернет продавнице"
 
 MONTHS = ["јануар", "фебруар", "март", "април", "мај", "јун",
           "јул", "август", "септембар", "октобар", "новембар", "децембар"]
@@ -102,13 +107,54 @@ def fmt_date(value):
     return f"{dt.day}. {MONTHS[dt.month - 1]} {dt.year}."
 
 
+def iso_date(value):
+    return datetime.fromisoformat(value).strftime("%Y-%m-%d")
+
+
+def load_analytics_id(path=ANALYTICS_PATH):
+    if not path.exists():
+        return None
+    ga_id = str(json.loads(path.read_text(encoding="utf-8"))
+                .get("ga_measurement_id", "")).strip()
+    return ga_id if re.fullmatch(r"G-[A-Z0-9]+", ga_id) else None
+
+
+def json_ld_script(data):
+    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{payload}</script>'
+
+
+def store_description(name, card, sc):
+    ui = cyrillic_ui_verdict(card)
+    ui_text = {"default": "сајт има подразумевани ћирилични интерфејс",
+               "optional": "ћирилични интерфејс је доступан кроз избор језика",
+               "none": "сајт нема ћирилични интерфејс"}[ui]
+    inp_text = {"yes": "да", "partial": "делимично",
+                "no": "не"}[card["allows_cyrillic_input"]]
+    return (f"Оцена подршке ћирилици за {name} ({card['site']['url']}): "
+            f"{score_label(card, sc)}. {ui_text.capitalize()}; "
+            f"наручивање ћирилицом: {inp_text}.")
+
+
 def pill(verdict, labels):
     return f'<span class="pill {verdict}">{esc(labels[verdict])}</span>'
 
 
-def page_start(title, css_href, analysis_date):
+def page_start(title, description, canonical, css_href, analysis_date,
+               ga_id=None, json_ld=None):
+    ga = ""
+    if ga_id:
+        ga = f"""<script async src="https://www.googletagmanager.com/gtag/js?id={esc(ga_id)}"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){{dataLayer.push(arguments);}}
+gtag('js', new Date());
+gtag('config', '{esc(ga_id)}');
+</script>
+"""
+    ld = json_ld_script(json_ld) if json_ld else ""
     return f"""<!doctype html>
-<html lang="sr">
+<html lang="sr-Cyrl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -116,7 +162,19 @@ def page_start(title, css_href, analysis_date):
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f8">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f111a">
 <title>{esc(title)}</title>
-<link rel="stylesheet" href="{css_href}">
+<meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{esc(canonical)}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:site_name" content="{esc(SITE_NAME)}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{esc(canonical)}">
+<meta property="og:image" content="{SITE_ORIGIN}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{ga}{ld}<link rel="stylesheet" href="{css_href}">
 </head>
 <body>
 <header class="top"><div class="wrap top-row">
@@ -183,7 +241,7 @@ def site_row(rank, store, card, sc, name):
 </tr>"""
 
 
-def build_index(scored, analysis_date, dictionary):
+def build_index(scored, analysis_date, dictionary, latest_iso, ga_id):
     n = len(scored)
     cyr_default = sum(1 for _, c, _ in scored
                       if cyrillic_ui_verdict(c) == "default")
@@ -211,7 +269,22 @@ def build_index(scored, analysis_date, dictionary):
     if not rows:
         rows.append('<tr><td class="empty" colspan="5">Нема резултата анализе.</td></tr>')
 
-    return page_start("Ћирилица и интернет продавнице", "style.css", analysis_date) + f"""
+    description = (f"Аутоматизована анализа подршке српској ћирилици на {n} "
+                   "интернет продавница: ћирилични интерфејс, наручивање "
+                   "ћирилицом и оцена подршке.")
+    json_ld = [
+        {"@context": "https://schema.org", "@type": "WebSite",
+         "name": SITE_NAME, "url": SITE_ORIGIN + "/", "inLanguage": "sr-Cyrl"},
+        {"@context": "https://schema.org", "@type": "Dataset",
+         "name": "Подршка за ћирилицу на српским сајтовима за куповину",
+         "description": description, "url": SITE_ORIGIN + "/",
+         "inLanguage": "sr-Cyrl", "dateModified": latest_iso,
+         "isAccessibleForFree": True,
+         "creator": {"@type": "Organization", "name": SITE_NAME,
+                     "url": SITE_ORIGIN + "/"}},
+    ]
+    return page_start(SITE_NAME, description, SITE_ORIGIN + "/", "style.css",
+                      analysis_date, ga_id, json_ld) + f"""
 <main class="wrap">
 <h1>Подршка за ћирилицу на српским сајтовима за куповину</h1>
 <p class="subtitle">Резултати аутоматизоване анализе процеса наручивања.</p>
@@ -256,7 +329,7 @@ def deduction(verdict, full_penalty):
     return DETAIL_PENALTY[verdict] * full_penalty // 20
 
 
-def build_store(store, card, sc, analysis_date, dictionary):
+def build_store(store, card, sc, analysis_date, dictionary, ga_id):
     site = card["site"]
     name = display_name(card, dictionary)
     category = CATEGORY_LABEL.get(site["category"], site["category"])
@@ -302,8 +375,24 @@ def build_store(store, card, sc, analysis_date, dictionary):
     formula_terms = " - ".join(str(p) for p in penalties) if penalties else "0"
     formula = f"Оцена = 100 - {formula_terms} = {esc(label)}"
 
-    return page_start(f"{name} — Ћирилица и интернет продавнице",
-                      "../style.css", analysis_date) + f"""
+    title = f"{name} — {SITE_NAME}"
+    canonical = f"{SITE_ORIGIN}/{store}/"
+    description = store_description(name, card, sc)
+    json_ld = [
+        {"@context": "https://schema.org", "@type": "BreadcrumbList",
+         "itemListElement": [
+             {"@type": "ListItem", "position": 1, "name": "Главни приказ",
+              "item": SITE_ORIGIN + "/"},
+             {"@type": "ListItem", "position": 2, "name": name,
+              "item": canonical}]},
+        {"@context": "https://schema.org", "@type": "WebPage",
+         "name": title, "description": description, "url": canonical,
+         "inLanguage": "sr-Cyrl", "dateModified": iso_date(card["generated_at"]),
+         "isPartOf": {"@type": "WebSite", "name": SITE_NAME,
+                      "url": SITE_ORIGIN + "/"}},
+    ]
+    return page_start(title, description, canonical, "../style.css",
+                      analysis_date, ga_id, json_ld) + f"""
 <main class="wrap">
 <nav class="crumbs"><a href="../index.html">← Главни приказ</a><span class="sep">/</span><span class="here">{esc(name)}</span></nav>
 <section class="card">
@@ -330,26 +419,53 @@ def build_store(store, card, sc, analysis_date, dictionary):
 """
 
 
+def write_sitemap(scored, latest_iso):
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+             '  <url>',
+             f'    <loc>{SITE_ORIGIN}/</loc>',
+             f'    <lastmod>{latest_iso}</lastmod>',
+             '    <changefreq>weekly</changefreq>',
+             '    <priority>1.0</priority>',
+             '  </url>']
+    for store, card, _ in scored:
+        lines += ['  <url>',
+                  f'    <loc>{SITE_ORIGIN}/{esc(store)}/</loc>',
+                  f'    <lastmod>{iso_date(card["generated_at"])}</lastmod>',
+                  '    <changefreq>weekly</changefreq>',
+                  '    <priority>0.8</priority>',
+                  '  </url>']
+    lines.append('</urlset>')
+    (WWW_DIR / "sitemap.xml").write_text("\n".join(lines) + "\n",
+                                         encoding="utf-8")
+
+
 def main():
     cards = load_cards()
     dictionary = load_dictionary()
     site_order = load_sitelist_order()
+    ga_id = load_analytics_id()
     scored = sorted(
         ((st, c, score(c)) for st, c in cards),
         key=lambda t: (-sort_score(t[1], t[2]),
                        site_order.get(normalize_host(t[1]["site"]["url"]),
                                       len(site_order)),
                        display_name(t[1], dictionary).lower()))
+    latest_iso = (max(iso_date(c["generated_at"]) for _, c in cards)
+                  if cards else None)
     analysis_date = (fmt_date(max(c["generated_at"] for _, c in cards))
                      if cards else "нема података")
 
     if WWW_DIR.exists():
         shutil.rmtree(WWW_DIR)
     WWW_DIR.mkdir(parents=True)
-    shutil.copy2(RES_DIR / "style.css", WWW_DIR / "style.css")
+    for asset in RES_DIR.iterdir():
+        if asset.is_file():
+            shutil.copy2(asset, WWW_DIR / asset.name)
 
     (WWW_DIR / "index.html").write_text(
-        build_index(scored, analysis_date, dictionary), encoding="utf-8")
+        build_index(scored, analysis_date, dictionary, latest_iso, ga_id),
+        encoding="utf-8")
     for store, card, sc in scored:
         store_dir = WWW_DIR / store
         store_dir.mkdir(parents=True, exist_ok=True)
@@ -360,8 +476,10 @@ def main():
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src, dst)
         (store_dir / "index.html").write_text(
-            build_store(store, card, sc, analysis_date, dictionary),
+            build_store(store, card, sc, analysis_date, dictionary, ga_id),
             encoding="utf-8")
+    if scored:
+        write_sitemap(scored, latest_iso)
 
     print(f"www generated: {WWW_DIR} ({len(scored)} stores)")
 

@@ -2,6 +2,7 @@
 user/*
 !user/contact.example.json
 !user/email.example.json
+!user/analytics.example.json
 
 # Generated outputs (www/ is published separately to the gh-pages branch)
 www/

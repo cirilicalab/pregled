@@ -30,6 +30,8 @@ cp user/email.example.json user/email.json
 
 Затим попуните `contact.json` и `email.json`.
 
+Опционо, за Google Analytics 4 на генерисаном сајту, копирајте `user/analytics.example.json` у `user/analytics.json` и унесите свој `ga_measurement_id` (`G-...`).
+
 ## Покретање пуне аутоматизације
 
 ```bash
