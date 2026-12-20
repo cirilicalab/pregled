@@ -177,12 +177,12 @@ def render_solution_detail(meta, body, analysis_date, ga_id):
         raise ValueError(f"{meta['slug']}: unknown demo {meta.get('demo')!r}")
     demo = DEMOS[meta["demo"]]()
     _, sections = split_sections(body)
-    for required in ("Проблем", "Решење", "Пример који можете испробати",
+    for required in ("Проблем", "Решење", "Испробајте пример",
                      "Самосталан код за копирање"):
         if required not in sections:
             raise ValueError(f"{meta['slug']}: missing section {required!r}")
 
-    hint_blocks = prose_blocks(sections["Пример који можете испробати"])
+    hint_blocks = prose_blocks(sections["Испробајте пример"])
     hint_html = render_inline(" ".join(line.strip() for line in hint_blocks[0].splitlines()))
     extra_hints = "\n".join(render_blocks("\n\n".join(hint_blocks[1:])).splitlines())
     chips = demo["chips"] + "\n" if demo["chips"] else ""
@@ -210,7 +210,7 @@ def render_solution_detail(meta, body, analysis_date, ga_id):
 <h2>Решење</h2>
 {render_blocks(sections["Решење"])}
 
-<h2>Пример који можете испробати</h2>
+<h2>Испробајте пример</h2>
 {demo_section}
 
 <div class="snippet-head">

@@ -228,7 +228,7 @@ def build_index(scored, analysis_date, dictionary, latest_iso, ga_id):
 <h1>Подршка за ћирилицу на српским сајтовима за куповину</h1>
 <p class="subtitle">Резултати аутоматизоване анализе процеса наручивања</p>
 <div class="solutions-intro">
-<p>Уочене неправилности се лако исправљају и примере решења можете пронаћи на страници: <a href="common-errors/index.html">решења за подршку ћирилици на веб сајтовима</a>.</p>
+<p>Уочене неправилности се лако исправљају. Погледајте <a href="common-errors/index.html">решења за подршку ћирилици на веб сајтовима</a>.</p>
 </div>
 <section class="stats">
 <div class="stat"><div class="stat-num">{n}</div><div class="stat-label">укупно продавница</div></div>
