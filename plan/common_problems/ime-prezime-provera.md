@@ -5,7 +5,7 @@ title: "Провера имена и презимена која одбија ћ
 description: "Како да провера имена и презимена прихвата ћирилицу и латиницу: регуларни израз, интерактиван HTML pattern пример и HTML/JavaScript код за копирање."
 canonical: "https://pregled.cirilicalab.org/common-errors/ime-prezime-provera/"
 breadcrumb: "Провера уноса за име и презиме"
-eyebrow: "Попуњавање наручбенице ћирилицом"
+eyebrow: "Попуњавање наруџбенице ћирилицом"
 demo: ime_prezime_provera
 ---
 

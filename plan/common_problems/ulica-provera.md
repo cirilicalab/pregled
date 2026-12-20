@@ -5,7 +5,7 @@ title: "Провера адресе која одбија ћирилична с�
 description: "Како да провера адресе прихвата ћирилицу и латиницу: регуларни израз за улицу и број, интерактиван HTML pattern пример и HTML/JavaScript код за копирање."
 canonical: "https://pregled.cirilicalab.org/common-errors/ulica-provera/"
 breadcrumb: "Провера уноса за улицу"
-eyebrow: "Попуњавање наручбенице ћирилицом"
+eyebrow: "Попуњавање наруџбенице ћирилицом"
 demo: ulica_provera
 ---
 

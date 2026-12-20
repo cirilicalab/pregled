@@ -5,7 +5,7 @@ title: "Провера града која одбија ћирилични на�
 description: "Како да провера назива града прихвата ћирилицу и латиницу: регуларни израз, интерактиван HTML pattern пример и HTML/JavaScript код за копирање."
 canonical: "https://pregled.cirilicalab.org/common-errors/grad-provera/"
 breadcrumb: "Провера уноса за град"
-eyebrow: "Попуњавање наручбенице ћирилицом"
+eyebrow: "Попуњавање наруџбенице ћирилицом"
 demo: grad_provera
 ---
 
