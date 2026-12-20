@@ -1,35 +1,41 @@
-"""Build the static report site in www/ from scan outputs.
+"""Build the static report site in www/ from scan outputs and Markdown sources.
 
-Independent of the scanning process: reads only out/<store>/scorecard.json
-and the screenshots referenced from it, plus static assets from
-www-resources/. www/ is regenerated from scratch on every run.
+Reads out/<store>/scorecard.json and screenshots for store cards, and
+plan/common_problems/*.md for the common-errors solution pages. Static assets
+come from www-resources/. www/ is regenerated from scratch on every run.
 
 Run:  .venv/bin/python src/build_www.py
 """
 
 import hashlib
-import html
 import json
 import re
 import shutil
-from datetime import datetime
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT_ROOT = ROOT / "out"
-WWW_DIR = ROOT / "www"
-RES_DIR = ROOT / "www-resources"
-SITELIST_PATH = ROOT / "sitelist" / "sitelist.txt"
-DICTIONARY_PATH = ROOT / "sitelist" / "dictionary.tsv"
-ANALYTICS_PATH = ROOT / "user" / "analytics.json"
-
-SITE_ORIGIN = "https://pregled.cirilicalab.org"
-SITE_NAME = "Ћирилица и интернет продавнице"
-
-MONTHS = ["јануар", "фебруар", "март", "април", "мај", "јун",
-          "јул", "август", "септембар", "октобар", "новембар", "децембар"]
+from build_solution_page import (
+    COMMON_PROBLEMS_DIR,
+    build_solution_page,
+    default_output_path,
+    parse_solution_md,
+)
+from site_common import (
+    DICTIONARY_PATH,
+    OUT_ROOT,
+    RES_DIR,
+    SITELIST_PATH,
+    SITE_ORIGIN,
+    SITE_NAME,
+    WWW_DIR,
+    esc,
+    fmt_date,
+    iso_date,
+    load_analytics_id,
+    page_start,
+)
+from solution_demos import load_ulice
 
 CATEGORY_LABEL = {"shopping": "куповина"}
+
 
 def cyrillic_ui_verdict(card):
     """'default' (lands on Cyrillic) | 'optional' (language switcher) | 'none'."""
@@ -43,20 +49,22 @@ def cyrillic_ui_verdict(card):
             "latin": "none"}[card["site_script"]]
 
 
-# Cyrillic UI verdict -> pill used for the "cyrillic interface" column/card.
 UI_VERDICT = {"default": "yes", "optional": "yes", "none": "no"}
 
-# Score 0-100: start from 100 and subtract penalties for missing support.
-# A perfect 100 with Cyrillic as the default script is displayed as "100+".
+
 UI_PENALTY = 40
+
+
 DETAIL_PENALTY = {"yes": 0, "partial": 10, "no": 20}
 
-# (доња граница, горња граница, натпис); горња граница None = без ограничења
+
 GROUPS = [(70, None, "Висока подршка (оцена 70-100+)"),
           (40, 70, "Умерена подршка (оцена 40-69)"),
           (0, 40, "Ниска подршка (оцена испод 40)")]
 
+
 PILL_MAIN = {"yes": "● Да", "no": "◯ Не", "partial": "◐ Делимично"}
+
 
 LEGEND = ("<b>Ћирилични интерфејс</b> - „Да“ ({cyr_sites}): сајт има српску ћириличну "
           "верзију ({cyr_default} се подразумевано отвара на ћирилици, {cyr_optional} "
@@ -65,10 +73,6 @@ LEGEND = ("<b>Ћирилични интерфејс</b> - „Да“ ({cyr_sites
           "ћирилици; за свако поље (име и презиме, адреса, град и држава) које не прихвата ћирилицу одузима "
           "се 20 бодова (10 за делимично). <b>Оцена подршке ћирилици</b> - креће се од "
           "100 надоле (0–100); савршен резултат са подразумеваном ћирилицом добија 100+.")
-
-
-def esc(value):
-    return html.escape(str(value), quote=True)
 
 
 def site_href(url):
@@ -102,28 +106,6 @@ def tone(value):
     return "low"
 
 
-def fmt_date(value):
-    dt = datetime.fromisoformat(value)
-    return f"{dt.day}. {MONTHS[dt.month - 1]} {dt.year}."
-
-
-def iso_date(value):
-    return datetime.fromisoformat(value).strftime("%Y-%m-%d")
-
-
-def load_analytics_id(path=ANALYTICS_PATH):
-    if not path.exists():
-        return None
-    ga_id = str(json.loads(path.read_text(encoding="utf-8"))
-                .get("ga_measurement_id", "")).strip()
-    return ga_id if re.fullmatch(r"G-[A-Z0-9]+", ga_id) else None
-
-
-def json_ld_script(data):
-    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    return f'<script type="application/ld+json">{payload}</script>'
-
-
 def store_description(name, card, sc):
     ui = cyrillic_ui_verdict(card)
     ui_text = {"default": "сајт има подразумевани ћирилични интерфејс",
@@ -138,50 +120,6 @@ def store_description(name, card, sc):
 
 def pill(verdict, labels):
     return f'<span class="pill {verdict}">{esc(labels[verdict])}</span>'
-
-
-def page_start(title, description, canonical, css_href, analysis_date,
-               ga_id=None, json_ld=None):
-    ga = ""
-    if ga_id:
-        ga = f"""<script async src="https://www.googletagmanager.com/gtag/js?id={esc(ga_id)}"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){{dataLayer.push(arguments);}}
-gtag('js', new Date());
-gtag('config', '{esc(ga_id)}');
-</script>
-"""
-    ld = json_ld_script(json_ld) if json_ld else ""
-    return f"""<!doctype html>
-<html lang="sr-Cyrl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f8">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f111a">
-<title>{esc(title)}</title>
-<meta name="description" content="{esc(description)}">
-<link rel="canonical" href="{esc(canonical)}">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="sr_RS">
-<meta property="og:site_name" content="{esc(SITE_NAME)}">
-<meta property="og:title" content="{esc(title)}">
-<meta property="og:description" content="{esc(description)}">
-<meta property="og:url" content="{esc(canonical)}">
-<meta property="og:image" content="{SITE_ORIGIN}/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-{ga}{ld}<link rel="stylesheet" href="{css_href}">
-</head>
-<body>
-<header class="top"><div class="wrap top-row">
-<div class="brand"><span class="logo"></span><span class="brand-name">Ћирилица и интернет продавнице</span></div>
-<div class="date">Последња анализа: {esc(analysis_date)}.</div>
-</div></header>
-"""
 
 
 def load_cards():
@@ -287,7 +225,11 @@ def build_index(scored, analysis_date, dictionary, latest_iso, ga_id):
                       analysis_date, ga_id, json_ld) + f"""
 <main class="wrap">
 <h1>Подршка за ћирилицу на српским сајтовима за куповину</h1>
-<p class="subtitle">Резултати аутоматизоване анализе процеса наручивања.</p>
+<p class="subtitle">Резултати аутоматизоване анализе процеса наручивања</p>
+<p class="beta-note">Ова веб страница је се тестира и могуће је да садржи грешке.</p>
+<div class="solutions-intro">
+<p>Уочене неправилности се лако исправљају и примере решења можете пронаћи на страници: <a href="common-errors/index.html">решења за подршку ћирилици на веб сајтовима</a>.</p>
+</div>
 <section class="stats">
 <div class="stat"><div class="stat-num">{n}</div><div class="stat-label">укупно продавница</div></div>
 <div class="stat"><div class="stat-num">{cyr_sites}</div><div class="stat-label" data-short="интерфејс"><span>ћирилични интерфејс</span></div></div>
@@ -419,7 +361,21 @@ def build_store(store, card, sc, analysis_date, dictionary, ga_id):
 """
 
 
-def write_sitemap(scored, latest_iso):
+def load_solution_pages():
+    pages = []
+    for md_path in COMMON_PROBLEMS_DIR.glob("*.md"):
+        if not md_path.read_text(encoding="utf-8").startswith("---\n"):
+            continue
+        meta, _ = parse_solution_md(md_path)
+        pages.append((md_path, meta))
+    index_body = (COMMON_PROBLEMS_DIR / "index.md").read_text(encoding="utf-8")
+    order = {slug: i for i, slug in enumerate(
+        re.findall(r"\]\(([a-z0-9-]+)/index\.html\)", index_body))}
+    return sorted(pages, key=lambda item: (item[1]["slug"] != "index",
+                                           order.get(item[1]["slug"], 999)))
+
+
+def write_sitemap(scored, latest_iso, solution_pages):
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
              '  <url>',
@@ -428,6 +384,14 @@ def write_sitemap(scored, latest_iso):
              '    <changefreq>weekly</changefreq>',
              '    <priority>1.0</priority>',
              '  </url>']
+    for _, meta in solution_pages:
+        priority = "0.7" if meta["slug"] == "index" else "0.6"
+        lines += ['  <url>',
+                  f'    <loc>{esc(meta["canonical"])}</loc>',
+                  f'    <lastmod>{latest_iso}</lastmod>',
+                  '    <changefreq>monthly</changefreq>',
+                  f'    <priority>{priority}</priority>',
+                  '  </url>']
     for store, card, _ in scored:
         lines += ['  <url>',
                   f'    <loc>{SITE_ORIGIN}/{esc(store)}/</loc>',
@@ -455,6 +419,7 @@ def main():
                   if cards else None)
     analysis_date = (fmt_date(max(c["generated_at"] for _, c in cards))
                      if cards else "нема података")
+    solution_pages = load_solution_pages()
 
     if WWW_DIR.exists():
         shutil.rmtree(WWW_DIR)
@@ -478,10 +443,21 @@ def main():
         (store_dir / "index.html").write_text(
             build_store(store, card, sc, analysis_date, dictionary, ga_id),
             encoding="utf-8")
-    if scored:
-        write_sitemap(scored, latest_iso)
 
-    print(f"www generated: {WWW_DIR} ({len(scored)} stores)")
+    (WWW_DIR / "ulice-data.js").write_text(
+        "window.ULICE_SRBIJA = "
+        + json.dumps(load_ulice(), ensure_ascii=False, separators=(",", ":"))
+        + ";\n", encoding="utf-8")
+    for md_path, meta in solution_pages:
+        out = default_output_path(meta)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(build_solution_page(md_path, analysis_date, ga_id),
+                       encoding="utf-8")
+    if scored:
+        write_sitemap(scored, latest_iso, solution_pages)
+
+    print(f"www generated: {WWW_DIR} ({len(scored)} stores, "
+          f"{len(solution_pages)} solution pages)")
 
 
 if __name__ == "__main__":

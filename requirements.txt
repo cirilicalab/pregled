@@ -2,3 +2,4 @@ playwright==1.65.3
 playwright-stealth>=2.0
 pillow>=10
 fpdf2>=2.7
+pyyaml>=6.0

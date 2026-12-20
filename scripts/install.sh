@@ -108,6 +108,7 @@ from pathlib import Path
 import fpdf
 import PIL
 import playwright_stealth
+import yaml
 from playwright.sync_api import sync_playwright
 
 font = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
