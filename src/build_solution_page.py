@@ -2,7 +2,8 @@
 
 Reads a Markdown file with YAML frontmatter from plan/common_problems/,
 renders its sections and injects the interactive demo and copy-paste code
-registered under the `demo` key in solution_demos.py.
+registered under the `demo` key in solution_demos.py. HTML comments
+(<!-- ... -->) outside fenced code blocks are omitted from the output.
 
 Usage:
   .venv/bin/python src/build_solution_page.py plan/common_problems/grad-provera.md
@@ -39,7 +40,44 @@ def parse_solution_md(path):
     missing = REQUIRED_META - set(meta)
     if missing:
         raise ValueError(f"{path}: missing frontmatter keys: {', '.join(sorted(missing))}")
-    return meta, text[end + 5:].strip()
+    return meta, strip_comments(text[end + 5:].strip(), str(path))
+
+
+def strip_comments(body, source=""):
+    out = [""]
+    in_fence = False
+    in_comment = False
+    for line in body.splitlines():
+        if not in_comment and line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            out[-1] += line
+            out.append("")
+            continue
+        if in_fence:
+            out[-1] += line
+            out.append("")
+            continue
+        while line:
+            if in_comment:
+                end = line.find("-->")
+                if end == -1:
+                    line = ""
+                else:
+                    in_comment = False
+                    line = line[end + 3:]
+            else:
+                start = line.find("<!--")
+                if start == -1:
+                    out[-1] += line
+                    line = ""
+                else:
+                    out[-1] += line[:start]
+                    line = line[start + 4:]
+                    in_comment = True
+        out.append("")
+    if in_comment:
+        raise ValueError(f"{source}: unclosed HTML comment (<!-- without -->)")
+    return "\n".join(out[:-1])
 
 
 def render_inline(text):
