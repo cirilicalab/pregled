@@ -7,6 +7,7 @@ www-resources/. www/ is regenerated from scratch on every run.
 Run:  .venv/bin/python src/build_www.py
 """
 
+import hashlib
 import html
 import json
 import shutil
@@ -267,8 +268,15 @@ def build_store(store, card, sc, analysis_date, dictionary):
             penalties.append(pts)
         pts_text = f"-{pts}" if pts else "0"
         pts_cls = "neg" if pts else "zero"
-        link = (f'<a class="evidence" href="{esc(rel)}" target="_blank">'
-                f'Снимак екрана ↗</a>' if rel else "")
+        link = ""
+        if rel:
+            href = rel
+            img_file = WWW_DIR / store / rel
+            if img_file.is_file():
+                digest = hashlib.sha256(img_file.read_bytes()).hexdigest()[:10]
+                href = f"{rel}?v={digest}"
+            link = (f'<a class="evidence" href="{esc(href)}" target="_blank">'
+                    f'Снимак екрана ↗</a>')
         rows.append(f"""<tr>
 <td class="crit-cell" data-label="Критеријум"><span class="crit-name">{esc(label)}</span></td>
 <td data-label="Резултат">{pill(verdict, PILL_MAIN)}</td>
