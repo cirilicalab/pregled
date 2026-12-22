@@ -1,0 +1,217 @@
+<!--
+  Узорак кода за страницу решења "drzava-lista.html".
+    Фајл се учитава преко поља `demo:` у истоименом .md фајлу.
+    Секције се раздвајају маркером <!-- @име --> на сопственој линији.
+    Препознате секције: chips, form, actions, code, demo_js, extra_scripts.
+    Уграђени placeholderи (__CITIES_JSON__, __NAME_PATTERN__ и сл.) се при
+    учитавању замењују подацима из www-resources/ и patterns.json.
+-->
+<!-- @form -->
+<form class="demo-form" id="demo-form" novalidate>
+<div class="demo-field">
+<label for="demo-country">Држава</label>
+<input id="demo-country" name="country_label" type="text" list="demo-country-list" placeholder="Укуцајте или изаберите државу" autocomplete="off">
+<datalist id="demo-country-list"></datalist>
+<input id="demo-country-code" name="country" type="hidden">
+<input id="demo-country-latin" name="country_latin" type="hidden">
+</div>
+<div class="demo-actions">
+<button type="submit" class="btn-primary">Настави на доставу</button>
+</div>
+</form>
+<div class="demo-output">
+<div class="demo-output-title">Подаци који се шаљу на сервер</div>
+<code id="demo-payload">country=— · country_name=— · country_latin=—</code>
+<div id="demo-message" class="demo-message" aria-live="polite"></div>
+</div>
+<!-- @actions -->
+<a class="btn-secondary" href="../../drzave.json" download="drzave.json">Преузми JSON листу</a>
+<button type="button" id="copy-json" class="btn-secondary">Копирај JSON</button>
+<button type="button" id="copy-snippet" class="btn-secondary">Копирај решење</button>
+<!-- @code -->
+<!-- Падајућа листа за државу са називима на ћирилици и латиници и ISO кодовима -->
+<div class="country-field">
+  <label for="country-input">Држава</label>
+  <input id="country-input" name="country_label" type="text" list="country-list"
+         placeholder="Укуцајте или изаберите државу" autocomplete="off" required>
+  <datalist id="country-list"></datalist>
+  <input id="country" name="country" type="hidden">
+  <input id="country_latin" name="country_latin" type="hidden">
+</div>
+
+<style>
+.country-field { margin-bottom: 12px; max-width: 340px; }
+.country-field label { display: block; font-weight: 600; margin-bottom: 4px; }
+.country-field input[list] { width: 100%; padding: 8px 10px; box-sizing: border-box; }
+</style>
+
+<script>
+(function () {
+
+  var COUNTRIES = __COUNTRIES_JSON__;
+
+  function sortedCountries() {
+    var region = COUNTRIES.filter(function (c) { return c.region; });
+    var others = COUNTRIES.filter(function (c) { return !c.region; }).sort(function (a, b) {
+      return a.naziv.localeCompare(b.naziv, "sr");
+    });
+    return region.concat(others);
+  }
+
+  function populateCountryList(datalist) {
+    sortedCountries().forEach(function (c) {
+      [c.naziv, c.name].forEach(function (label) {
+        var opt = document.createElement("option");
+        opt.value = label;
+        datalist.appendChild(opt);
+      });
+    });
+  }
+
+  function findCountry(value) {
+    var q = value.trim().toLocaleLowerCase("sr");
+    if (!q) return null;
+    for (var i = 0; i < COUNTRIES.length; i++) {
+      var c = COUNTRIES[i];
+      if (c.naziv.toLocaleLowerCase("sr") === q ||
+          c.name.toLocaleLowerCase("sr") === q) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+
+  var input = document.getElementById("country-input");
+  var codeInput = document.getElementById("country");
+  var latInput = document.getElementById("country_latin");
+  var form = input.form;
+
+  populateCountryList(document.getElementById("country-list"));
+
+  function syncCountry() {
+    var c = findCountry(input.value);
+    codeInput.value = c ? c.code : "";
+    latInput.value = c ? c.name : "";
+    input.setCustomValidity(input.value.trim() && !c ? "Изаберите државу са листе." : "");
+  }
+
+  input.addEventListener("input", syncCountry);
+  input.addEventListener("change", syncCountry);
+  if (form) {
+    form.noValidate = true;
+    form.addEventListener("submit", function () {
+      syncCountry();
+      if (!input.checkValidity()) input.reportValidity();
+    });
+  }
+  syncCountry();
+})();
+</script>
+<!-- @demo_js -->
+(function () {
+
+  var COUNTRIES = __COUNTRIES_JSON__;
+
+  function sortedCountries() {
+    var region = COUNTRIES.filter(function (c) { return c.region; });
+    var others = COUNTRIES.filter(function (c) { return !c.region; }).sort(function (a, b) {
+      return a.naziv.localeCompare(b.naziv, "sr");
+    });
+    return region.concat(others);
+  }
+
+  function populateCountryList(datalist) {
+    sortedCountries().forEach(function (c) {
+      [c.naziv, c.name].forEach(function (label) {
+        var opt = document.createElement("option");
+        opt.value = label;
+        datalist.appendChild(opt);
+      });
+    });
+  }
+
+  function findCountry(value) {
+    var q = value.trim().toLocaleLowerCase("sr");
+    if (!q) return null;
+    for (var i = 0; i < COUNTRIES.length; i++) {
+      var c = COUNTRIES[i];
+      if (c.naziv.toLocaleLowerCase("sr") === q ||
+          c.name.toLocaleLowerCase("sr") === q) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+
+  var form = document.getElementById("demo-form");
+  form.noValidate = true;
+  var input = document.getElementById("demo-country");
+  var codeInput = document.getElementById("demo-country-code");
+  var latInput = document.getElementById("demo-country-latin");
+  var payload = document.getElementById("demo-payload");
+  var message = document.getElementById("demo-message");
+
+  function updatePayload() {
+    var c = findCountry(input.value);
+    codeInput.value = c ? c.code : "";
+    latInput.value = c ? c.name : "";
+    payload.textContent = "country=" + (c ? c.code : "—") +
+      " · country_name=" + (c ? c.naziv : "—") +
+      " · country_latin=" + (c ? c.name : "—");
+    return c;
+  }
+
+  function setMessage(text, kind) {
+    message.textContent = text;
+    message.className = "demo-message" + (kind ? " " + kind : "");
+  }
+
+  populateCountryList(document.getElementById("demo-country-list"));
+  updatePayload();
+
+  input.addEventListener("input", function () {
+    setMessage("", "");
+    updatePayload();
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var c = updatePayload();
+    if (c) {
+      setMessage("Изабрана држава: „" + c.naziv + "“ / " + c.name +
+                 " (ISO код " + c.code + "). Наручбеница може да настави.", "ok");
+    } else {
+      setMessage("Изаберите државу са листе.", "err");
+    }
+  });
+
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Копирано!";
+      setTimeout(function () { btn.textContent = old; }, 2000);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    }
+  }
+
+  document.getElementById("copy-snippet").addEventListener("click", function () {
+    copyText(document.getElementById("solution-code").textContent, this);
+  });
+  document.getElementById("copy-json").addEventListener("click", function () {
+    copyText(JSON.stringify(COUNTRIES), this);
+  });
+})();

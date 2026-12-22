@@ -1,0 +1,225 @@
+<!--
+  Узорак кода за страницу решења "ime-prezime-provera.html".
+    Фајл се учитава преко поља `demo:` у истоименом .md фајлу.
+    Секције се раздвајају маркером <!-- @име --> на сопственој линији.
+    Препознате секције: chips, form, actions, code, demo_js, extra_scripts.
+    Уграђени placeholderи (__CITIES_JSON__, __NAME_PATTERN__ и сл.) се при
+    учитавању замењују подацима из www-resources/ и patterns.json.
+-->
+<!-- @chips -->
+ Брзи тест:
+<button type="button" class="try-chip" data-first="Радојица" data-last="Мали">Радојица Мали</button>
+<button type="button" class="try-chip" data-first="Ђорђе" data-last="Ђорђевић">Ђорђе Ђорђевић</button>
+<button type="button" class="try-chip" data-first="Djordje" data-last="Djordjevic">Djordje Djordjevic</button>
+<button type="button" class="try-chip" data-first="Ana-Marija" data-last="O'Connor">Ana-Marija O'Connor</button>
+<button type="button" class="try-chip" data-first="Радојица1" data-last="Мали">Радојица1 (грешка)</button>
+<button type="button" class="try-chip" data-first="" data-last="">Празна поља (грешка)</button>
+<!-- @form -->
+<form class="demo-form names-form" id="demo-form" novalidate>
+<div class="demo-field">
+<label for="demo-first-name">Име</label>
+<input id="demo-first-name" name="first_name" type="text" required autocomplete="given-name" pattern="^[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+(?:[ &#x27;\-]+[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+)*$" placeholder="нпр. Радојица" aria-describedby="demo-first-name-error">
+<div class="field-error" id="demo-first-name-error"></div>
+</div>
+<div class="demo-field">
+<label for="demo-last-name">Презиме</label>
+<input id="demo-last-name" name="last_name" type="text" required autocomplete="family-name" pattern="^[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+(?:[ &#x27;\-]+[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+)*$" placeholder="нпр. Мали" aria-describedby="demo-last-name-error">
+<div class="field-error" id="demo-last-name-error"></div>
+</div>
+<div class="demo-actions">
+<button type="submit" class="btn-primary">Провери</button>
+</div>
+</form>
+<div class="demo-output">
+<div class="demo-output-title">Подаци који се шаљу на сервер</div>
+<code id="demo-payload">first_name=— · last_name=—</code>
+<div id="demo-message" class="demo-message" aria-live="polite"></div>
+</div>
+<!-- @actions -->
+<button type="button" id="copy-snippet" class="btn-secondary">Копирај решење</button>
+<!-- @code -->
+<!-- Провера имена и презимена на ћирилици и латиници -->
+<form id="name-form">
+  <div class="name-field">
+    <label for="first_name">Име</label>
+    <input id="first_name" name="first_name" type="text" required autocomplete="given-name"
+           pattern="__NAME_PATTERN__"
+           title="Само слова (ћирилица или латиница), размак, цртица и апостроф">
+    <div class="name-error" id="first_name_error"></div>
+  </div>
+  <div class="name-field">
+    <label for="last_name">Презиме</label>
+    <input id="last_name" name="last_name" type="text" required autocomplete="family-name"
+           pattern="__NAME_PATTERN__"
+           title="Само слова (ћирилица или латиница), размак, цртица и апостроф">
+    <div class="name-error" id="last_name_error"></div>
+  </div>
+  <button type="submit">Настави</button>
+</form>
+
+<style>
+.name-field { margin-bottom: 10px; max-width: 340px; }
+.name-field label { display: block; font-weight: 600; margin-bottom: 4px; }
+.name-field input { width: 100%; padding: 8px 10px; box-sizing: border-box; }
+.name-field input.invalid { border-color: #c62828; }
+.name-error { color: #c62828; font-size: 13px; margin-top: 4px; min-height: 1.4em; }
+</style>
+
+<script>
+(function () {
+  var form = document.getElementById("name-form");
+  form.noValidate = true;
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var fields = [
+    { input: document.getElementById("first_name"), label: "Име" },
+    { input: document.getElementById("last_name"), label: "Презиме" }
+  ];
+
+  function checkField(field, trimValue) {
+    if (trimValue) field.input.value = field.input.value.trim();
+    var ok = field.input.checkValidity();
+    field.input.classList.toggle("invalid", !ok);
+    document.getElementById(field.input.id + "_error").textContent = ok ? "" :
+      "Само слова, размак, цртица и апостроф";
+    return ok;
+  }
+
+  fields.forEach(function (field) {
+    field.input.addEventListener("blur", function (e) {
+      if (e.relatedTarget === submitBtn) return;
+      checkField(field, true);
+    });
+    field.input.addEventListener("input", function () {
+      if (field.input.classList.contains("invalid")) checkField(field, false);
+    });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var ok = fields.map(function (field) { return checkField(field, true); }).every(Boolean);
+    if (ok) {
+      // Подаци су исправни — наставите са слањем форме
+    } else {
+      var firstBad = fields.filter(function (f) {
+        return f.input.classList.contains("invalid");
+      })[0];
+      if (firstBad) firstBad.input.focus();
+    }
+  });
+})();
+</script>
+<!-- @demo_js -->
+(function () {
+  var form = document.getElementById("demo-form");
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var payload = document.getElementById("demo-payload");
+  var message = document.getElementById("demo-message");
+  var fields = [
+    { input: document.getElementById("demo-first-name"), label: "Име" },
+    { input: document.getElementById("demo-last-name"), label: "Презиме" }
+  ];
+
+  function errorEl(field) {
+    return document.getElementById(field.input.id + "-error");
+  }
+
+  function updatePayload() {
+    var first = document.getElementById("demo-first-name").value.trim();
+    var last = document.getElementById("demo-last-name").value.trim();
+    payload.textContent = "first_name=" + (first || "—") +
+      " · last_name=" + (last || "—");
+  }
+
+  function setMessage(text, kind) {
+    message.textContent = text;
+    message.className = "demo-message" + (kind ? " " + kind : "");
+  }
+
+  function checkField(field, trimValue) {
+    if (trimValue) field.input.value = field.input.value.trim();
+    var ok = field.input.checkValidity();
+    field.input.classList.toggle("invalid", !ok);
+    field.input.setAttribute("aria-invalid", ok ? "false" : "true");
+    var text = "";
+    if (!ok) {
+      text = field.input.validity.valueMissing
+        ? "Поље је обавезно"
+        : "Само слова, размак, цртица и апостроф";
+    }
+    errorEl(field).textContent = text;
+    return ok;
+  }
+
+  fields.forEach(function (field) {
+    field.input.addEventListener("blur", function (e) {
+      if (e.relatedTarget === submitBtn) return;
+      checkField(field, true);
+      updatePayload();
+    });
+    field.input.addEventListener("input", function () {
+      if (field.input.classList.contains("invalid")) checkField(field, false);
+      setMessage("", "");
+      updatePayload();
+    });
+  });
+
+  document.querySelectorAll(".try-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      document.getElementById("demo-first-name").value = chip.getAttribute("data-first");
+      document.getElementById("demo-last-name").value = chip.getAttribute("data-last");
+      var results = fields.map(function (field) { return checkField(field, true); });
+      updatePayload();
+      if (results.every(Boolean)) {
+        var first = document.getElementById("demo-first-name").value;
+        var last = document.getElementById("demo-last-name").value;
+        setMessage("Унос је исправан: „" + first + " " + last +
+                   "“. Наручбеница може да настави.", "ok");
+      } else {
+        setMessage("Исправите означена поља пре наставка.", "err");
+      }
+    });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var results = fields.map(function (field) { return checkField(field, true); });
+    updatePayload();
+    if (results.every(Boolean)) {
+      var first = document.getElementById("demo-first-name").value;
+      var last = document.getElementById("demo-last-name").value;
+      setMessage("Унос је исправан: „" + first + " " + last +
+                 "“. Наручбеница може да настави.", "ok");
+    } else {
+      setMessage("Исправите означена поља пре наставка.", "err");
+      var firstBad = fields.filter(function (f) {
+        return f.input.classList.contains("invalid");
+      })[0];
+      if (firstBad) firstBad.input.focus();
+    }
+  });
+
+  document.getElementById("copy-snippet").addEventListener("click", function () {
+    var btn = this;
+    var text = document.getElementById("solution-code").textContent;
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Копирано!";
+      setTimeout(function () { btn.textContent = old; }, 2000);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    }
+  });
+
+  updatePayload();
+})();

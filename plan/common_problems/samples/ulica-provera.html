@@ -1,0 +1,200 @@
+<!--
+  Узорак кода за страницу решења "ulica-provera.html".
+    Фајл се учитава преко поља `demo:` у истоименом .md фајлу.
+    Секције се раздвајају маркером <!-- @име --> на сопственој линији.
+    Препознате секције: chips, form, actions, code, demo_js, extra_scripts.
+    Уграђени placeholderи (__CITIES_JSON__, __NAME_PATTERN__ и сл.) се при
+    учитавању замењују подацима из www-resources/ и patterns.json.
+-->
+<!-- @chips -->
+ Брзи тест:
+<button type="button" class="try-chip" data-q="Јурија Гагарина 1">Јурија Гагарина 1</button>
+<button type="button" class="try-chip" data-q="Bulevar kralja Aleksandra 73/1">Bulevar kralja Aleksandra 73/1</button>
+<button type="button" class="try-chip" data-q="Ћира Благојевића 12а">Ћира Благојевића 12а</button>
+<button type="button" class="try-chip" data-q="1. маја 14">1. маја 14</button>
+<button type="button" class="try-chip" data-q="15">15 (само број)</button>
+<button type="button" class="try-chip" data-q="!!!">!!! (само знаци)</button>
+<button type="button" class="try-chip" data-q="">Празно поље</button>
+<!-- @form -->
+<form class="demo-form address-form" id="demo-form" novalidate>
+<div class="demo-field">
+<label for="demo-address">Улица и број</label>
+<input id="demo-address" name="address" type="text" required autocomplete="street-address" pattern="^(?=.*[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ])[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ0-9 .,\-\/&#x27;\(\)]+$" placeholder="нпр. Јурија Гагарина 1" aria-describedby="demo-address-error">
+<div class="field-error" id="demo-address-error"></div>
+</div>
+<div class="demo-actions">
+<button type="submit" class="btn-primary">Провери</button>
+</div>
+</form>
+<div class="demo-output">
+<div class="demo-output-title">Подаци који се шаљу на сервер</div>
+<code id="demo-payload">address=—</code>
+<div id="demo-message" class="demo-message" aria-live="polite"></div>
+</div>
+<!-- @actions -->
+<button type="button" id="copy-snippet" class="btn-secondary">Копирај решење</button>
+<!-- @code -->
+<!-- Провера адресе (улица и број) на ћирилици и латиници -->
+<form id="address-form">
+  <div class="address-field">
+    <label for="address">Улица и број</label>
+    <input id="address" name="address" type="text" required autocomplete="street-address"
+           placeholder="нпр. Јурија Гагарина 1"
+           pattern="__ADDRESS_PATTERN__"
+           title="Унесите улицу и број (барем једно слово)">
+    <div class="address-error" id="address_error"></div>
+  </div>
+  <button type="submit">Настави</button>
+</form>
+
+<style>
+.address-field { margin-bottom: 10px; max-width: 420px; }
+.address-field label { display: block; font-weight: 600; margin-bottom: 4px; }
+.address-field input { width: 100%; padding: 8px 10px; box-sizing: border-box; }
+.address-field input.invalid { border-color: #c62828; }
+.address-error { color: #c62828; font-size: 13px; margin-top: 4px; min-height: 1.4em; }
+</style>
+
+<script>
+(function () {
+  var form = document.getElementById("address-form");
+  form.noValidate = true;
+  var input = document.getElementById("address");
+  var errorEl = document.getElementById("address_error");
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var letterRe = /[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]/;
+
+  function checkField(trimValue) {
+    if (trimValue) input.value = input.value.trim();
+    var ok = input.checkValidity();
+    input.classList.toggle("invalid", !ok);
+    var text = "";
+    if (!ok) {
+      if (input.validity.valueMissing) {
+        text = "Поље је обавезно";
+      } else if (!letterRe.test(input.value)) {
+        text = "Унесите улицу (барем једно слово)";
+      } else {
+        text = "Недозвољен знак у адреси";
+      }
+    }
+    errorEl.textContent = text;
+    return ok;
+  }
+
+  input.addEventListener("blur", function (e) {
+    if (e.relatedTarget === submitBtn) return;
+    checkField(true);
+  });
+  input.addEventListener("input", function () {
+    if (input.classList.contains("invalid")) checkField(false);
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (checkField(true)) {
+      // Адреса је исправна — наставите са слањем форме
+    } else {
+      input.focus();
+    }
+  });
+})();
+</script>
+<!-- @demo_js -->
+(function () {
+  var form = document.getElementById("demo-form");
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var input = document.getElementById("demo-address");
+  var errorEl = document.getElementById("demo-address-error");
+  var payload = document.getElementById("demo-payload");
+  var message = document.getElementById("demo-message");
+  var letterRe = /[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]/;
+
+  function updatePayload() {
+    var val = input.value.trim();
+    payload.textContent = "address=" + (val || "—");
+  }
+
+  function setMessage(text, kind) {
+    message.textContent = text;
+    message.className = "demo-message" + (kind ? " " + kind : "");
+  }
+
+  function checkField(trimValue) {
+    if (trimValue) input.value = input.value.trim();
+    var ok = input.checkValidity();
+    input.classList.toggle("invalid", !ok);
+    input.setAttribute("aria-invalid", ok ? "false" : "true");
+    var text = "";
+    if (!ok) {
+      if (input.validity.valueMissing) {
+        text = "Поље је обавезно";
+      } else if (!letterRe.test(input.value)) {
+        text = "Унесите улицу (барем једно слово)";
+      } else {
+        text = "Недозвољен знак у адреси";
+      }
+    }
+    errorEl.textContent = text;
+    return ok;
+  }
+
+  function showResult() {
+    updatePayload();
+    if (checkField(true)) {
+      setMessage("Унос је исправан: „" + input.value +
+                 "“. Наручбеница може да настави.", "ok");
+      return true;
+    }
+    setMessage("Исправите означено поље пре наставка.", "err");
+    return false;
+  }
+
+  input.addEventListener("blur", function (e) {
+    if (e.relatedTarget === submitBtn) return;
+    checkField(true);
+    updatePayload();
+  });
+  input.addEventListener("input", function () {
+    if (input.classList.contains("invalid")) checkField(false);
+    setMessage("", "");
+    updatePayload();
+  });
+
+  document.querySelectorAll(".try-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      input.value = chip.getAttribute("data-q");
+      if (!showResult()) input.focus();
+    });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!showResult()) input.focus();
+  });
+
+  document.getElementById("copy-snippet").addEventListener("click", function () {
+    var btn = this;
+    var text = document.getElementById("solution-code").textContent;
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Копирано!";
+      setTimeout(function () { btn.textContent = old; }, 2000);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    }
+  });
+
+  updatePayload();
+})();

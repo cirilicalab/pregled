@@ -6,7 +6,7 @@ description: "Како да провера имена и презимена пр
 canonical: "https://pregled.cirilicalab.org/common-errors/ime-prezime-provera/"
 breadcrumb: "Провера уноса за име и презиме"
 eyebrow: "Попуњавање наруџбенице ћирилицом"
-demo: ime_prezime_provera
+demo: samples/ime-prezime-provera.html
 ---
 
 ## Проблем

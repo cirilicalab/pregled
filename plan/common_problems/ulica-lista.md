@@ -6,7 +6,7 @@ description: "Како да аутокомплетација улица по г�
 canonical: "https://pregled.cirilicalab.org/common-errors/ulica-lista/"
 breadcrumb: "Падајућа листа за улицу"
 eyebrow: "Попуњавање наруџбенице ћирилицом"
-demo: ulica_lista
+demo: samples/ulica-lista.html
 ---
 
 ## Проблем

@@ -2,7 +2,8 @@
 
 Reads a Markdown file with YAML frontmatter from plan/common_problems/,
 renders its sections and injects the interactive demo and copy-paste code
-registered under the `demo` key in solution_demos.py. HTML comments
+from the sample file referenced by the page's `demo` field (a path relative
+to the .md file, see solution_demos.py). HTML comments
 (<!-- ... -->) outside fenced code blocks are omitted from the output.
 
 Usage:
@@ -19,7 +20,7 @@ from pathlib import Path
 import yaml
 
 from site_common import OUT_ROOT, SITE_NAME, SITE_ORIGIN, WWW_DIR, esc, fmt_date, load_analytics_id, page_start
-from solution_demos import DEMOS
+from solution_demos import load_demo
 
 COMMON_PROBLEMS_DIR = Path(__file__).resolve().parent.parent / "plan" / "common_problems"
 REQUIRED_META = {"slug", "template", "title", "description", "canonical", "breadcrumb"}
@@ -231,10 +232,10 @@ def render_solutions_index(meta, body, analysis_date, ga_id):
 """
 
 
-def render_solution_detail(meta, body, analysis_date, ga_id):
-    if meta.get("demo") not in DEMOS:
-        raise ValueError(f"{meta['slug']}: unknown demo {meta.get('demo')!r}")
-    demo = DEMOS[meta["demo"]]()
+def render_solution_detail(meta, body, analysis_date, ga_id, md_path):
+    if not meta.get("demo"):
+        raise ValueError(f"{meta['slug']}: missing demo field")
+    demo = load_demo(md_path.parent / meta["demo"])
     _, sections = split_sections(body)
     for required in ("Проблем", "Решење", "Испробајте пример",
                      "Самосталан код за копирање"):
@@ -294,7 +295,7 @@ def build_solution_page(md_path, analysis_date, ga_id=None):
     if meta["template"] == "solutions_index":
         return render_solutions_index(meta, body, analysis_date, ga_id)
     if meta["template"] == "solution_detail":
-        return render_solution_detail(meta, body, analysis_date, ga_id)
+        return render_solution_detail(meta, body, analysis_date, ga_id, md_path)
     raise ValueError(f"{md_path}: unknown template {meta['template']!r}")
 
 

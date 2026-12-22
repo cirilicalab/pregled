@@ -6,7 +6,7 @@ description: "Како да падајућа листа за државу при
 canonical: "https://pregled.cirilicalab.org/common-errors/drzava-lista/"
 breadcrumb: "Падајућа листа за државу"
 eyebrow: "Попуњавање наруџбенице ћирилицом"
-demo: drzava_lista
+demo: samples/drzava-lista.html
 ---
 
 ## Проблем

@@ -6,7 +6,7 @@ description: "Како да провера назива града прихва�
 canonical: "https://pregled.cirilicalab.org/common-errors/grad-provera/"
 breadcrumb: "Провера уноса за град"
 eyebrow: "Попуњавање наруџбенице ћирилицом"
-demo: grad_provera
+demo: samples/grad-provera.html
 ---
 
 ## Проблем

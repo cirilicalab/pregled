@@ -6,7 +6,7 @@ description: "Како да падајућа листа за град прихв
 canonical: "https://pregled.cirilicalab.org/common-errors/grad-lista/"
 breadcrumb: "Падајуће листе за град"
 eyebrow: "Попуњавање наруџбенице ћирилицом"
-demo: grad_lista
+demo: samples/grad-lista.html
 ---
 
 ## Проблем

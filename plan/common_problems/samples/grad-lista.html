@@ -1,0 +1,536 @@
+<!--
+  Узорак кода за страницу решења "grad-lista.html".
+    Фајл се учитава преко поља `demo:` у истоименом .md фајлу.
+    Секције се раздвајају маркером <!-- @име --> на сопственој линији.
+    Препознате секције: chips, form, actions, code, demo_js, extra_scripts.
+    Уграђени placeholderи (__CITIES_JSON__, __NAME_PATTERN__ и сл.) се при
+    учитавању замењују подацима из www-resources/ и patterns.json.
+-->
+<!-- @chips -->
+ Брзи тест:
+<button type="button" class="try-chip" data-q="Бео">Бео</button>
+<button type="button" class="try-chip" data-q="Beo">Beo</button>
+<button type="button" class="try-chip" data-q="Аранђеловац">Аранђеловац</button>
+<button type="button" class="try-chip" data-q="Arandjelovac">Arandjelovac</button>
+<button type="button" class="try-chip" data-q="Нови Београд">Нови Београд</button>
+<!-- @form -->
+<form class="demo-form" id="demo-form" novalidate>
+<div class="demo-field">
+<label for="demo-city">Град</label>
+<div class="ac-wrap">
+<input id="demo-city" name="city" type="text" autocomplete="off" placeholder="Укуцајте град (нпр. Бео или Beo)…" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="demo-city-list">
+<ul id="demo-city-list" class="ac-list" role="listbox" aria-label="Предлози градова"></ul>
+</div>
+</div>
+<div class="demo-field">
+<label for="demo-zip">Поштански број</label>
+<input id="demo-zip" name="zip" type="text" inputmode="numeric" placeholder="нпр. 11070">
+</div>
+<input id="demo-city-id" name="city_id" type="hidden">
+<input id="demo-city-latin" name="city_latin" type="hidden">
+<div class="demo-actions">
+<button type="submit" class="btn-primary">Настави на доставу</button>
+</div>
+</form>
+<div class="demo-output">
+<div class="demo-output-title">Подаци који се шаљу на сервер</div>
+<code id="demo-payload">city_id=— · city=— · city_latin=— · zip=—</code>
+<div id="demo-message" class="demo-message" aria-live="polite"></div>
+</div>
+<!-- @actions -->
+<a class="btn-secondary" href="../../gradovi-srbija.json" download="gradovi-srbija.json">Преузми JSON листу</a>
+<button type="button" id="copy-json" class="btn-secondary">Копирај JSON</button>
+<button type="button" id="copy-snippet" class="btn-secondary">Копирај решење</button>
+<!-- @code -->
+<!-- Падајућа листа за град са подршком за ћирилицу и латиницу -->
+<div class="city-field">
+  <label for="city">Град</label>
+  <input id="city" name="city" type="text" autocomplete="off"
+         placeholder="Укуцајте град (нпр. Бео или Beo)"
+         role="combobox" aria-autocomplete="list" aria-expanded="false"
+         aria-controls="city-list">
+  <ul id="city-list" role="listbox" aria-label="Предлози градова"></ul>
+  <input id="city_id" name="city_id" type="hidden">
+  <input id="city_latin" name="city_latin" type="hidden">
+</div>
+<div class="city-field">
+  <label for="zip">Поштански број</label>
+  <input id="zip" name="zip" type="text" inputmode="numeric">
+</div>
+
+<style>
+.city-field { position: relative; margin-bottom: 12px; max-width: 340px; }
+.city-field label { display: block; margin-bottom: 4px; font-weight: 600; }
+.city-field input { width: 100%; padding: 8px 10px; box-sizing: border-box; }
+#city-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 10;
+  margin: 2px 0 0; padding: 4px; list-style: none; background: #fff;
+  border: 1px solid #ccc; border-radius: 6px; max-height: 240px; overflow-y: auto; }
+#city-list:empty { display: none; }
+#city-list li { display: flex; justify-content: space-between; gap: 12px;
+  padding: 8px 10px; cursor: pointer; color: #111; border-radius: 4px; }
+#city-list li[aria-selected="true"], #city-list li:hover { background: #e8e9fb; }
+#city-list .meta { color: #666; font-size: 13px; white-space: nowrap; }
+</style>
+
+<script>
+(function () {
+
+  var CITIES = __CITIES_JSON__;
+  var DIGRAPHS = { lj: "љ", nj: "њ", "dž": "џ", dz: "џ", dj: "ђ",
+                   zh: "ж", ch: "ч", sh: "ш" };
+  var LETTERS = { a: "а", b: "б", v: "в", g: "г", d: "д", "đ": "ђ", e: "е",
+    "ž": "ж", z: "з", i: "и", j: "ј", k: "к", l: "л", m: "м", n: "н", o: "о",
+    p: "п", r: "р", s: "с", t: "т", c: "ц", "ć": "ћ", u: "у", f: "ф", h: "х",
+    "č": "ч", "š": "ш" };
+  var CYR_MAP = { "А":"A","Б":"B","В":"V","Г":"G","Д":"D","Ђ":"Đ","Е":"E",
+    "Ж":"Ž","З":"Z","И":"I","Ј":"J","К":"K","Л":"L","Љ":"Lj","М":"M","Н":"N",
+    "Њ":"Nj","О":"O","П":"P","Р":"R","С":"S","Т":"T","Ћ":"Ć","У":"U","Ф":"F",
+    "Х":"H","Ц":"C","Ч":"Č","Џ":"Dž","Ш":"Š","а":"a","б":"b","в":"v","г":"g",
+    "д":"d","ђ":"đ","е":"e","ж":"ž","з":"z","и":"i","ј":"j","к":"k","л":"l",
+    "љ":"lj","м":"m","н":"n","њ":"nj","о":"o","п":"p","р":"r","с":"s","т":"t",
+    "ћ":"ć","у":"u","ф":"f","х":"h","ц":"c","ч":"č","џ":"dž","ш":"š" };
+
+  function toCyrillic(text) {
+    var s = text.toLowerCase().trim(), out = "", i = 0;
+    while (i < s.length) {
+      var two = s.slice(i, i + 2);
+      if (DIGRAPHS[two]) { out += DIGRAPHS[two]; i += 2; }
+      else { out += LETTERS[s[i]] || s[i]; i += 1; }
+    }
+    return out;
+  }
+
+  function toLatin(text) {
+    return text.replace(/[А-яЂђЈјЉљЊњЋћЏџ]/g, function (ch) {
+      return CYR_MAP[ch] || ch;
+    });
+  }
+
+  function foldCyrillic(s) {
+    return s.replace(/[шчж]/g, function (ch) {
+      return ch === "ш" ? "с" : ch === "ч" ? "ц" : "з";
+    });
+  }
+
+  var NAME_COUNTS = {};
+  CITIES.forEach(function (c) {
+    c._norm = toCyrillic(c.naziv);
+    c._key = foldCyrillic(c._norm);
+    NAME_COUNTS[c.naziv] = (NAME_COUNTS[c.naziv] || 0) + 1;
+  });
+
+  function usesCyrillic(query) {
+    return /[а-яђјљњћџ]/i.test(query) || !/[a-zđžćčš]/i.test(query);
+  }
+
+  function findMatches(query, limit) {
+    var raw = toCyrillic(query);
+    if (!raw) return [];
+    var q = foldCyrillic(raw);
+    var ranked = [];
+    CITIES.forEach(function (c) {
+      var idx = c._key.indexOf(q);
+      if (idx === 0) ranked.push([c._norm.indexOf(raw) === 0 ? 0 : 1, c]);
+      else if (idx > 0) {
+        var prev = c._key.charAt(idx - 1);
+        ranked.push([prev === " " || prev === "-" || prev === "(" ? 2 : 3, c]);
+      }
+    });
+    ranked.sort(function (a, b) {
+      if (a[0] !== b[0]) return a[0] - b[0];
+      var ta = cityTier(a[1]), tb = cityTier(b[1]);
+      if (ta !== tb) return ta - tb;
+      return a[1].naziv.localeCompare(b[1].naziv, "sr") || (a[1].id - b[1].id);
+    });
+    return ranked.slice(0, limit || 10).map(function (r) { return r[1]; });
+  }
+
+  function cityTier(city) {
+    if (/000$/.test(city.zip)) return 0;
+    if (/00$/.test(city.zip)) return 1;
+    return 2;
+  }
+
+  function findExact(query) {
+    var raw = toCyrillic(query);
+    if (!raw) return null;
+    var exact = CITIES.filter(function (c) { return c._norm === raw; });
+    if (exact.length) return exact.length === 1 ? exact[0] : null;
+    var q = foldCyrillic(raw);
+    var folded = CITIES.filter(function (c) { return c._key === q; });
+    return folded.length === 1 ? folded[0] : null;
+  }
+
+  function optionMeta(city, cyr) {
+    if (NAME_COUNTS[city.naziv] > 1) {
+      return (cyr ? city.opstina : toLatin(city.opstina)) + " · " + city.zip;
+    }
+    return city.zip;
+  }
+
+
+  var input = document.getElementById("city");
+  var list = document.getElementById("city-list");
+  var idInput = document.getElementById("city_id");
+  var latInput = document.getElementById("city_latin");
+  var zipInput = document.getElementById("zip");
+  var active = -1;
+  var matches = [];
+  var blurTimer = null;
+  var lastCityId = "";
+  var zipDirty = false;
+
+  function closeList() {
+    list.innerHTML = "";
+    input.setAttribute("aria-expanded", "false");
+    active = -1;
+  }
+
+  function applyCity(city) {
+    if (String(city.id) !== lastCityId || !zipDirty) {
+      zipInput.value = city.zip;
+      zipDirty = false;
+    }
+    lastCityId = String(city.id);
+    idInput.value = city.id;
+    latInput.value = city.name;
+  }
+
+  function choose(city) {
+    clearTimeout(blurTimer);
+    input.value = usesCyrillic(input.value) ? city.naziv : city.name;
+    applyCity(city);
+    closeList();
+    input.focus();
+  }
+
+  input.addEventListener("input", function () {
+    clearTimeout(blurTimer);
+    idInput.value = "";
+    latInput.value = "";
+    var cyr = usesCyrillic(input.value);
+    matches = findMatches(input.value);
+    closeList();
+    input.setAttribute("aria-expanded", matches.length ? "true" : "false");
+    matches.forEach(function (city) {
+      var li = document.createElement("li");
+      li.setAttribute("role", "option");
+      var label = document.createElement("span");
+      label.textContent = cyr ? city.naziv : city.name;
+      var meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = optionMeta(city, cyr);
+      li.appendChild(label);
+      li.appendChild(meta);
+      li.addEventListener("mousedown", function (e) {
+        e.preventDefault();
+        choose(city);
+      });
+      list.appendChild(li);
+    });
+  });
+
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeList(); return; }
+    if (!matches.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      active = e.key === "ArrowDown"
+        ? (active + 1) % matches.length
+        : (active - 1 + matches.length) % matches.length;
+      Array.prototype.forEach.call(list.children, function (li, idx) {
+        li.setAttribute("aria-selected", idx === active ? "true" : "false");
+      });
+    } else if (e.key === "Enter" && active >= 0) {
+      e.preventDefault();
+      choose(matches[active]);
+    }
+  });
+
+  input.addEventListener("blur", function () {
+    // Унос се НЕ брише! Јединствен тачан назив повезује се са ID-јем.
+    if (!idInput.value) {
+      var exact = findExact(input.value);
+      if (exact) applyCity(exact);
+    }
+    blurTimer = setTimeout(closeList, 150);
+  });
+
+  zipInput.addEventListener("input", function () {
+    zipDirty = true;
+  });
+})();
+</script>
+<!-- @demo_js -->
+(function () {
+
+  var CITIES = __CITIES_JSON__;
+  var DIGRAPHS = { lj: "љ", nj: "њ", "dž": "џ", dz: "џ", dj: "ђ",
+                   zh: "ж", ch: "ч", sh: "ш" };
+  var LETTERS = { a: "а", b: "б", v: "в", g: "г", d: "д", "đ": "ђ", e: "е",
+    "ž": "ж", z: "з", i: "и", j: "ј", k: "к", l: "л", m: "м", n: "н", o: "о",
+    p: "п", r: "р", s: "с", t: "т", c: "ц", "ć": "ћ", u: "у", f: "ф", h: "х",
+    "č": "ч", "š": "ш" };
+  var CYR_MAP = { "А":"A","Б":"B","В":"V","Г":"G","Д":"D","Ђ":"Đ","Е":"E",
+    "Ж":"Ž","З":"Z","И":"I","Ј":"J","К":"K","Л":"L","Љ":"Lj","М":"M","Н":"N",
+    "Њ":"Nj","О":"O","П":"P","Р":"R","С":"S","Т":"T","Ћ":"Ć","У":"U","Ф":"F",
+    "Х":"H","Ц":"C","Ч":"Č","Џ":"Dž","Ш":"Š","а":"a","б":"b","в":"v","г":"g",
+    "д":"d","ђ":"đ","е":"e","ж":"ž","з":"z","и":"i","ј":"j","к":"k","л":"l",
+    "љ":"lj","м":"m","н":"n","њ":"nj","о":"o","п":"p","р":"r","с":"s","т":"t",
+    "ћ":"ć","у":"u","ф":"f","х":"h","ц":"c","ч":"č","џ":"dž","ш":"š" };
+
+  function toCyrillic(text) {
+    var s = text.toLowerCase().trim(), out = "", i = 0;
+    while (i < s.length) {
+      var two = s.slice(i, i + 2);
+      if (DIGRAPHS[two]) { out += DIGRAPHS[two]; i += 2; }
+      else { out += LETTERS[s[i]] || s[i]; i += 1; }
+    }
+    return out;
+  }
+
+  function toLatin(text) {
+    return text.replace(/[А-яЂђЈјЉљЊњЋћЏџ]/g, function (ch) {
+      return CYR_MAP[ch] || ch;
+    });
+  }
+
+  function foldCyrillic(s) {
+    return s.replace(/[шчж]/g, function (ch) {
+      return ch === "ш" ? "с" : ch === "ч" ? "ц" : "з";
+    });
+  }
+
+  var NAME_COUNTS = {};
+  CITIES.forEach(function (c) {
+    c._norm = toCyrillic(c.naziv);
+    c._key = foldCyrillic(c._norm);
+    NAME_COUNTS[c.naziv] = (NAME_COUNTS[c.naziv] || 0) + 1;
+  });
+
+  function usesCyrillic(query) {
+    return /[а-яђјљњћџ]/i.test(query) || !/[a-zđžćčš]/i.test(query);
+  }
+
+  function findMatches(query, limit) {
+    var raw = toCyrillic(query);
+    if (!raw) return [];
+    var q = foldCyrillic(raw);
+    var ranked = [];
+    CITIES.forEach(function (c) {
+      var idx = c._key.indexOf(q);
+      if (idx === 0) ranked.push([c._norm.indexOf(raw) === 0 ? 0 : 1, c]);
+      else if (idx > 0) {
+        var prev = c._key.charAt(idx - 1);
+        ranked.push([prev === " " || prev === "-" || prev === "(" ? 2 : 3, c]);
+      }
+    });
+    ranked.sort(function (a, b) {
+      if (a[0] !== b[0]) return a[0] - b[0];
+      var ta = cityTier(a[1]), tb = cityTier(b[1]);
+      if (ta !== tb) return ta - tb;
+      return a[1].naziv.localeCompare(b[1].naziv, "sr") || (a[1].id - b[1].id);
+    });
+    return ranked.slice(0, limit || 10).map(function (r) { return r[1]; });
+  }
+
+  function cityTier(city) {
+    if (/000$/.test(city.zip)) return 0;
+    if (/00$/.test(city.zip)) return 1;
+    return 2;
+  }
+
+  function findExact(query) {
+    var raw = toCyrillic(query);
+    if (!raw) return null;
+    var exact = CITIES.filter(function (c) { return c._norm === raw; });
+    if (exact.length) return exact.length === 1 ? exact[0] : null;
+    var q = foldCyrillic(raw);
+    var folded = CITIES.filter(function (c) { return c._key === q; });
+    return folded.length === 1 ? folded[0] : null;
+  }
+
+  function optionMeta(city, cyr) {
+    if (NAME_COUNTS[city.naziv] > 1) {
+      return (cyr ? city.opstina : toLatin(city.opstina)) + " · " + city.zip;
+    }
+    return city.zip;
+  }
+
+
+  var form = document.getElementById("demo-form");
+  var input = document.getElementById("demo-city");
+  var list = document.getElementById("demo-city-list");
+  var idInput = document.getElementById("demo-city-id");
+  var latInput = document.getElementById("demo-city-latin");
+  var zipInput = document.getElementById("demo-zip");
+  var payload = document.getElementById("demo-payload");
+  var message = document.getElementById("demo-message");
+  var active = -1;
+  var matches = [];
+  var blurTimer = null;
+  var lastCityId = "";
+  var zipDirty = false;
+
+  function applyCity(city) {
+    if (String(city.id) !== lastCityId || !zipDirty) {
+      zipInput.value = city.zip;
+      zipDirty = false;
+    }
+    lastCityId = String(city.id);
+    idInput.value = city.id;
+    latInput.value = city.name;
+  }
+
+  function updatePayload() {
+    payload.textContent = "city_id=" + (idInput.value || "—") +
+      " · city=" + (input.value || "—") +
+      " · city_latin=" + (latInput.value || "—") +
+      " · zip=" + (zipInput.value || "—");
+  }
+
+  function setMessage(text, kind) {
+    message.textContent = text;
+    message.className = "demo-message" + (kind ? " " + kind : "");
+  }
+
+  function closeList() {
+    list.innerHTML = "";
+    input.setAttribute("aria-expanded", "false");
+    active = -1;
+  }
+
+  function choose(city) {
+    clearTimeout(blurTimer);
+    input.value = usesCyrillic(input.value) ? city.naziv : city.name;
+    applyCity(city);
+    closeList();
+    updatePayload();
+    setMessage("Изабрано: „" + city.naziv + "“ / " + city.name +
+               " (ID " + city.id + ", поштански број " + city.zip + ").", "ok");
+    input.focus();
+  }
+
+  function render() {
+    var cyr = usesCyrillic(input.value);
+    list.innerHTML = "";
+    active = -1;
+    input.setAttribute("aria-expanded", matches.length ? "true" : "false");
+    matches.forEach(function (city) {
+      var li = document.createElement("li");
+      li.setAttribute("role", "option");
+      var label = document.createElement("span");
+      label.textContent = cyr ? city.naziv : city.name;
+      var meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = optionMeta(city, cyr);
+      li.appendChild(label);
+      li.appendChild(meta);
+      li.addEventListener("mousedown", function (e) {
+        e.preventDefault();
+        choose(city);
+      });
+      list.appendChild(li);
+    });
+  }
+
+  input.addEventListener("input", function () {
+    clearTimeout(blurTimer);
+    idInput.value = "";
+    latInput.value = "";
+    setMessage("", "");
+    matches = findMatches(input.value);
+    render();
+    updatePayload();
+  });
+
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeList(); return; }
+    if (!matches.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      active = e.key === "ArrowDown"
+        ? (active + 1) % matches.length
+        : (active - 1 + matches.length) % matches.length;
+      Array.prototype.forEach.call(list.children, function (li, idx) {
+        li.setAttribute("aria-selected", idx === active ? "true" : "false");
+      });
+    } else if (e.key === "Enter" && active >= 0) {
+      e.preventDefault();
+      choose(matches[active]);
+    }
+  });
+
+  input.addEventListener("blur", function () {
+    if (!idInput.value) {
+      var exact = findExact(input.value);
+      if (exact) {
+        applyCity(exact);
+        updatePayload();
+      }
+    }
+    blurTimer = setTimeout(closeList, 150);
+  });
+
+  zipInput.addEventListener("input", function () {
+    zipDirty = true;
+    updatePayload();
+  });
+
+  document.querySelectorAll(".try-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      input.value = chip.getAttribute("data-q");
+      input.dispatchEvent(new Event("input"));
+      input.focus();
+    });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!idInput.value) {
+      var exact = findExact(input.value);
+      if (exact) {
+        applyCity(exact);
+        updatePayload();
+      }
+    }
+    if (idInput.value) {
+      setMessage("Град је повезан (city_id=" + idInput.value + ", zip=" +
+                 zipInput.value + "). Наручбеница може да настави на доставу.", "ok");
+    } else {
+      setMessage("Изаберите град са листе. Претрага прихвата и ћирилицу и латиницу.", "err");
+    }
+  });
+
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Копирано!";
+      setTimeout(function () { btn.textContent = old; }, 2000);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    }
+  }
+
+  document.getElementById("copy-snippet").addEventListener("click", function () {
+    copyText(document.getElementById("solution-code").textContent, this);
+  });
+  document.getElementById("copy-json").addEventListener("click", function () {
+    copyText(JSON.stringify(CITIES.map(function (c) {
+      return { id: c.id, naziv: c.naziv, name: c.name, zip: c.zip, opstina: c.opstina };
+    })), this);
+  });
+
+  updatePayload();
+})();

@@ -6,7 +6,7 @@ description: "Како да провера адресе прихвата ћир�
 canonical: "https://pregled.cirilicalab.org/common-errors/ulica-provera/"
 breadcrumb: "Провера уноса за улицу"
 eyebrow: "Попуњавање наруџбенице ћирилицом"
-demo: ulica_provera
+demo: samples/ulica-provera.html
 ---
 
 ## Проблем

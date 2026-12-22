@@ -1,0 +1,188 @@
+<!--
+  Узорак кода за страницу решења "grad-provera.html".
+    Фајл се учитава преко поља `demo:` у истоименом .md фајлу.
+    Секције се раздвајају маркером <!-- @име --> на сопственој линији.
+    Препознате секције: chips, form, actions, code, demo_js, extra_scripts.
+    Уграђени placeholderи (__CITIES_JSON__, __NAME_PATTERN__ и сл.) се при
+    учитавању замењују подацима из www-resources/ и patterns.json.
+-->
+<!-- @chips -->
+ Брзи тест:
+<button type="button" class="try-chip" data-q="Београд">Београд</button>
+<button type="button" class="try-chip" data-q="Нови Сад">Нови Сад</button>
+<button type="button" class="try-chip" data-q="Врњачка Бања">Врњачка Бања</button>
+<button type="button" class="try-chip" data-q="Zlatibor">Zlatibor</button>
+<button type="button" class="try-chip" data-q="Baden-Baden">Baden-Baden</button>
+<button type="button" class="try-chip" data-q="Београд1">Београд1 (грешка)</button>
+<button type="button" class="try-chip" data-q="11000">11000 (грешка)</button>
+<button type="button" class="try-chip" data-q="">Празно поље</button>
+<!-- @form -->
+<form class="demo-form city-form" id="demo-form" novalidate>
+<div class="demo-field">
+<label for="demo-city">Град</label>
+<input id="demo-city" name="city" type="text" required autocomplete="address-level2" pattern="^[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+(?:[ &#x27;\-]+[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+)*$" placeholder="нпр. Београд" aria-describedby="demo-city-error">
+<div class="field-error" id="demo-city-error"></div>
+</div>
+<div class="demo-actions">
+<button type="submit" class="btn-primary">Провери</button>
+</div>
+</form>
+<div class="demo-output">
+<div class="demo-output-title">Подаци који се шаљу на сервер</div>
+<code id="demo-payload">city=—</code>
+<div id="demo-message" class="demo-message" aria-live="polite"></div>
+</div>
+<!-- @actions -->
+<button type="button" id="copy-snippet" class="btn-secondary">Копирај решење</button>
+<!-- @code -->
+<!-- Провера назива града на ћирилици и латиници -->
+<form id="city-form">
+  <div class="city-field">
+    <label for="city">Град</label>
+    <input id="city" name="city" type="text" required autocomplete="address-level2"
+           placeholder="нпр. Београд"
+           pattern="__NAME_PATTERN__"
+           title="Само слова (ћирилица или латиница), размак, цртица и апостроф">
+    <div class="city-error" id="city_error"></div>
+  </div>
+  <button type="submit">Настави</button>
+</form>
+
+<style>
+.city-field { margin-bottom: 10px; max-width: 340px; }
+.city-field label { display: block; font-weight: 600; margin-bottom: 4px; }
+.city-field input { width: 100%; padding: 8px 10px; box-sizing: border-box; }
+.city-field input.invalid { border-color: #c62828; }
+.city-error { color: #c62828; font-size: 13px; margin-top: 4px; min-height: 1.4em; }
+</style>
+
+<script>
+(function () {
+  var form = document.getElementById("city-form");
+  form.noValidate = true;
+  var input = document.getElementById("city");
+  var errorEl = document.getElementById("city_error");
+  var submitBtn = form.querySelector('button[type="submit"]');
+
+  function checkField(trimValue) {
+    if (trimValue) input.value = input.value.trim();
+    var ok = input.checkValidity();
+    input.classList.toggle("invalid", !ok);
+    errorEl.textContent = ok ? "" :
+      (input.validity.valueMissing
+        ? "Поље је обавезно"
+        : "Само слова, размак, цртица и апостроф");
+    return ok;
+  }
+
+  input.addEventListener("blur", function (e) {
+    if (e.relatedTarget === submitBtn) return;
+    checkField(true);
+  });
+  input.addEventListener("input", function () {
+    if (input.classList.contains("invalid")) checkField(false);
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (checkField(true)) {
+      // Назив града је исправан — наставите са слањем форме
+    } else {
+      input.focus();
+    }
+  });
+})();
+</script>
+<!-- @demo_js -->
+(function () {
+  var form = document.getElementById("demo-form");
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var input = document.getElementById("demo-city");
+  var errorEl = document.getElementById("demo-city-error");
+  var payload = document.getElementById("demo-payload");
+  var message = document.getElementById("demo-message");
+
+  function updatePayload() {
+    var val = input.value.trim();
+    payload.textContent = "city=" + (val || "—");
+  }
+
+  function setMessage(text, kind) {
+    message.textContent = text;
+    message.className = "demo-message" + (kind ? " " + kind : "");
+  }
+
+  function checkField(trimValue) {
+    if (trimValue) input.value = input.value.trim();
+    var ok = input.checkValidity();
+    input.classList.toggle("invalid", !ok);
+    input.setAttribute("aria-invalid", ok ? "false" : "true");
+    var text = "";
+    if (!ok) {
+      text = input.validity.valueMissing
+        ? "Поље је обавезно"
+        : "Само слова, размак, цртица и апостроф";
+    }
+    errorEl.textContent = text;
+    return ok;
+  }
+
+  function showResult() {
+    updatePayload();
+    if (checkField(true)) {
+      setMessage("Унос је исправан: „" + input.value +
+                 "“. Наручбеница може да настави.", "ok");
+      return true;
+    }
+    setMessage("Исправите означено поље пре наставка.", "err");
+    return false;
+  }
+
+  input.addEventListener("blur", function (e) {
+    if (e.relatedTarget === submitBtn) return;
+    checkField(true);
+    updatePayload();
+  });
+  input.addEventListener("input", function () {
+    if (input.classList.contains("invalid")) checkField(false);
+    setMessage("", "");
+    updatePayload();
+  });
+
+  document.querySelectorAll(".try-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      input.value = chip.getAttribute("data-q");
+      if (!showResult()) input.focus();
+    });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!showResult()) input.focus();
+  });
+
+  document.getElementById("copy-snippet").addEventListener("click", function () {
+    var btn = this;
+    var text = document.getElementById("solution-code").textContent;
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Копирано!";
+      setTimeout(function () { btn.textContent = old; }, 2000);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    }
+  });
+
+  updatePayload();
+})();
