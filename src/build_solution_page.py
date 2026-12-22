@@ -23,8 +23,46 @@ from solution_demos import DEMOS
 
 COMMON_PROBLEMS_DIR = Path(__file__).resolve().parent.parent / "plan" / "common_problems"
 REQUIRED_META = {"slug", "template", "title", "description", "canonical", "breadcrumb"}
-INLINE_RE = re.compile(r"(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))")
+INLINE_RE = re.compile(r"(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\)|\{[a-z_]+\})")
 LINK_ONLY_RE = re.compile(r"^\[[^\]]+\]\([^)]+\)$")
+
+
+def _fill(text, ctx):
+    return re.sub(r"\{([a-z_]+)\}",
+                  lambda m: str(ctx.get(m.group(1), m.group(0))), text)
+
+
+def render_inline(text, ctx=None):
+    out = []
+    for tok in INLINE_RE.split(text):
+        if not tok:
+            continue
+        if tok.startswith("`") and tok.endswith("`"):
+            out.append(f"<code>{esc(tok[1:-1])}</code>")
+        elif tok.startswith("**") and tok.endswith("**"):
+            out.append(f"<b>{render_inline(tok[2:-2], ctx)}</b>")
+        elif tok.startswith("["):
+            m = re.fullmatch(r"\[([^\]]+)\]\(([^)]+)\)", tok)
+            href = m.group(2)
+            if ctx is not None:
+                href = _fill(href, ctx)
+            external = (ctx is not None
+                        and href.startswith(("http://", "https://")))
+            target = (' target="_blank" rel="noopener noreferrer"'
+                      if external else "")
+            out.append(f'<a href="{esc(href)}"{target}>'
+                       f'{render_inline(m.group(1), ctx)}</a>')
+        elif tok.startswith("{") and tok.endswith("}"):
+            name = tok[1:-1]
+            if ctx is None:
+                out.append(html.escape(tok, quote=False))
+            elif name in ctx:
+                out.append(str(ctx[name]))
+            else:
+                raise ValueError(f"непознат placeholder {{{name}}}")
+        else:
+            out.append(html.escape(tok, quote=False))
+    return "".join(out)
 
 
 def parse_solution_md(path):
@@ -78,23 +116,6 @@ def strip_comments(body, source=""):
     if in_comment:
         raise ValueError(f"{source}: unclosed HTML comment (<!-- without -->)")
     return "\n".join(out[:-1])
-
-
-def render_inline(text):
-    out = []
-    for tok in INLINE_RE.split(text):
-        if not tok:
-            continue
-        if tok.startswith("`") and tok.endswith("`"):
-            out.append(f"<code>{esc(tok[1:-1])}</code>")
-        elif tok.startswith("**") and tok.endswith("**"):
-            out.append(f"<b>{render_inline(tok[2:-2])}</b>")
-        elif tok.startswith("["):
-            m = re.fullmatch(r"\[([^\]]+)\]\(([^)]+)\)", tok)
-            out.append(f'<a href="{esc(m.group(2))}">{render_inline(m.group(1))}</a>')
-        else:
-            out.append(html.escape(tok, quote=False))
-    return "".join(out)
 
 
 def split_blocks(md):
