@@ -144,6 +144,26 @@ class UIChangedError(Exception):
     """Raised when a store UI no longer matches what the script expects."""
 
 
+ACCOUNTS_PATH = USER_DIR / "accounts.json"
+
+
+def load_accounts():
+    """Site credentials from user/accounts.json (never committed)."""
+    if not ACCOUNTS_PATH.is_file():
+        return {}
+    return json.loads(ACCOUNTS_PATH.read_text(encoding="utf-8"))
+
+
+def account_for(url):
+    """Return {username, password} for the account key matching url."""
+    key = url.split("://", 1)[-1].split("/")[0].removeprefix("www.")
+    accounts = load_accounts()
+    for k, v in accounts.items():
+        if k == key or k.removeprefix("www.") == key:
+            return v
+    raise UIChangedError(f"no account in user/accounts.json for {key}")
+
+
 def load_contact():
     """Customer test data from user/contact.json (single source of truth)."""
     return json.loads(CONTACT_PATH.read_text(encoding="utf-8"))

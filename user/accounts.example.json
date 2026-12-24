@@ -1,0 +1,8 @@
+{
+  "decathlon.rs": { "username": "you@example.com", "password": "secret" },
+  "fashionandfriends.com": { "username": "you@example.com", "password": "secret" },
+  "lilly.rs": { "username": "you@example.com", "password": "secret" },
+  "limundo.com": { "username": "you@example.com", "password": "secret" },
+  "maxi.rs": { "username": "you@example.com", "password": "secret" },
+  "kupindo.com": { "username": "you@example.com", "password": "secret" }
+}
