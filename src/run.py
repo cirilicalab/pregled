@@ -35,6 +35,7 @@ from kliklak import Kliklak
 from laguna import Laguna
 from lcwaikiki import LcWaikiki
 from legend import Legend
+from limundo import Limundo
 from lilly import Lilly
 from malasrpskaprodavnica import MalaSrpskaProdavnica
 from matis import Matis
@@ -54,7 +55,8 @@ from wobyhaus import Wobyhaus
 
 FLOWS = [
     # sitelist/sitelist.txt (top 50 on ranglista.rs)
-    Bigbang(), Ananas(), Kliklak(), Eplaneta(), Tehnomedia(), Gigatron(),
+    Limundo(), Bigbang(), Ananas(), Kliklak(), Eplaneta(), Tehnomedia(),
+    Gigatron(),
     Dm(), Shoppster(), Vulkan(), Sportvision(), Buzzsneakers(), Legend(),
     Obucametro(), Matis(), Uradisam(), Aksa(), Jasmin(), Delfi(),
     Formaideale(), Avangardia(), Alexandar(), Officeshoes(), Wobyhaus(),
