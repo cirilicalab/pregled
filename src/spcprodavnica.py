@@ -8,6 +8,13 @@ form (Latin control -> Cyrillic test). Advancing from step 3 to step 4
 automation never solves. Pass --manual on a desktop (DISPLAY=:0) to pause at
 the reCAPTCHA so the operator can tick it by hand and verify step 4.
 
+The checkout form was reworked: the free-text "#city" input is gone (hidden
+and disabled) and the city is picked from the "#city_id" settlement select
+(PostExpress-style list, several thousand entries, exclusively Cyrillic
+labels like "Београд (11000)"). The country select is Cyrillic too ("Србија").
+Picking a settlement auto-fills "#postal_number" and enables "#address";
+"input[name='street_number']" is a separate house-number field.
+
 Run:  .venv/bin/python src/spcprodavnica.py
       DISPLAY=:0 .venv/bin/python src/spcprodavnica.py --manual
 """
@@ -16,9 +23,9 @@ import sys
 import time
 
 import pregled
-from pregled import (CITY, CITY_LATIN, EMAIL, FIRST_NAME, FIRST_NAME_LATIN,
-                      LAST_NAME, LAST_NAME_LATIN, PHONE_DIGITS, STREET,
-                      STREET_LATIN, STREET_NO, ZIP, UIChangedError)
+from pregled import (CITY, EMAIL, FIRST_NAME, FIRST_NAME_LATIN, LAST_NAME,
+                      LAST_NAME_LATIN, PHONE_DIGITS, STREET, STREET_LATIN,
+                      STREET_NO, UIChangedError, ZIP)
 
 MANUAL = "--manual" in sys.argv
 
@@ -62,30 +69,62 @@ class SpcProdavnica:
         page.wait_for_timeout(1000)
 
     @staticmethod
-    def fill_fields(page, first, last, street, city):
-        person = page.locator("#natural_person")
-        if person.count() and not person.is_checked():
-            page.locator("label[for='natural_person']").first.click()
-            page.wait_for_timeout(400)
+    def fill_personal(page, first, last):
         for sel, val in [("#name", first), ("#last_name", last),
-                         ("#email", EMAIL), ("#phone", PHONE_DIGITS),
-                         ("#city", city),
-                         ("#address", f"{street} {STREET_NO}"),
-                         ("#postal_number", ZIP)]:
+                         ("#email", EMAIL), ("#phone", PHONE_DIGITS)]:
             loc = page.locator(sel).first
             if not loc.count():
                 raise UIChangedError(f"guest field '{sel}' not found")
             loc.fill(val)
             loc.press("Tab")
             page.wait_for_timeout(300)
+
+    @staticmethod
+    def pick_country_city(page, city_label):
+        """Pick Србија and a settlement from the '#city_id' select.
+
+        Returns (city locator, picked option label or None). The settlement
+        list is exclusively Cyrillic, so 'city_label' must be Cyrillic.
+        """
         country = page.locator("#country")
         if country.count() and country.input_value() != "193":
             country.select_option(value="193")
-            page.wait_for_timeout(400)
-        terms = page.locator("#terms-and-conditions")
-        if terms.count() and not terms.is_checked():
-            page.locator("label[for='terms-and-conditions']").first.click()
+            page.wait_for_timeout(800)
+        city_sel = page.locator("#city_id").first
+        if not city_sel.count():
+            raise UIChangedError("city select '#city_id' not found")
+        opts = city_sel.evaluate(
+            "e => Array.from(e.options).map(o => o.textContent.trim())")
+        match = next((t for t in opts if t.startswith(city_label + " (")), None)
+        if match:
+            city_sel.select_option(label=match)
+            page.wait_for_timeout(800)
+        return city_sel, match
+
+    @staticmethod
+    def fill_address(page, street):
+        addr = page.locator("#address").first
+        if not addr.count():
+            raise UIChangedError("guest field '#address' not found")
+        if not addr.is_enabled():
+            raise UIChangedError("'#address' still disabled after city pick")
+        addr.fill(street)
+        addr.press("Tab")
+        page.wait_for_timeout(300)
+        num = page.locator("input[name='street_number']").first
+        if num.count() and num.is_enabled():
+            num.fill(STREET_NO)
+            num.press("Tab")
             page.wait_for_timeout(300)
+        postal = page.locator("#postal_number").first
+        if postal.count():
+            value = postal.input_value().strip()
+            if not value:
+                postal.fill(ZIP)
+                postal.press("Tab")
+                page.wait_for_timeout(300)
+            return value
+        return ""
 
     @staticmethod
     def field_errors(page):
@@ -151,10 +190,24 @@ class SpcProdavnica:
         page = run.page
         product_url = self.open_guest_form(page)
         run.notes.append(f"коришћен производ: {product_url}")
+        n_settlements = page.locator("#city_id option").count()
+        run.notes.append(f"листа насеља (#city_id): {n_settlements} ставки, "
+                          "искључиво ћирилични називи (нпр. 'Београд (11000)'); "
+                          "латинично име града у листи не постоји")
 
-        # 1. Latin control.
-        self.fill_fields(page, FIRST_NAME_LATIN, LAST_NAME_LATIN,
-                         STREET_LATIN, CITY_LATIN)
+        # Country check up front: check_country() itself selects the Cyrillic
+        # option, which fires the site's dependent-dropdown JS and resets the
+        # city/address fields - so it must run BEFORE any filling, and the
+        # result is passed to shot_city_country() to keep it from re-selecting.
+        country = pregled.check_country(page)
+
+        # 1. Latin control (the settlement list has no Latin labels, so the
+        #    control city is the same Cyrillic option in both runs).
+        self.fill_personal(page, FIRST_NAME_LATIN, LAST_NAME_LATIN)
+        city_loc, latin_city = self.pick_country_city(page, CITY)
+        if not latin_city:
+            raise UIChangedError("control city not found in the settlement list")
+        postal_value = self.fill_address(page, STREET_LATIN)
         latin_errors = self.field_errors(page)
         if latin_errors:
             raise UIChangedError(f"control check failed: Latin data rejected "
@@ -167,17 +220,24 @@ class SpcProdavnica:
             advanced = self.wait_for_manual(page, run)
         if advanced:
             run.notes.append("контролна провера: латинични подаци прихваћени; "
-                             "отворен корак 4 'ПОТВРДА'")
+                            "отворен корак 4 'ПОТВРДА'")
         else:
             run.notes.append("контролна провера: латинични подаци прихваћени без "
-                             "грешака валидације поља; прелаз на корак 4 'ПОТВРДА' "
-                             "захтева reCAPTCHA ('Нисам робот')")
+                            "грешака валидације поља; прелаз на корак 4 'ПОТВРДА' "
+                            "захтева reCAPTCHA ('Нисам робот')")
         self.open_step3(page)
 
         # 2. Cyrillic test.
-        self.fill_fields(page, FIRST_NAME, LAST_NAME, STREET, CITY)
+        self.fill_personal(page, FIRST_NAME, LAST_NAME)
+        city_loc, cyr_city = self.pick_country_city(page, CITY)
+        if not cyr_city:
+            raise UIChangedError("Cyrillic city not found in the settlement list")
+        postal_value = self.fill_address(page, STREET)
+        if postal_value:
+            run.notes.append(f"поштански број се попуњава аутоматски после "
+                            f"избора насеља: {postal_value!r}")
         values = {sel: page.locator(sel).input_value()
-                  for sel in ("#name", "#last_name", "#address", "#city")}
+                  for sel in ("#name", "#last_name", "#address")}
         errors = self.field_errors(page)
         bad = " | ".join(f"{h} {m}" for h, m in errors).lower()
         run.notes.append("поруке валидације поља: "
@@ -188,7 +248,7 @@ class SpcProdavnica:
         pregled.shot_field(run, "cyrillic_address",
                            page.locator("#address"), True)
         checks_city = pregled.shot_city_country(
-            run, page.locator("#city"), True)
+            run, city_loc, True, city_reason=None, country=country)
 
         cyr_advanced = self.submit_step3(page)
         after_errors = self.field_errors(page)
@@ -202,10 +262,10 @@ class SpcProdavnica:
             "name": values["#name"] == FIRST_NAME
                     and values["#last_name"] == LAST_NAME
                     and not any(k in bad_all for k in ("name", "ime", "prezime")),
-            "address": values["#address"] == f"{STREET} {STREET_NO}"
+            "address": values["#address"] == STREET
                        and not any(k in bad_all for k in ("address", "adres", "ulic")),
             "city name": pregled.combine_verdicts(
-                checks_city, values["#city"] == CITY
+                checks_city, cyr_city.startswith(CITY)
                 and not any(k in bad_all for k in ("city", "grad"))),
         }
         for key, ok in checks.items():
@@ -214,10 +274,10 @@ class SpcProdavnica:
         run.shot("checkout_ready")
         if cyr_advanced:
             run.notes.append("заустављено на кораку 4 'ПОТВРДА' пре финалног слања - "
-                             "наруџба НИЈЕ послата")
+                            "наруџба НИЈЕ послата")
         else:
             run.notes.append("заустављено на кораку 3 пре reCAPTCHA потврде и слања - "
-                             "наруџба НИЈЕ послата")
+                            "наруџба НИЈЕ послата")
         return checks
 
 
