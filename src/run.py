@@ -28,6 +28,7 @@ from etsport import EtSport
 from formaideale import Formaideale
 from gamecentar import Gamecentar
 from gigatron import Gigatron
+from inshop import Inshop
 from jasmin import Jasmin
 from jysk import Jysk
 from kliklak import Kliklak
@@ -58,7 +59,7 @@ FLOWS = [
     Obucametro(), Matis(), Uradisam(), Aksa(), Jasmin(), Delfi(),
     Formaideale(), Avangardia(), Alexandar(), Officeshoes(), Wobyhaus(),
     Laguna(), Bomar(), Dexy(), Jysk(),
-    EtSport(), SpcProdavnica(), MalaSrpskaProdavnica(),
+    EtSport(), SpcProdavnica(), MalaSrpskaProdavnica(), Inshop(),
     # former Cloudflare-blocked stores (persistent real-Chrome session)
     PlanetaSport(), Lilly(), LcWaikiki(), ApotekaSrbotrade(), Tehnomanija(),
     Benu(), Vitapur(), Gamecentar(), DrMax(), Decathlon(),
