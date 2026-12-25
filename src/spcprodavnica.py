@@ -243,6 +243,12 @@ class SpcProdavnica:
         run.notes.append("поруке валидације поља: "
                          + (repr(errors) if errors else "(нема)"))
 
+        # open_step3() reloaded the page, which wiped the data-pregled-country
+        # marker that check_country() had set - re-locate the control for the
+        # highlight box without re-selecting (re-selecting would reset the
+        # dependent city/address fields).
+        country = (country[0], pregled.find_country_field(page), country[2])
+
         pregled.shot_field(run, "cyrillic_name",
                            [page.locator("#name"), page.locator("#last_name")], True)
         pregled.shot_field(run, "cyrillic_address",
