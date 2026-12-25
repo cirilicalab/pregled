@@ -37,6 +37,7 @@ class Limundo(pregled.ChromeSessionFlow):
     BASE_URL = "https://www.limundo.com"
     LOGIN_URL = f"{BASE_URL}/Prijava"
     ACCOUNT_URL = f"{BASE_URL}/MojLimundo/MojNalog"
+    ACCOUNT_KEY = "limundo.com"
 
     # ---------------------------------------------------------------- login
     def _solve_captcha(self, page, run):
@@ -74,15 +75,29 @@ class Limundo(pregled.ChromeSessionFlow):
         raise UIChangedError("reCAPTCHA not solved in time")
 
     def _pass_2fa(self, page, run, acc):
-        """/2fa asks for the last SMS code sent within 90 days."""
-        if "/2fa" not in page.url:
+        """/2fa (or /2FA.php on Kupindo) asks for the last SMS code."""
+        if "/2fa" not in page.url.lower():
             return
         run.notes.append("2FA верификација телефоном: тражи се последњи "
                           "СМС код послат у последњих 90 дана")
         code = acc.get("sms-code", "")
         if code:
-            page.locator("input:visible").first.fill(code)
-            page.locator("button:has-text('POTVRDI'):visible").first.click()
+            box = page.locator("#txtSMSKod:visible")
+            if box.count():
+                box.first.fill(code)
+            else:
+                page.locator("input:visible").first.fill(code)
+            clicked = False
+            for sel in ("button:has-text('POTVRDI'):visible",
+                        "#btnPrijava:visible"):
+                try:
+                    page.locator(sel).first.click(timeout=4000)
+                    clicked = True
+                    break
+                except Exception:
+                    continue
+            if not clicked:
+                page.keyboard.press("Enter")
             page.wait_for_timeout(8000)
         if "/2fa" not in page.url:
             run.notes.append("2FA пронађен СМС код из accounts.json прихваћен")
@@ -239,7 +254,7 @@ class Limundo(pregled.ChromeSessionFlow):
     # ------------------------------------------------------------------ run
     def run(self, run):
         page = run.page
-        acc = pregled.account_for("limundo.com")
+        acc = pregled.account_for(self.ACCOUNT_KEY)
         self.login(page, run, acc)
 
         # 1. Name: Latin control, then Cyrillic (shot before the save).
