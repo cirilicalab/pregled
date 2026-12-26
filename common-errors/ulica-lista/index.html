@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f111a">
+<title>Падајућа листа за улицу без ћириличних назива — Ћирилица и интернет продавнице</title>
+<meta name="description" content="Како да аутокомплетација улица по граду прихвата ћирилицу и латиницу, уз слободан унос ван регистра: пример и код за копирање.">
+<link rel="canonical" href="https://pregled.cirilicalab.org/common-errors/ulica-lista/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:site_name" content="Ћирилица и интернет продавнице">
+<meta property="og:title" content="Падајућа листа за улицу без ћириличних назива — Ћирилица и интернет продавнице">
+<meta property="og:description" content="Како да аутокомплетација улица по граду прихвата ћирилицу и латиницу, уз слободан унос ван регистра: пример и код за копирање.">
+<meta property="og:url" content="https://pregled.cirilicalab.org/common-errors/ulica-lista/">
+<meta property="og:image" content="https://pregled.cirilicalab.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5LFZQMBCC1"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-5LFZQMBCC1');
+</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главни приказ", "item": "https://pregled.cirilicalab.org/"}, {"@type": "ListItem", "position": 2, "name": "Решења за подршку ћирилици", "item": "https://pregled.cirilicalab.org/common-errors/"}, {"@type": "ListItem", "position": 3, "name": "Падајућа листа за улицу без ћириличних назива", "item": "https://pregled.cirilicalab.org/common-errors/ulica-lista/"}]}, {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Падајућа листа за улицу без ћириличних назива", "description": "Како да аутокомплетација улица по граду прихвата ћирилицу и латиницу, уз слободан унос ван регистра: пример и код за копирање.", "url": "https://pregled.cirilicalab.org/common-errors/ulica-lista/", "inLanguage": "sr-Cyrl", "isPartOf": {"@type": "WebSite", "name": "Ћирилица и интернет продавнице", "url": "https://pregled.cirilicalab.org/"}}]</script><link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-row">
+<div class="brand"><span class="logo"></span><div class="brand-text"><span class="brand-name">Ћирилица и интернет продавнице</span><a class="brand-org" href="https://cirilicalab.org" target="_blank" rel="noopener noreferrer">Ћирилица Лаб</a></div></div>
+<div class="date">Последња анализа: 26. децембар 2026.</div>
+</div></header>
+
+<main class="wrap">
+<nav class="crumbs"><a href="../../index.html">← Главни приказ</a><span class="sep">/</span><a href="../index.html">Решења</a><span class="sep">/</span><span class="here">Падајућа листа за улицу</span></nav>
+<article class="card solution-detail">
+<div class="solution-detail-head">
+<div class="detail-eyebrow">Попуњавање наруџбенице ћирилицом</div>
+<h1 class="solution-title">Падајућа листа за улицу без ћириличних назива</h1>
+</div>
+<div class="solution-body">
+<h2>Проблем</h2>
+<p>Ауто-допуна назива улице користи латиничну листу. Унос „Јурија Гагарина“ не даје предлоге, а поље се брише или скрати након напуштања.</p>
+
+<h2>Решење</h2>
+<p>Користите листу која има називе улица и на ћирилици и на латиници (нпр. „Булевар“ и „Bulevar“) — уз <code>&lt;input list&gt;</code> и <code>&lt;datalist&gt;</code>. На овај начин једна листа омогућава претрагу и одабир државе на оба писма.</p>
+<p>На сервер шаљете ID улице или назив улице пресловљен на писмо које сервер очекује.</p>
+
+<h2>Испробајте пример</h2>
+<p class="demo-hint">Листа садржи <b>9.653</b> улица у <b>33</b> градова на оба писма. Изаберите град и укуцајте улицу ћирилицом или латиницом (ради и без дијакритика). Брзи тест:
+<button type="button" class="try-chip" data-city="283" data-q="Булевар краља Александра">Београд: Булевар краља Александра</button>
+<button type="button" class="try-chip" data-city="1706" data-q="Гагарина">Нови Београд: Гагарина</button>
+<button type="button" class="try-chip" data-city="1706" data-q="Gagarina">Novi Beograd: Gagarina</button>
+<button type="button" class="try-chip" data-city="283" data-q="Bulevar kralja Aleksandra">Београд: Bulevar kralja Aleksandra (ASCII)</button>
+<button type="button" class="try-chip" data-city="283" data-q="НепостојећаУлица">Улица ван регистра</button>
+</p>
+<form class="demo-form streets-form" id="demo-form" novalidate>
+<div class="demo-field">
+<label for="demo-street-city">Град</label>
+<select id="demo-street-city" name="city_id"></select>
+</div>
+<div class="demo-field">
+<label for="demo-street">Улица</label>
+<div class="ac-wrap">
+<input id="demo-street" name="street" type="text" autocomplete="off" placeholder="Укуцајте улицу…" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="demo-street-list">
+<ul id="demo-street-list" class="ac-list" role="listbox" aria-label="Предлози улица"></ul>
+</div>
+<div id="demo-street-note" class="street-note"></div>
+</div>
+<div class="demo-field">
+<label for="demo-house-no">Кућни број</label>
+<input id="demo-house-no" name="house_no" type="text" placeholder="нпр. 1">
+</div>
+<input id="demo-street-id" name="street_id" type="hidden">
+<input id="demo-street-latin" name="street_latin" type="hidden">
+<input id="demo-street-zip" name="zip" type="hidden">
+<div class="demo-actions">
+<button type="submit" class="btn-primary">Настави на доставу</button>
+</div>
+</form>
+<div class="demo-output">
+<div class="demo-output-title">Подаци који се шаљу на сервер</div>
+<code id="demo-payload">city_id=— · street_id=— · street=— · street_latin=— · zip=— · house_no=—</code>
+<div id="demo-message" class="demo-message" aria-live="polite"></div>
+</div>
+
+<div class="snippet-head">
+<h2>Самосталан код за копирање</h2>
+<div class="snippet-actions">
+<a class="btn-secondary" href="../../ulice-srbija.json" download="ulice-srbija.json">Преузми JSON листу</a>
+<button type="button" id="copy-json" class="btn-secondary">Копирај JSON</button>
+<button type="button" id="copy-snippet" class="btn-secondary">Копирај решење</button>
+</div>
+</div>
+<p class="snippet-note">Готов HTML + CSS + JS код без спољних зависности. Сачувајте <a href="https://pregled.cirilicalab.org/ulice-srbija.json">ulice-srbija.json</a> у исти директоријум као и вашу HTML страницу.</p>
+<pre class="code-block"><code id="solution-code">&lt;!doctype html&gt;
+&lt;html lang="sr-Cyrl"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Аутокомплетација улица на ћирилици и латиници&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;!-- Аутокомплетација улица по граду са подршком за ћирилицу и латиницу --&gt;
+&lt;div class="street-field"&gt;
+  &lt;label for="street-city"&gt;Град&lt;/label&gt;
+  &lt;select id="street-city" name="city_id"&gt;&lt;/select&gt;
+&lt;/div&gt;
+&lt;div class="street-field"&gt;
+  &lt;label for="street"&gt;Улица&lt;/label&gt;
+  &lt;input id="street" name="street" type="text" autocomplete="off"
+         placeholder="Укуцајте улицу (нпр. Гагарина или Gagarina)"
+         role="combobox" aria-autocomplete="list" aria-expanded="false"
+         aria-controls="street-list"&gt;
+  &lt;ul id="street-list" role="listbox" aria-label="Предлози улица"&gt;&lt;/ul&gt;
+  &lt;div id="street-note" class="street-note"&gt;&lt;/div&gt;
+  &lt;input id="street_id" name="street_id" type="hidden"&gt;
+  &lt;input id="street_latin" name="street_latin" type="hidden"&gt;
+  &lt;input id="street_zip" name="zip" type="hidden"&gt;
+&lt;/div&gt;
+&lt;div class="street-field"&gt;
+  &lt;label for="house_no"&gt;Кућни број&lt;/label&gt;
+  &lt;input id="house_no" name="house_no" type="text"&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+.street-field { position: relative; margin-bottom: 12px; max-width: 340px; }
+.street-field label { display: block; margin-bottom: 4px; font-weight: 600; }
+.street-field input, .street-field select { width: 100%; padding: 8px 10px; box-sizing: border-box; }
+#street-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 10;
+  margin: 2px 0 0; padding: 4px; list-style: none; background: #fff;
+  border: 1px solid #ccc; border-radius: 6px; max-height: 220px; overflow-y: auto; }
+#street-list:empty { display: none; }
+#street-list li { padding: 8px 10px; cursor: pointer; color: #111; border-radius: 4px; }
+#street-list li[aria-selected="true"], #street-list li:hover { background: #e8e9fb; }
+.street-note { font-size: 13px; color: #666; margin-top: 4px; }
+&lt;/style&gt;
+
+&lt;script&gt;
+(function () {
+
+  var DIGRAPHS = { lj: "љ", nj: "њ", "dž": "џ", dz: "џ", dj: "ђ",
+                   zh: "ж", ch: "ч", sh: "ш" };
+  var LETTERS = { a: "а", b: "б", v: "в", g: "г", d: "д", "đ": "ђ", e: "е",
+    "ž": "ж", z: "з", i: "и", j: "ј", k: "к", l: "л", m: "м", n: "н", o: "о",
+    p: "п", r: "р", s: "с", t: "т", c: "ц", "ć": "ћ", u: "у", f: "ф", h: "х",
+    "č": "ч", "š": "ш" };
+  var CYR_MAP = { "А":"A","Б":"B","В":"V","Г":"G","Д":"D","Ђ":"Đ","Е":"E",
+    "Ж":"Ž","З":"Z","И":"I","Ј":"J","К":"K","Л":"L","Љ":"Lj","М":"M","Н":"N",
+    "Њ":"Nj","О":"O","П":"P","Р":"R","С":"S","Т":"T","Ћ":"Ć","У":"U","Ф":"F",
+    "Х":"H","Ц":"C","Ч":"Č","Џ":"Dž","Ш":"Š","а":"a","б":"b","в":"v","г":"g",
+    "д":"d","ђ":"đ","е":"e","ж":"ž","з":"z","и":"i","ј":"j","к":"k","л":"l",
+    "љ":"lj","м":"m","н":"n","њ":"nj","о":"o","п":"p","р":"r","с":"s","т":"t",
+    "ћ":"ć","у":"u","ф":"f","х":"h","ц":"c","ч":"č","џ":"dž","ш":"š" };
+
+  function toCyrillic(text) {
+    var s = text.toLowerCase().trim(), out = "", i = 0;
+    while (i &lt; s.length) {
+      var two = s.slice(i, i + 2);
+      if (DIGRAPHS[two]) { out += DIGRAPHS[two]; i += 2; }
+      else { out += LETTERS[s[i]] || s[i]; i += 1; }
+    }
+    return out;
+  }
+
+  function toLatin(text) {
+    return text.replace(/[А-яЂђЈјЉљЊњЋћЏџ]/g, function (ch) {
+      return CYR_MAP[ch] || ch;
+    });
+  }
+
+  function foldCyrillic(s) {
+    return s.replace(/[шчж]/g, function (ch) {
+      return ch === "ш" ? "с" : ch === "ч" ? "ц" : "з";
+    });
+  }
+
+  function usesCyrillic(query) {
+    return /[а-яђјљњћџ]/i.test(query) || !/[a-zđžćčš]/i.test(query);
+  }
+
+  function indexStreets(streets) {
+    var byCity = {};
+    streets.forEach(function (s) {
+      s._norm = toCyrillic(s.naziv);
+      s._key = foldCyrillic(s._norm);
+      if (!byCity[s.city_id]) byCity[s.city_id] = [];
+      byCity[s.city_id].push(s);
+    });
+    return byCity;
+  }
+
+  function findStreetMatches(byCity, cityId, query, limit) {
+    var list = byCity[cityId] || [];
+    var raw = toCyrillic(query);
+    if (!raw) return [];
+    var q = foldCyrillic(raw);
+    var ranked = [];
+    list.forEach(function (s) {
+      var idx = s._key.indexOf(q);
+      if (idx === 0) ranked.push([s._norm.indexOf(raw) === 0 ? 0 : 1, s]);
+      else if (idx &gt; 0) {
+        var prev = s._key.charAt(idx - 1);
+        ranked.push([prev === " " || prev === "-" || prev === "(" ? 2 : 3, s]);
+      }
+    });
+    ranked.sort(function (a, b) {
+      if (a[0] !== b[0]) return a[0] - b[0];
+      return a[1].naziv.localeCompare(b[1].naziv, "sr") || (a[1].id - b[1].id);
+    });
+    return ranked.slice(0, limit || 10).map(function (r) { return r[1]; });
+  }
+
+  function findExactStreet(byCity, cityId, query) {
+    var list = byCity[cityId] || [];
+    var raw = toCyrillic(query);
+    if (!raw) return null;
+    var exact = list.filter(function (s) { return s._norm === raw; });
+    if (exact.length) return exact.length === 1 ? exact[0] : null;
+    var q = foldCyrillic(raw);
+    var folded = list.filter(function (s) { return s._key === q; });
+    return folded.length === 1 ? folded[0] : null;
+  }
+
+
+  var citySelect = document.getElementById("street-city");
+  var input = document.getElementById("street");
+  var list = document.getElementById("street-list");
+  var note = document.getElementById("street-note");
+  var idInput = document.getElementById("street_id");
+  var latInput = document.getElementById("street_latin");
+  var zipInput = document.getElementById("street_zip");
+  var byCity = {};
+  var active = -1;
+  var matches = [];
+  var blurTimer = null;
+
+  function init(streets) {
+    byCity = indexStreets(streets);
+    var cities = {};
+    streets.forEach(function (s) {
+      if (!cities[s.city_id]) cities[s.city_id] = { id: s.city_id, zip: s.zip, label: s.city_naziv || ("#" + s.city_id) };
+    });
+    Object.keys(cities).sort(function (a, b) {
+      return cities[a].label.localeCompare(cities[b].label, "sr");
+    }).forEach(function (id) {
+      var opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = cities[id].label;
+      citySelect.appendChild(opt);
+    });
+    if (cities[283]) citySelect.value = "283";
+    syncZip();
+  }
+
+  function syncZip() {
+    var opt = citySelect.options[citySelect.selectedIndex];
+    var cityId = Number(citySelect.value);
+    var first = (byCity[cityId] || [])[0];
+    zipInput.value = first ? first.zip : "";
+    resetStreet();
+  }
+
+  function resetStreet() {
+    idInput.value = "";
+    latInput.value = "";
+    note.textContent = "";
+  }
+
+  function closeList() {
+    list.innerHTML = "";
+    input.setAttribute("aria-expanded", "false");
+    active = -1;
+  }
+
+  function choose(street) {
+    clearTimeout(blurTimer);
+    input.value = usesCyrillic(input.value) ? street.naziv : street.name;
+    idInput.value = street.id;
+    latInput.value = street.name;
+    zipInput.value = street.zip;
+    note.textContent = "";
+    closeList();
+    input.focus();
+  }
+
+  citySelect.addEventListener("change", syncZip);
+
+  input.addEventListener("input", function () {
+    clearTimeout(blurTimer);
+    resetStreet();
+    var cyr = usesCyrillic(input.value);
+    matches = findStreetMatches(byCity, Number(citySelect.value), input.value);
+    closeList();
+    input.setAttribute("aria-expanded", matches.length ? "true" : "false");
+    matches.forEach(function (street) {
+      var li = document.createElement("li");
+      li.setAttribute("role", "option");
+      li.textContent = cyr ? street.naziv : street.name;
+      li.addEventListener("mousedown", function (e) {
+        e.preventDefault();
+        choose(street);
+      });
+      list.appendChild(li);
+    });
+  });
+
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeList(); return; }
+    if (!matches.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      active = e.key === "ArrowDown"
+        ? (active + 1) % matches.length
+        : (active - 1 + matches.length) % matches.length;
+      Array.prototype.forEach.call(list.children, function (li, idx) {
+        li.setAttribute("aria-selected", idx === active ? "true" : "false");
+      });
+    } else if (e.key === "Enter" &amp;&amp; active &gt;= 0) {
+      e.preventDefault();
+      choose(matches[active]);
+    }
+  });
+
+  input.addEventListener("blur", function () {
+    if (!idInput.value &amp;&amp; input.value.trim()) {
+      var exact = findExactStreet(byCity, Number(citySelect.value), input.value);
+      if (exact) {
+        choose(exact);
+      } else {
+        // Слободан унос ван регистра: текст се НЕ брише!
+        latInput.value = toLatin(input.value.trim());
+        note.textContent = "Улица није у регистру — унос је сачуван.";
+      }
+    }
+    blurTimer = setTimeout(closeList, 150);
+  });
+
+  // Сачувајте ulice-srbija.json у исти директоријум као и ову HTML страницу.
+  fetch("ulice-srbija.json")
+    .then(function (r) { return r.json(); })
+    .then(init);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+</div>
+</article>
+</main>
+<script src="../../ulice-data.js"></script>
+<script>
+(function () {
+
+  var DIGRAPHS = { lj: "љ", nj: "њ", "dž": "џ", dz: "џ", dj: "ђ",
+                   zh: "ж", ch: "ч", sh: "ш" };
+  var LETTERS = { a: "а", b: "б", v: "в", g: "г", d: "д", "đ": "ђ", e: "е",
+    "ž": "ж", z: "з", i: "и", j: "ј", k: "к", l: "л", m: "м", n: "н", o: "о",
+    p: "п", r: "р", s: "с", t: "т", c: "ц", "ć": "ћ", u: "у", f: "ф", h: "х",
+    "č": "ч", "š": "ш" };
+  var CYR_MAP = { "А":"A","Б":"B","В":"V","Г":"G","Д":"D","Ђ":"Đ","Е":"E",
+    "Ж":"Ž","З":"Z","И":"I","Ј":"J","К":"K","Л":"L","Љ":"Lj","М":"M","Н":"N",
+    "Њ":"Nj","О":"O","П":"P","Р":"R","С":"S","Т":"T","Ћ":"Ć","У":"U","Ф":"F",
+    "Х":"H","Ц":"C","Ч":"Č","Џ":"Dž","Ш":"Š","а":"a","б":"b","в":"v","г":"g",
+    "д":"d","ђ":"đ","е":"e","ж":"ž","з":"z","и":"i","ј":"j","к":"k","л":"l",
+    "љ":"lj","м":"m","н":"n","њ":"nj","о":"o","п":"p","р":"r","с":"s","т":"t",
+    "ћ":"ć","у":"u","ф":"f","х":"h","ц":"c","ч":"č","џ":"dž","ш":"š" };
+
+  function toCyrillic(text) {
+    var s = text.toLowerCase().trim(), out = "", i = 0;
+    while (i < s.length) {
+      var two = s.slice(i, i + 2);
+      if (DIGRAPHS[two]) { out += DIGRAPHS[two]; i += 2; }
+      else { out += LETTERS[s[i]] || s[i]; i += 1; }
+    }
+    return out;
+  }
+
+  function toLatin(text) {
+    return text.replace(/[А-яЂђЈјЉљЊњЋћЏџ]/g, function (ch) {
+      return CYR_MAP[ch] || ch;
+    });
+  }
+
+  function foldCyrillic(s) {
+    return s.replace(/[шчж]/g, function (ch) {
+      return ch === "ш" ? "с" : ch === "ч" ? "ц" : "з";
+    });
+  }
+
+  function usesCyrillic(query) {
+    return /[а-яђјљњћџ]/i.test(query) || !/[a-zđžćčš]/i.test(query);
+  }
+
+  function indexStreets(streets) {
+    var byCity = {};
+    streets.forEach(function (s) {
+      s._norm = toCyrillic(s.naziv);
+      s._key = foldCyrillic(s._norm);
+      if (!byCity[s.city_id]) byCity[s.city_id] = [];
+      byCity[s.city_id].push(s);
+    });
+    return byCity;
+  }
+
+  function findStreetMatches(byCity, cityId, query, limit) {
+    var list = byCity[cityId] || [];
+    var raw = toCyrillic(query);
+    if (!raw) return [];
+    var q = foldCyrillic(raw);
+    var ranked = [];
+    list.forEach(function (s) {
+      var idx = s._key.indexOf(q);
+      if (idx === 0) ranked.push([s._norm.indexOf(raw) === 0 ? 0 : 1, s]);
+      else if (idx > 0) {
+        var prev = s._key.charAt(idx - 1);
+        ranked.push([prev === " " || prev === "-" || prev === "(" ? 2 : 3, s]);
+      }
+    });
+    ranked.sort(function (a, b) {
+      if (a[0] !== b[0]) return a[0] - b[0];
+      return a[1].naziv.localeCompare(b[1].naziv, "sr") || (a[1].id - b[1].id);
+    });
+    return ranked.slice(0, limit || 10).map(function (r) { return r[1]; });
+  }
+
+  function findExactStreet(byCity, cityId, query) {
+    var list = byCity[cityId] || [];
+    var raw = toCyrillic(query);
+    if (!raw) return null;
+    var exact = list.filter(function (s) { return s._norm === raw; });
+    if (exact.length) return exact.length === 1 ? exact[0] : null;
+    var q = foldCyrillic(raw);
+    var folded = list.filter(function (s) { return s._key === q; });
+    return folded.length === 1 ? folded[0] : null;
+  }
+
+
+  var STREETS = window.ULICE_SRBIJA || [];
+  var byCity = indexStreets(STREETS);
+  var citySelect = document.getElementById("demo-street-city");
+  var input = document.getElementById("demo-street");
+  var list = document.getElementById("demo-street-list");
+  var note = document.getElementById("demo-street-note");
+  var houseInput = document.getElementById("demo-house-no");
+  var idInput = document.getElementById("demo-street-id");
+  var latInput = document.getElementById("demo-street-latin");
+  var zipInput = document.getElementById("demo-street-zip");
+  var payload = document.getElementById("demo-payload");
+  var message = document.getElementById("demo-message");
+  var active = -1;
+  var matches = [];
+  var blurTimer = null;
+
+  var cities = {};
+  STREETS.forEach(function (s) {
+    if (!cities[s.city_id]) {
+      cities[s.city_id] = { id: s.city_id, naziv: s.city_naziv, opstina: s.city_opstina };
+    }
+  });
+
+  function cityLabel(c) {
+    return c.opstina && c.opstina !== c.naziv ? c.naziv + " (" + c.opstina + ")" : c.naziv;
+  }
+
+  Object.keys(cities).sort(function (a, b) {
+    return cities[a].naziv.localeCompare(cities[b].naziv, "sr");
+  }).forEach(function (id) {
+    var opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = cityLabel(cities[id]);
+    citySelect.appendChild(opt);
+  });
+  citySelect.value = cities[283] ? "283" : Object.keys(cities)[0];
+
+  function updatePayload() {
+    payload.textContent = "city_id=" + (citySelect.value || "—") +
+      " · street_id=" + (idInput.value || "—") +
+      " · street=" + (input.value || "—") +
+      " · street_latin=" + (latInput.value || "—") +
+      " · zip=" + (zipInput.value || "—") +
+      " · house_no=" + (houseInput.value || "—");
+  }
+
+  function setMessage(text, kind) {
+    message.textContent = text;
+    message.className = "demo-message" + (kind ? " " + kind : "");
+  }
+
+  function resetStreet() {
+    idInput.value = "";
+    latInput.value = "";
+    note.textContent = "";
+  }
+
+  function syncZip() {
+    var first = (byCity[Number(citySelect.value)] || [])[0];
+    zipInput.value = first ? first.zip : "";
+    resetStreet();
+    updatePayload();
+  }
+
+  function closeList() {
+    list.innerHTML = "";
+    input.setAttribute("aria-expanded", "false");
+    active = -1;
+  }
+
+  function choose(street) {
+    clearTimeout(blurTimer);
+    input.value = usesCyrillic(input.value) ? street.naziv : street.name;
+    idInput.value = street.id;
+    latInput.value = street.name;
+    zipInput.value = street.zip;
+    note.textContent = "";
+    closeList();
+    setMessage("", "");
+    updatePayload();
+    input.focus();
+  }
+
+  citySelect.addEventListener("change", function () {
+    setMessage("", "");
+    syncZip();
+  });
+
+  input.addEventListener("input", function () {
+    clearTimeout(blurTimer);
+    resetStreet();
+    setMessage("", "");
+    var cyr = usesCyrillic(input.value);
+    matches = findStreetMatches(byCity, Number(citySelect.value), input.value);
+    closeList();
+    input.setAttribute("aria-expanded", matches.length ? "true" : "false");
+    matches.forEach(function (street) {
+      var li = document.createElement("li");
+      li.setAttribute("role", "option");
+      li.textContent = cyr ? street.naziv : street.name;
+      li.addEventListener("mousedown", function (e) {
+        e.preventDefault();
+        choose(street);
+      });
+      list.appendChild(li);
+    });
+    updatePayload();
+  });
+
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeList(); return; }
+    if (!matches.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      active = e.key === "ArrowDown"
+        ? (active + 1) % matches.length
+        : (active - 1 + matches.length) % matches.length;
+      Array.prototype.forEach.call(list.children, function (li, idx) {
+        li.setAttribute("aria-selected", idx === active ? "true" : "false");
+      });
+    } else if (e.key === "Enter" && active >= 0) {
+      e.preventDefault();
+      choose(matches[active]);
+    }
+  });
+
+  function handleFreeText() {
+    if (!idInput.value && input.value.trim()) {
+      var exact = findExactStreet(byCity, Number(citySelect.value), input.value);
+      if (exact) {
+        choose(exact);
+      } else {
+        latInput.value = toLatin(input.value.trim());
+        note.textContent = "Улица није у регистру — унос је сачуван.";
+      }
+    }
+  }
+
+  input.addEventListener("blur", function () {
+    handleFreeText();
+    blurTimer = setTimeout(closeList, 150);
+  });
+
+  houseInput.addEventListener("input", updatePayload);
+
+  document.querySelectorAll(".try-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      if (chip.getAttribute("data-city")) {
+        citySelect.value = chip.getAttribute("data-city");
+        syncZip();
+      }
+      input.value = chip.getAttribute("data-q");
+      input.dispatchEvent(new Event("input"));
+      input.focus();
+    });
+  });
+
+  document.getElementById("demo-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    clearTimeout(blurTimer);
+    handleFreeText();
+    updatePayload();
+    var streetVal = input.value.trim();
+    var houseVal = houseInput.value.trim();
+    if (!streetVal || !houseVal) {
+      setMessage("Унесите улицу и кућни број.", "err");
+      return;
+    }
+    if (idInput.value) {
+      setMessage("Улица је из регистра (street_id=" + idInput.value + "). Адреса је сачувана.", "ok");
+    } else {
+      setMessage("Улица није у регистру — унос је сачуван као слободан текст („" + streetVal + "“).", "ok");
+    }
+  });
+
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Копирано!";
+      setTimeout(function () { btn.textContent = old; }, 2000);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    }
+  }
+
+  document.getElementById("copy-snippet").addEventListener("click", function () {
+    copyText(document.getElementById("solution-code").textContent, this);
+  });
+  document.getElementById("copy-json").addEventListener("click", function () {
+    copyText(JSON.stringify(STREETS), this);
+  });
+
+  syncZip();
+})();
+</script>
+</body>
+</html>

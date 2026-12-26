@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f111a">
+<title>Падајућа листа за државу — Ћирилица и интернет продавнице</title>
+<meta name="description" content="Како да падајућа листа за државу приказује називе на ћирилици и латиници уз ISO кодове: комплетна листа држава, пример и код за копирање.">
+<link rel="canonical" href="https://pregled.cirilicalab.org/common-errors/drzava-lista/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:site_name" content="Ћирилица и интернет продавнице">
+<meta property="og:title" content="Падајућа листа за државу — Ћирилица и интернет продавнице">
+<meta property="og:description" content="Како да падајућа листа за државу приказује називе на ћирилици и латиници уз ISO кодове: комплетна листа држава, пример и код за копирање.">
+<meta property="og:url" content="https://pregled.cirilicalab.org/common-errors/drzava-lista/">
+<meta property="og:image" content="https://pregled.cirilicalab.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5LFZQMBCC1"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-5LFZQMBCC1');
+</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главни приказ", "item": "https://pregled.cirilicalab.org/"}, {"@type": "ListItem", "position": 2, "name": "Решења за подршку ћирилици", "item": "https://pregled.cirilicalab.org/common-errors/"}, {"@type": "ListItem", "position": 3, "name": "Падајућа листа за државу", "item": "https://pregled.cirilicalab.org/common-errors/drzava-lista/"}]}, {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Падајућа листа за државу", "description": "Како да падајућа листа за државу приказује називе на ћирилици и латиници уз ISO кодове: комплетна листа држава, пример и код за копирање.", "url": "https://pregled.cirilicalab.org/common-errors/drzava-lista/", "inLanguage": "sr-Cyrl", "isPartOf": {"@type": "WebSite", "name": "Ћирилица и интернет продавнице", "url": "https://pregled.cirilicalab.org/"}}]</script><link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-row">
+<div class="brand"><span class="logo"></span><div class="brand-text"><span class="brand-name">Ћирилица и интернет продавнице</span><a class="brand-org" href="https://cirilicalab.org" target="_blank" rel="noopener noreferrer">Ћирилица Лаб</a></div></div>
+<div class="date">Последња анализа: 26. децембар 2026.</div>
+</div></header>
+
+<main class="wrap">
+<nav class="crumbs"><a href="../../index.html">← Главни приказ</a><span class="sep">/</span><a href="../index.html">Решења</a><span class="sep">/</span><span class="here">Падајућа листа за државу</span></nav>
+<article class="card solution-detail">
+<div class="solution-detail-head">
+<div class="detail-eyebrow">Попуњавање наруџбенице ћирилицом</div>
+<h1 class="solution-title">Падајућа листа за државу</h1>
+</div>
+<div class="solution-body">
+<h2>Проблем</h2>
+<p>Листа држава приказује само латиничне називе (нпр. „Srbija“), па унос „Србија“ не пролази.</p>
+
+<h2>Решење</h2>
+<p>Користите листу која има називе држава и на ћирилици и на латиници (нпр. „Србија“ и „Srbija“) — уз <code>&lt;input list&gt;</code> и <code>&lt;datalist&gt;</code>. На овај начин једна листа омогућава претрагу и одабир државе на оба писма.</p>
+<p>На сервер шаљете стандардни ISO код државе (<code>RS</code>). Наш пример садржи JSON листу држава на оба писма коју можете ископирати.</p>
+
+<h2>Испробајте пример</h2>
+<p class="demo-hint">Укуцајте назив државе ћирилицом или латиницом (нпр. „Срб“ или „Srb“) или изаберите државу са листе. Листа садржи <b>195</b> држава света.  На врху су државе из региона (10), а затим остале државе по азбучном реду.</p>
+<form class="demo-form" id="demo-form" novalidate>
+<div class="demo-field">
+<label for="demo-country">Држава</label>
+<input id="demo-country" name="country_label" type="text" list="demo-country-list" placeholder="Укуцајте или изаберите државу" autocomplete="off">
+<datalist id="demo-country-list"></datalist>
+<input id="demo-country-code" name="country" type="hidden">
+<input id="demo-country-latin" name="country_latin" type="hidden">
+</div>
+<div class="demo-actions">
+<button type="submit" class="btn-primary">Настави на доставу</button>
+</div>
+</form>
+<div class="demo-output">
+<div class="demo-output-title">Подаци који се шаљу на сервер</div>
+<code id="demo-payload">country=— · country_name=— · country_latin=—</code>
+<div id="demo-message" class="demo-message" aria-live="polite"></div>
+</div>
+
+<div class="snippet-head">
+<h2>Самосталан код за копирање</h2>
+<div class="snippet-actions">
+<a class="btn-secondary" href="../../drzave.json" download="drzave.json">Преузми JSON листу</a>
+<button type="button" id="copy-json" class="btn-secondary">Копирај JSON</button>
+<button type="button" id="copy-snippet" class="btn-secondary">Копирај решење</button>
+</div>
+</div>
+<p class="snippet-note">Готов HTML + CSS + JS код без спољних зависности, са комплетном листом од 195 држава на оба писма. Копирајте га у своју страницу.</p>
+<pre class="code-block"><code id="solution-code">&lt;!-- Падајућа листа за државу са називима на ћирилици и латиници и ISO кодовима --&gt;
+&lt;div class="country-field"&gt;
+  &lt;label for="country-input"&gt;Држава&lt;/label&gt;
+  &lt;input id="country-input" name="country_label" type="text" list="country-list"
+         placeholder="Укуцајте или изаберите државу" autocomplete="off" required&gt;
+  &lt;datalist id="country-list"&gt;&lt;/datalist&gt;
+  &lt;input id="country" name="country" type="hidden"&gt;
+  &lt;input id="country_latin" name="country_latin" type="hidden"&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+.country-field { margin-bottom: 12px; max-width: 340px; }
+.country-field label { display: block; font-weight: 600; margin-bottom: 4px; }
+.country-field input[list] { width: 100%; padding: 8px 10px; box-sizing: border-box; }
+&lt;/style&gt;
+
+&lt;script&gt;
+(function () {
+
+  var COUNTRIES = [{"code":"RS","naziv":"Србија","name":"Srbija","region":true},{"code":"BA","naziv":"Босна и Херцеговина","name":"Bosna i Hercegovina","region":true},{"code":"ME","naziv":"Црна Гора","name":"Crna Gora","region":true},{"code":"MK","naziv":"Северна Македонија","name":"Severna Makedonija","region":true},{"code":"HR","naziv":"Хрватска","name":"Hrvatska","region":true},{"code":"SI","naziv":"Словенија","name":"Slovenija","region":true},{"code":"AL","naziv":"Албанија","name":"Albanija","region":true},{"code":"HU","naziv":"Мађарска","name":"Mađarska","region":true},{"code":"RO","naziv":"Румунија","name":"Rumunija","region":true},{"code":"BG","naziv":"Бугарска","name":"Bugarska","region":true},{"code":"JM","naziv":"Јамајка","name":"Jamajka","region":false},{"code":"JP","naziv":"Јапан","name":"Japan","region":false},{"code":"YE","naziv":"Јемен","name":"Jemen","region":false},{"code":"AM","naziv":"Јерменија","name":"Jermenija","region":false},{"code":"JO","naziv":"Јордан","name":"Jordan","region":false},{"code":"KR","naziv":"Јужна Кореја","name":"Južna Koreja","region":false},{"code":"SS","naziv":"Јужни Судан","name":"Južni Sudan","region":false},{"code":"ZA","naziv":"Јужноафричка Република","name":"Južnoafrička Republika","region":false},{"code":"DJ","naziv":"Џибути","name":"Džibuti","region":false},{"code":"AF","naziv":"Авганистан","name":"Avganistan","region":false},{"code":"AZ","naziv":"Азербејџан","name":"Azerbejdžan","region":false},{"code":"DZ","naziv":"Алжир","name":"Alžir","region":false},{"code":"AO","naziv":"Ангола","name":"Angola","region":false},{"code":"AD","naziv":"Андора","name":"Andora","region":false},{"code":"AG","naziv":"Антигва и Барбуда","name":"Antigva i Barbuda","region":false},{"code":"AR","naziv":"Аргентина","name":"Argentina","region":false},{"code":"AU","naziv":"Аустралија","name":"Australija","region":false},{"code":"AT","naziv":"Аустрија","name":"Austrija","region":false},{"code":"BD","naziv":"Бангладеш","name":"Bangladeš","region":false},{"code":"BB","naziv":"Барбадос","name":"Barbados","region":false},{"code":"BS","naziv":"Бахаме","name":"Bahame","region":false},{"code":"BH","naziv":"Бахреин","name":"Bahrein","region":false},{"code":"BE","naziv":"Белгија","name":"Belgija","region":false},{"code":"BZ","naziv":"Белизе","name":"Belize","region":false},{"code":"BY","naziv":"Белорусија","name":"Belorusija","region":false},{"code":"BJ","naziv":"Бенин","name":"Benin","region":false},{"code":"BO","naziv":"Боливија","name":"Bolivija","region":false},{"code":"BW","naziv":"Боцвана","name":"Bocvana","region":false},{"code":"BR","naziv":"Бразил","name":"Brazil","region":false},{"code":"BN","naziv":"Брунеј","name":"Brunej","region":false},{"code":"BF","naziv":"Буркина Фасо","name":"Burkina Faso","region":false},{"code":"BI","naziv":"Бурунди","name":"Burundi","region":false},{"code":"BT","naziv":"Бутан","name":"Butan","region":false},{"code":"VU","naziv":"Вануату","name":"Vanuatu","region":false},{"code":"VA","naziv":"Ватикан","name":"Vatikan","region":false},{"code":"VE","naziv":"Венецуела","name":"Venecuela","region":false},{"code":"VN","naziv":"Вијетнам","name":"Vijetnam","region":false},{"code":"GA","naziv":"Габон","name":"Gabon","region":false},{"code":"GM","naziv":"Гамбија","name":"Gambija","region":false},{"code":"GH","naziv":"Гана","name":"Gana","region":false},{"code":"GT","naziv":"Гватемала","name":"Gvatemala","region":false},{"code":"GY","naziv":"Гвајана","name":"Gvajana","region":false},{"code":"GN","naziv":"Гвинеја","name":"Gvineja","region":false},{"code":"GW","naziv":"Гвинеја Бисао","name":"Gvineja Bisao","region":false},{"code":"GD","naziv":"Гренада","name":"Grenada","region":false},{"code":"GE","naziv":"Грузија","name":"Gruzija","region":false},{"code":"GR","naziv":"Грчка","name":"Grčka","region":false},{"code":"DK","naziv":"Данска","name":"Danska","region":false},{"code":"CD","naziv":"Демократска Република Конго","name":"Demokratska Republika Kongo","region":false},{"code":"DM","naziv":"Доминика","name":"Dominika","region":false},{"code":"DO","naziv":"Доминиканска Република","name":"Dominikanska Republika","region":false},{"code":"EG","naziv":"Египат","name":"Egipat","region":false},{"code":"EC","naziv":"Еквадор","name":"Ekvador","region":false},{"code":"GQ","naziv":"Екваторијална Гвинеја","name":"Ekvatorijalna Gvineja","region":false},{"code":"ER","naziv":"Еритреја","name":"Eritreja","region":false},{"code":"SZ","naziv":"Есватини","name":"Esvatini","region":false},{"code":"EE","naziv":"Естонија","name":"Estonija","region":false},{"code":"ET","naziv":"Етиопија","name":"Etiopija","region":false},{"code":"ZM","naziv":"Замбија","name":"Zambija","region":false},{"code":"CV","naziv":"Зеленортска Острва","name":"Zelenortska Ostrva","region":false},{"code":"ZW","naziv":"Зимбабве","name":"Zimbabve","region":false},{"code":"IL","naziv":"Израел","name":"Izrael","region":false},{"code":"IN","naziv":"Индија","name":"Indija","region":false},{"code":"ID","naziv":"Индонезија","name":"Indonezija","region":false},{"code":"IQ","naziv":"Ирак","name":"Irak","region":false},{"code":"IR","naziv":"Иран","name":"Iran","region":false},{"code":"IE","naziv":"Ирска","name":"Irska","region":false},{"code":"IS","naziv":"Исланд","name":"Island","region":false},{"code":"TL","naziv":"Источни Тимор","name":"Istočni Timor","region":false},{"code":"IT","naziv":"Италија","name":"Italija","region":false},{"code":"KZ","naziv":"Казахстан","name":"Kazahstan","region":false},{"code":"KH","naziv":"Камбоџа","name":"Kambodža","region":false},{"code":"CM","naziv":"Камерун","name":"Kamerun","region":false},{"code":"CA","naziv":"Канада","name":"Kanada","region":false},{"code":"QA","naziv":"Катар","name":"Katar","region":false},{"code":"KE","naziv":"Кенија","name":"Kenija","region":false},{"code":"CN","naziv":"Кина","name":"Kina","region":false},{"code":"CY","naziv":"Кипар","name":"Kipar","region":false},{"code":"KG","naziv":"Киргизија","name":"Kirgizija","region":false},{"code":"KI","naziv":"Кирибати","name":"Kiribati","region":false},{"code":"CO","naziv":"Колумбија","name":"Kolumbija","region":false},{"code":"KM","naziv":"Комори","name":"Komori","region":false},{"code":"CR","naziv":"Костарика","name":"Kostarika","region":false},{"code":"CU","naziv":"Куба","name":"Kuba","region":false},{"code":"KW","naziv":"Кувајт","name":"Kuvajt","region":false},{"code":"LA","naziv":"Лаос","name":"Laos","region":false},{"code":"LS","naziv":"Лесото","name":"Lesoto","region":false},{"code":"LV","naziv":"Летонија","name":"Letonija","region":false},{"code":"LB","naziv":"Либан","name":"Liban","region":false},{"code":"LR","naziv":"Либерија","name":"Liberija","region":false},{"code":"LY","naziv":"Либија","name":"Libija","region":false},{"code":"LT","naziv":"Литванија","name":"Litvanija","region":false},{"code":"LI","naziv":"Лихтенштајн","name":"Lihtenštajn","region":false},{"code":"LU","naziv":"Луксембург","name":"Luksemburg","region":false},{"code":"MG","naziv":"Мадагаскар","name":"Madagaskar","region":false},{"code":"MW","naziv":"Малави","name":"Malavi","region":false},{"code":"MV","naziv":"Малдиви","name":"Maldivi","region":false},{"code":"MY","naziv":"Малезија","name":"Malezija","region":false},{"code":"ML","naziv":"Мали","name":"Mali","region":false},{"code":"MT","naziv":"Малта","name":"Malta","region":false},{"code":"MA","naziv":"Мароко","name":"Maroko","region":false},{"code":"MH","naziv":"Маршалска Острва","name":"Maršalska Ostrva","region":false},{"code":"MR","naziv":"Мауританија","name":"Mauritanija","region":false},{"code":"MU","naziv":"Маурицијус","name":"Mauricijus","region":false},{"code":"MX","naziv":"Мексико","name":"Meksiko","region":false},{"code":"FM","naziv":"Микронезија","name":"Mikronezija","region":false},{"code":"MZ","naziv":"Мозамбик","name":"Mozambik","region":false},{"code":"MD","naziv":"Молдавија","name":"Moldavija","region":false},{"code":"MC","naziv":"Монако","name":"Monako","region":false},{"code":"MN","naziv":"Монголија","name":"Mongolija","region":false},{"code":"MM","naziv":"Мјанмар","name":"Mjanmar","region":false},{"code":"NA","naziv":"Намибија","name":"Namibija","region":false},{"code":"NR","naziv":"Науру","name":"Nauru","region":false},{"code":"DE","naziv":"Немачка","name":"Nemačka","region":false},{"code":"NP","naziv":"Непал","name":"Nepal","region":false},{"code":"NE","naziv":"Нигер","name":"Niger","region":false},{"code":"NG","naziv":"Нигерија","name":"Nigerija","region":false},{"code":"NI","naziv":"Никарагва","name":"Nikaragva","region":false},{"code":"NZ","naziv":"Нови Зеланд","name":"Novi Zeland","region":false},{"code":"NO","naziv":"Норвешка","name":"Norveška","region":false},{"code":"CI","naziv":"Обала Слоноваче","name":"Obala Slonovače","region":false},{"code":"OM","naziv":"Оман","name":"Oman","region":false},{"code":"PK","naziv":"Пакистан","name":"Pakistan","region":false},{"code":"PW","naziv":"Палау","name":"Palau","region":false},{"code":"PS","naziv":"Палестина","name":"Palestina","region":false},{"code":"PA","naziv":"Панама","name":"Panama","region":false},{"code":"PG","naziv":"Папуа Нова Гвинеја","name":"Papua Nova Gvineja","region":false},{"code":"PY","naziv":"Парагвај","name":"Paragvaj","region":false},{"code":"PE","naziv":"Перу","name":"Peru","region":false},{"code":"PT","naziv":"Португалија","name":"Portugalija","region":false},{"code":"PL","naziv":"Пољска","name":"Poljska","region":false},{"code":"CG","naziv":"Република Конго","name":"Republika Kongo","region":false},{"code":"RW","naziv":"Руанда","name":"Ruanda","region":false},{"code":"RU","naziv":"Русија","name":"Rusija","region":false},{"code":"SV","naziv":"Салвадор","name":"Salvador","region":false},{"code":"WS","naziv":"Самоа","name":"Samoa","region":false},{"code":"SM","naziv":"Сан Марино","name":"San Marino","region":false},{"code":"ST","naziv":"Сао Томе и Принсипе","name":"Sao Tome i Prinsipe","region":false},{"code":"SA","naziv":"Саудијска Арабија","name":"Saudijska Arabija","region":false},{"code":"LC","naziv":"Света Луција","name":"Sveta Lucija","region":false},{"code":"VC","naziv":"Свети Винсент и Гренадини","name":"Sveti Vinsent i Grenadini","region":false},{"code":"KP","naziv":"Северна Кореја","name":"Severna Koreja","region":false},{"code":"SN","naziv":"Сенегал","name":"Senegal","region":false},{"code":"KN","naziv":"Сент Китс и Невис","name":"Sent Kits i Nevis","region":false},{"code":"SC","naziv":"Сејшели","name":"Sejšeli","region":false},{"code":"SG","naziv":"Сингапур","name":"Singapur","region":false},{"code":"SY","naziv":"Сирија","name":"Sirija","region":false},{"code":"SL","naziv":"Сијера Леоне","name":"Sijera Leone","region":false},{"code":"SK","naziv":"Словачка","name":"Slovačka","region":false},{"code":"SB","naziv":"Соломонска Острва","name":"Solomonska Ostrva","region":false},{"code":"SO","naziv":"Сомалија","name":"Somalija","region":false},{"code":"SD","naziv":"Судан","name":"Sudan","region":false},{"code":"SR","naziv":"Суринам","name":"Surinam","region":false},{"code":"US","naziv":"Сједињене Америчке Државе","name":"Sjedinjene Američke Države","region":false},{"code":"TZ","naziv":"Танзанија","name":"Tanzanija","region":false},{"code":"TH","naziv":"Тајланд","name":"Tajland","region":false},{"code":"TJ","naziv":"Таџикистан","name":"Tadžikistan","region":false},{"code":"TG","naziv":"Того","name":"Togo","region":false},{"code":"TO","naziv":"Тонга","name":"Tonga","region":false},{"code":"TT","naziv":"Тринидад и Тобаго","name":"Trinidad i Tobago","region":false},{"code":"TV","naziv":"Тувалу","name":"Tuvalu","region":false},{"code":"TN","naziv":"Тунис","name":"Tunis","region":false},{"code":"TM","naziv":"Туркменистан","name":"Turkmenistan","region":false},{"code":"TR","naziv":"Турска","name":"Turska","region":false},{"code":"UG","naziv":"Уганда","name":"Uganda","region":false},{"code":"UZ","naziv":"Узбекистан","name":"Uzbekistan","region":false},{"code":"UA","naziv":"Украјина","name":"Ukrajina","region":false},{"code":"UY","naziv":"Уругвај","name":"Urugvaj","region":false},{"code":"AE","naziv":"Уједињени Арапски Емирати","name":"Ujedinjeni Arapski Emirati","region":false},{"code":"GB","naziv":"Уједињено Краљевство","name":"Ujedinjeno Kraljevstvo","region":false},{"code":"PH","naziv":"Филипини","name":"Filipini","region":false},{"code":"FI","naziv":"Финска","name":"Finska","region":false},{"code":"FJ","naziv":"Фиџи","name":"Fidži","region":false},{"code":"FR","naziv":"Француска","name":"Francuska","region":false},{"code":"HT","naziv":"Хаити","name":"Haiti","region":false},{"code":"NL","naziv":"Холандија","name":"Holandija","region":false},{"code":"HN","naziv":"Хондурас","name":"Honduras","region":false},{"code":"CF","naziv":"Централноафричка Република","name":"Centralnoafrička Republika","region":false},{"code":"TD","naziv":"Чад","name":"Čad","region":false},{"code":"CZ","naziv":"Чешка","name":"Češka","region":false},{"code":"CL","naziv":"Чиле","name":"Čile","region":false},{"code":"CH","naziv":"Швајцарска","name":"Švajcarska","region":false},{"code":"SE","naziv":"Шведска","name":"Švedska","region":false},{"code":"ES","naziv":"Шпанија","name":"Španija","region":false},{"code":"LK","naziv":"Шри Ланка","name":"Šri Lanka","region":false}];
+
+  function sortedCountries() {
+    var region = COUNTRIES.filter(function (c) { return c.region; });
+    var others = COUNTRIES.filter(function (c) { return !c.region; }).sort(function (a, b) {
+      return a.naziv.localeCompare(b.naziv, "sr");
+    });
+    return region.concat(others);
+  }
+
+  function populateCountryList(datalist) {
+    sortedCountries().forEach(function (c) {
+      [c.naziv, c.name].forEach(function (label) {
+        var opt = document.createElement("option");
+        opt.value = label;
+        datalist.appendChild(opt);
+      });
+    });
+  }
+
+  function findCountry(value) {
+    var q = value.trim().toLocaleLowerCase("sr");
+    if (!q) return null;
+    for (var i = 0; i &lt; COUNTRIES.length; i++) {
+      var c = COUNTRIES[i];
+      if (c.naziv.toLocaleLowerCase("sr") === q ||
+          c.name.toLocaleLowerCase("sr") === q) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+
+  var input = document.getElementById("country-input");
+  var codeInput = document.getElementById("country");
+  var latInput = document.getElementById("country_latin");
+  var form = input.form;
+
+  populateCountryList(document.getElementById("country-list"));
+
+  function syncCountry() {
+    var c = findCountry(input.value);
+    codeInput.value = c ? c.code : "";
+    latInput.value = c ? c.name : "";
+    input.setCustomValidity(input.value.trim() &amp;&amp; !c ? "Изаберите државу са листе." : "");
+  }
+
+  input.addEventListener("input", syncCountry);
+  input.addEventListener("change", syncCountry);
+  if (form) {
+    form.noValidate = true;
+    form.addEventListener("submit", function () {
+      syncCountry();
+      if (!input.checkValidity()) input.reportValidity();
+    });
+  }
+  syncCountry();
+})();
+&lt;/script&gt;</code></pre>
+</div>
+</article>
+</main>
+<script>
+(function () {
+
+  var COUNTRIES = [{"code":"RS","naziv":"Србија","name":"Srbija","region":true},{"code":"BA","naziv":"Босна и Херцеговина","name":"Bosna i Hercegovina","region":true},{"code":"ME","naziv":"Црна Гора","name":"Crna Gora","region":true},{"code":"MK","naziv":"Северна Македонија","name":"Severna Makedonija","region":true},{"code":"HR","naziv":"Хрватска","name":"Hrvatska","region":true},{"code":"SI","naziv":"Словенија","name":"Slovenija","region":true},{"code":"AL","naziv":"Албанија","name":"Albanija","region":true},{"code":"HU","naziv":"Мађарска","name":"Mađarska","region":true},{"code":"RO","naziv":"Румунија","name":"Rumunija","region":true},{"code":"BG","naziv":"Бугарска","name":"Bugarska","region":true},{"code":"JM","naziv":"Јамајка","name":"Jamajka","region":false},{"code":"JP","naziv":"Јапан","name":"Japan","region":false},{"code":"YE","naziv":"Јемен","name":"Jemen","region":false},{"code":"AM","naziv":"Јерменија","name":"Jermenija","region":false},{"code":"JO","naziv":"Јордан","name":"Jordan","region":false},{"code":"KR","naziv":"Јужна Кореја","name":"Južna Koreja","region":false},{"code":"SS","naziv":"Јужни Судан","name":"Južni Sudan","region":false},{"code":"ZA","naziv":"Јужноафричка Република","name":"Južnoafrička Republika","region":false},{"code":"DJ","naziv":"Џибути","name":"Džibuti","region":false},{"code":"AF","naziv":"Авганистан","name":"Avganistan","region":false},{"code":"AZ","naziv":"Азербејџан","name":"Azerbejdžan","region":false},{"code":"DZ","naziv":"Алжир","name":"Alžir","region":false},{"code":"AO","naziv":"Ангола","name":"Angola","region":false},{"code":"AD","naziv":"Андора","name":"Andora","region":false},{"code":"AG","naziv":"Антигва и Барбуда","name":"Antigva i Barbuda","region":false},{"code":"AR","naziv":"Аргентина","name":"Argentina","region":false},{"code":"AU","naziv":"Аустралија","name":"Australija","region":false},{"code":"AT","naziv":"Аустрија","name":"Austrija","region":false},{"code":"BD","naziv":"Бангладеш","name":"Bangladeš","region":false},{"code":"BB","naziv":"Барбадос","name":"Barbados","region":false},{"code":"BS","naziv":"Бахаме","name":"Bahame","region":false},{"code":"BH","naziv":"Бахреин","name":"Bahrein","region":false},{"code":"BE","naziv":"Белгија","name":"Belgija","region":false},{"code":"BZ","naziv":"Белизе","name":"Belize","region":false},{"code":"BY","naziv":"Белорусија","name":"Belorusija","region":false},{"code":"BJ","naziv":"Бенин","name":"Benin","region":false},{"code":"BO","naziv":"Боливија","name":"Bolivija","region":false},{"code":"BW","naziv":"Боцвана","name":"Bocvana","region":false},{"code":"BR","naziv":"Бразил","name":"Brazil","region":false},{"code":"BN","naziv":"Брунеј","name":"Brunej","region":false},{"code":"BF","naziv":"Буркина Фасо","name":"Burkina Faso","region":false},{"code":"BI","naziv":"Бурунди","name":"Burundi","region":false},{"code":"BT","naziv":"Бутан","name":"Butan","region":false},{"code":"VU","naziv":"Вануату","name":"Vanuatu","region":false},{"code":"VA","naziv":"Ватикан","name":"Vatikan","region":false},{"code":"VE","naziv":"Венецуела","name":"Venecuela","region":false},{"code":"VN","naziv":"Вијетнам","name":"Vijetnam","region":false},{"code":"GA","naziv":"Габон","name":"Gabon","region":false},{"code":"GM","naziv":"Гамбија","name":"Gambija","region":false},{"code":"GH","naziv":"Гана","name":"Gana","region":false},{"code":"GT","naziv":"Гватемала","name":"Gvatemala","region":false},{"code":"GY","naziv":"Гвајана","name":"Gvajana","region":false},{"code":"GN","naziv":"Гвинеја","name":"Gvineja","region":false},{"code":"GW","naziv":"Гвинеја Бисао","name":"Gvineja Bisao","region":false},{"code":"GD","naziv":"Гренада","name":"Grenada","region":false},{"code":"GE","naziv":"Грузија","name":"Gruzija","region":false},{"code":"GR","naziv":"Грчка","name":"Grčka","region":false},{"code":"DK","naziv":"Данска","name":"Danska","region":false},{"code":"CD","naziv":"Демократска Република Конго","name":"Demokratska Republika Kongo","region":false},{"code":"DM","naziv":"Доминика","name":"Dominika","region":false},{"code":"DO","naziv":"Доминиканска Република","name":"Dominikanska Republika","region":false},{"code":"EG","naziv":"Египат","name":"Egipat","region":false},{"code":"EC","naziv":"Еквадор","name":"Ekvador","region":false},{"code":"GQ","naziv":"Екваторијална Гвинеја","name":"Ekvatorijalna Gvineja","region":false},{"code":"ER","naziv":"Еритреја","name":"Eritreja","region":false},{"code":"SZ","naziv":"Есватини","name":"Esvatini","region":false},{"code":"EE","naziv":"Естонија","name":"Estonija","region":false},{"code":"ET","naziv":"Етиопија","name":"Etiopija","region":false},{"code":"ZM","naziv":"Замбија","name":"Zambija","region":false},{"code":"CV","naziv":"Зеленортска Острва","name":"Zelenortska Ostrva","region":false},{"code":"ZW","naziv":"Зимбабве","name":"Zimbabve","region":false},{"code":"IL","naziv":"Израел","name":"Izrael","region":false},{"code":"IN","naziv":"Индија","name":"Indija","region":false},{"code":"ID","naziv":"Индонезија","name":"Indonezija","region":false},{"code":"IQ","naziv":"Ирак","name":"Irak","region":false},{"code":"IR","naziv":"Иран","name":"Iran","region":false},{"code":"IE","naziv":"Ирска","name":"Irska","region":false},{"code":"IS","naziv":"Исланд","name":"Island","region":false},{"code":"TL","naziv":"Источни Тимор","name":"Istočni Timor","region":false},{"code":"IT","naziv":"Италија","name":"Italija","region":false},{"code":"KZ","naziv":"Казахстан","name":"Kazahstan","region":false},{"code":"KH","naziv":"Камбоџа","name":"Kambodža","region":false},{"code":"CM","naziv":"Камерун","name":"Kamerun","region":false},{"code":"CA","naziv":"Канада","name":"Kanada","region":false},{"code":"QA","naziv":"Катар","name":"Katar","region":false},{"code":"KE","naziv":"Кенија","name":"Kenija","region":false},{"code":"CN","naziv":"Кина","name":"Kina","region":false},{"code":"CY","naziv":"Кипар","name":"Kipar","region":false},{"code":"KG","naziv":"Киргизија","name":"Kirgizija","region":false},{"code":"KI","naziv":"Кирибати","name":"Kiribati","region":false},{"code":"CO","naziv":"Колумбија","name":"Kolumbija","region":false},{"code":"KM","naziv":"Комори","name":"Komori","region":false},{"code":"CR","naziv":"Костарика","name":"Kostarika","region":false},{"code":"CU","naziv":"Куба","name":"Kuba","region":false},{"code":"KW","naziv":"Кувајт","name":"Kuvajt","region":false},{"code":"LA","naziv":"Лаос","name":"Laos","region":false},{"code":"LS","naziv":"Лесото","name":"Lesoto","region":false},{"code":"LV","naziv":"Летонија","name":"Letonija","region":false},{"code":"LB","naziv":"Либан","name":"Liban","region":false},{"code":"LR","naziv":"Либерија","name":"Liberija","region":false},{"code":"LY","naziv":"Либија","name":"Libija","region":false},{"code":"LT","naziv":"Литванија","name":"Litvanija","region":false},{"code":"LI","naziv":"Лихтенштајн","name":"Lihtenštajn","region":false},{"code":"LU","naziv":"Луксембург","name":"Luksemburg","region":false},{"code":"MG","naziv":"Мадагаскар","name":"Madagaskar","region":false},{"code":"MW","naziv":"Малави","name":"Malavi","region":false},{"code":"MV","naziv":"Малдиви","name":"Maldivi","region":false},{"code":"MY","naziv":"Малезија","name":"Malezija","region":false},{"code":"ML","naziv":"Мали","name":"Mali","region":false},{"code":"MT","naziv":"Малта","name":"Malta","region":false},{"code":"MA","naziv":"Мароко","name":"Maroko","region":false},{"code":"MH","naziv":"Маршалска Острва","name":"Maršalska Ostrva","region":false},{"code":"MR","naziv":"Мауританија","name":"Mauritanija","region":false},{"code":"MU","naziv":"Маурицијус","name":"Mauricijus","region":false},{"code":"MX","naziv":"Мексико","name":"Meksiko","region":false},{"code":"FM","naziv":"Микронезија","name":"Mikronezija","region":false},{"code":"MZ","naziv":"Мозамбик","name":"Mozambik","region":false},{"code":"MD","naziv":"Молдавија","name":"Moldavija","region":false},{"code":"MC","naziv":"Монако","name":"Monako","region":false},{"code":"MN","naziv":"Монголија","name":"Mongolija","region":false},{"code":"MM","naziv":"Мјанмар","name":"Mjanmar","region":false},{"code":"NA","naziv":"Намибија","name":"Namibija","region":false},{"code":"NR","naziv":"Науру","name":"Nauru","region":false},{"code":"DE","naziv":"Немачка","name":"Nemačka","region":false},{"code":"NP","naziv":"Непал","name":"Nepal","region":false},{"code":"NE","naziv":"Нигер","name":"Niger","region":false},{"code":"NG","naziv":"Нигерија","name":"Nigerija","region":false},{"code":"NI","naziv":"Никарагва","name":"Nikaragva","region":false},{"code":"NZ","naziv":"Нови Зеланд","name":"Novi Zeland","region":false},{"code":"NO","naziv":"Норвешка","name":"Norveška","region":false},{"code":"CI","naziv":"Обала Слоноваче","name":"Obala Slonovače","region":false},{"code":"OM","naziv":"Оман","name":"Oman","region":false},{"code":"PK","naziv":"Пакистан","name":"Pakistan","region":false},{"code":"PW","naziv":"Палау","name":"Palau","region":false},{"code":"PS","naziv":"Палестина","name":"Palestina","region":false},{"code":"PA","naziv":"Панама","name":"Panama","region":false},{"code":"PG","naziv":"Папуа Нова Гвинеја","name":"Papua Nova Gvineja","region":false},{"code":"PY","naziv":"Парагвај","name":"Paragvaj","region":false},{"code":"PE","naziv":"Перу","name":"Peru","region":false},{"code":"PT","naziv":"Португалија","name":"Portugalija","region":false},{"code":"PL","naziv":"Пољска","name":"Poljska","region":false},{"code":"CG","naziv":"Република Конго","name":"Republika Kongo","region":false},{"code":"RW","naziv":"Руанда","name":"Ruanda","region":false},{"code":"RU","naziv":"Русија","name":"Rusija","region":false},{"code":"SV","naziv":"Салвадор","name":"Salvador","region":false},{"code":"WS","naziv":"Самоа","name":"Samoa","region":false},{"code":"SM","naziv":"Сан Марино","name":"San Marino","region":false},{"code":"ST","naziv":"Сао Томе и Принсипе","name":"Sao Tome i Prinsipe","region":false},{"code":"SA","naziv":"Саудијска Арабија","name":"Saudijska Arabija","region":false},{"code":"LC","naziv":"Света Луција","name":"Sveta Lucija","region":false},{"code":"VC","naziv":"Свети Винсент и Гренадини","name":"Sveti Vinsent i Grenadini","region":false},{"code":"KP","naziv":"Северна Кореја","name":"Severna Koreja","region":false},{"code":"SN","naziv":"Сенегал","name":"Senegal","region":false},{"code":"KN","naziv":"Сент Китс и Невис","name":"Sent Kits i Nevis","region":false},{"code":"SC","naziv":"Сејшели","name":"Sejšeli","region":false},{"code":"SG","naziv":"Сингапур","name":"Singapur","region":false},{"code":"SY","naziv":"Сирија","name":"Sirija","region":false},{"code":"SL","naziv":"Сијера Леоне","name":"Sijera Leone","region":false},{"code":"SK","naziv":"Словачка","name":"Slovačka","region":false},{"code":"SB","naziv":"Соломонска Острва","name":"Solomonska Ostrva","region":false},{"code":"SO","naziv":"Сомалија","name":"Somalija","region":false},{"code":"SD","naziv":"Судан","name":"Sudan","region":false},{"code":"SR","naziv":"Суринам","name":"Surinam","region":false},{"code":"US","naziv":"Сједињене Америчке Државе","name":"Sjedinjene Američke Države","region":false},{"code":"TZ","naziv":"Танзанија","name":"Tanzanija","region":false},{"code":"TH","naziv":"Тајланд","name":"Tajland","region":false},{"code":"TJ","naziv":"Таџикистан","name":"Tadžikistan","region":false},{"code":"TG","naziv":"Того","name":"Togo","region":false},{"code":"TO","naziv":"Тонга","name":"Tonga","region":false},{"code":"TT","naziv":"Тринидад и Тобаго","name":"Trinidad i Tobago","region":false},{"code":"TV","naziv":"Тувалу","name":"Tuvalu","region":false},{"code":"TN","naziv":"Тунис","name":"Tunis","region":false},{"code":"TM","naziv":"Туркменистан","name":"Turkmenistan","region":false},{"code":"TR","naziv":"Турска","name":"Turska","region":false},{"code":"UG","naziv":"Уганда","name":"Uganda","region":false},{"code":"UZ","naziv":"Узбекистан","name":"Uzbekistan","region":false},{"code":"UA","naziv":"Украјина","name":"Ukrajina","region":false},{"code":"UY","naziv":"Уругвај","name":"Urugvaj","region":false},{"code":"AE","naziv":"Уједињени Арапски Емирати","name":"Ujedinjeni Arapski Emirati","region":false},{"code":"GB","naziv":"Уједињено Краљевство","name":"Ujedinjeno Kraljevstvo","region":false},{"code":"PH","naziv":"Филипини","name":"Filipini","region":false},{"code":"FI","naziv":"Финска","name":"Finska","region":false},{"code":"FJ","naziv":"Фиџи","name":"Fidži","region":false},{"code":"FR","naziv":"Француска","name":"Francuska","region":false},{"code":"HT","naziv":"Хаити","name":"Haiti","region":false},{"code":"NL","naziv":"Холандија","name":"Holandija","region":false},{"code":"HN","naziv":"Хондурас","name":"Honduras","region":false},{"code":"CF","naziv":"Централноафричка Република","name":"Centralnoafrička Republika","region":false},{"code":"TD","naziv":"Чад","name":"Čad","region":false},{"code":"CZ","naziv":"Чешка","name":"Češka","region":false},{"code":"CL","naziv":"Чиле","name":"Čile","region":false},{"code":"CH","naziv":"Швајцарска","name":"Švajcarska","region":false},{"code":"SE","naziv":"Шведска","name":"Švedska","region":false},{"code":"ES","naziv":"Шпанија","name":"Španija","region":false},{"code":"LK","naziv":"Шри Ланка","name":"Šri Lanka","region":false}];
+
+  function sortedCountries() {
+    var region = COUNTRIES.filter(function (c) { return c.region; });
+    var others = COUNTRIES.filter(function (c) { return !c.region; }).sort(function (a, b) {
+      return a.naziv.localeCompare(b.naziv, "sr");
+    });
+    return region.concat(others);
+  }
+
+  function populateCountryList(datalist) {
+    sortedCountries().forEach(function (c) {
+      [c.naziv, c.name].forEach(function (label) {
+        var opt = document.createElement("option");
+        opt.value = label;
+        datalist.appendChild(opt);
+      });
+    });
+  }
+
+  function findCountry(value) {
+    var q = value.trim().toLocaleLowerCase("sr");
+    if (!q) return null;
+    for (var i = 0; i < COUNTRIES.length; i++) {
+      var c = COUNTRIES[i];
+      if (c.naziv.toLocaleLowerCase("sr") === q ||
+          c.name.toLocaleLowerCase("sr") === q) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+
+  var form = document.getElementById("demo-form");
+  form.noValidate = true;
+  var input = document.getElementById("demo-country");
+  var codeInput = document.getElementById("demo-country-code");
+  var latInput = document.getElementById("demo-country-latin");
+  var payload = document.getElementById("demo-payload");
+  var message = document.getElementById("demo-message");
+
+  function updatePayload() {
+    var c = findCountry(input.value);
+    codeInput.value = c ? c.code : "";
+    latInput.value = c ? c.name : "";
+    payload.textContent = "country=" + (c ? c.code : "—") +
+      " · country_name=" + (c ? c.naziv : "—") +
+      " · country_latin=" + (c ? c.name : "—");
+    return c;
+  }
+
+  function setMessage(text, kind) {
+    message.textContent = text;
+    message.className = "demo-message" + (kind ? " " + kind : "");
+  }
+
+  populateCountryList(document.getElementById("demo-country-list"));
+  updatePayload();
+
+  input.addEventListener("input", function () {
+    setMessage("", "");
+    updatePayload();
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var c = updatePayload();
+    if (c) {
+      setMessage("Изабрана држава: „" + c.naziv + "“ / " + c.name +
+                 " (ISO код " + c.code + "). Наручбеница може да настави.", "ok");
+    } else {
+      setMessage("Изаберите државу са листе.", "err");
+    }
+  });
+
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Копирано!";
+      setTimeout(function () { btn.textContent = old; }, 2000);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    }
+  }
+
+  document.getElementById("copy-snippet").addEventListener("click", function () {
+    copyText(document.getElementById("solution-code").textContent, this);
+  });
+  document.getElementById("copy-json").addEventListener("click", function () {
+    copyText(JSON.stringify(COUNTRIES), this);
+  });
+})();
+</script>
+</body>
+</html>

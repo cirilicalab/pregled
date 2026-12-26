@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f111a">
+<title>Провера града која одбија ћирилични назив — Ћирилица и интернет продавнице</title>
+<meta name="description" content="Како да провера назива града прихвата ћирилицу и латиницу: регуларни израз, интерактиван HTML pattern пример и HTML/JavaScript код за копирање.">
+<link rel="canonical" href="https://pregled.cirilicalab.org/common-errors/grad-provera/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:site_name" content="Ћирилица и интернет продавнице">
+<meta property="og:title" content="Провера града која одбија ћирилични назив — Ћирилица и интернет продавнице">
+<meta property="og:description" content="Како да провера назива града прихвата ћирилицу и латиницу: регуларни израз, интерактиван HTML pattern пример и HTML/JavaScript код за копирање.">
+<meta property="og:url" content="https://pregled.cirilicalab.org/common-errors/grad-provera/">
+<meta property="og:image" content="https://pregled.cirilicalab.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5LFZQMBCC1"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-5LFZQMBCC1');
+</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главни приказ", "item": "https://pregled.cirilicalab.org/"}, {"@type": "ListItem", "position": 2, "name": "Решења за подршку ћирилици", "item": "https://pregled.cirilicalab.org/common-errors/"}, {"@type": "ListItem", "position": 3, "name": "Провера града која одбија ћирилични назив", "item": "https://pregled.cirilicalab.org/common-errors/grad-provera/"}]}, {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Провера града која одбија ћирилични назив", "description": "Како да провера назива града прихвата ћирилицу и латиницу: регуларни израз, интерактиван HTML pattern пример и HTML/JavaScript код за копирање.", "url": "https://pregled.cirilicalab.org/common-errors/grad-provera/", "inLanguage": "sr-Cyrl", "isPartOf": {"@type": "WebSite", "name": "Ћирилица и интернет продавнице", "url": "https://pregled.cirilicalab.org/"}}]</script><link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-row">
+<div class="brand"><span class="logo"></span><div class="brand-text"><span class="brand-name">Ћирилица и интернет продавнице</span><a class="brand-org" href="https://cirilicalab.org" target="_blank" rel="noopener noreferrer">Ћирилица Лаб</a></div></div>
+<div class="date">Последња анализа: 26. децембар 2026.</div>
+</div></header>
+
+<main class="wrap">
+<nav class="crumbs"><a href="../../index.html">← Главни приказ</a><span class="sep">/</span><a href="../index.html">Решења</a><span class="sep">/</span><span class="here">Провера уноса за град</span></nav>
+<article class="card solution-detail">
+<div class="solution-detail-head">
+<div class="detail-eyebrow">Попуњавање наруџбенице ћирилицом</div>
+<h1 class="solution-title">Провера града која одбија ћирилични назив</h1>
+</div>
+<div class="solution-body">
+<h2>Проблем</h2>
+<p>Регуларни израз за проверу града дозвољава само латинична слова (нпр. <code>[A-Za-z ]</code>), па се исправно унет назив града на ћирилици одбија.</p>
+
+<h2>Решење</h2>
+<p>Користите регуларни израз који дозвољава и ћирилична и латинична слова, уз размак, цртицу и апостроф.</p>
+<pre class="regex-box"><code>^[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+(?:[ &#x27;\-]+[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+)*$</code></pre>
+<p>Краће решење је да у HTML <code>pattern</code> атрибуту и JavaScript-у (уз заставицу <code>u</code> или <code>v</code>) користите Unicode класе слова (<code>\p{L}</code>) и комбинованих знакова (<code>\p{M}</code>):</p>
+<pre class="regex-box"><code>^[\p{L}\p{M}]+(?:[ &#x27;\-]+[\p{L}\p{M}]+)*$</code></pre>
+<p>Пре провере уклоните размаке са почетка и краја уноса (<code>trim()</code>), а поље означите као <code>required</code> — без њега HTML <code>pattern</code> пропушта празно поље.</p>
+
+<h2>Испробајте пример</h2>
+<p class="demo-hint">Унесите назив града на ћирилици или латиници и кликните на <b>Провери</b>. Брзи тест:
+<button type="button" class="try-chip" data-q="Београд">Београд</button>
+<button type="button" class="try-chip" data-q="Нови Сад">Нови Сад</button>
+<button type="button" class="try-chip" data-q="Врњачка Бања">Врњачка Бања</button>
+<button type="button" class="try-chip" data-q="Zlatibor">Zlatibor</button>
+<button type="button" class="try-chip" data-q="Baden-Baden">Baden-Baden</button>
+<button type="button" class="try-chip" data-q="Београд1">Београд1 (грешка)</button>
+<button type="button" class="try-chip" data-q="11000">11000 (грешка)</button>
+<button type="button" class="try-chip" data-q="">Празно поље</button>
+</p>
+<form class="demo-form city-form" id="demo-form" novalidate>
+<div class="demo-field">
+<label for="demo-city">Град</label>
+<input id="demo-city" name="city" type="text" required autocomplete="address-level2" pattern="^[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+(?:[ &#x27;\-]+[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+)*$" placeholder="нпр. Београд" aria-describedby="demo-city-error">
+<div class="field-error" id="demo-city-error"></div>
+</div>
+<div class="demo-actions">
+<button type="submit" class="btn-primary">Провери</button>
+</div>
+</form>
+<div class="demo-output">
+<div class="demo-output-title">Подаци који се шаљу на сервер</div>
+<code id="demo-payload">city=—</code>
+<div id="demo-message" class="demo-message" aria-live="polite"></div>
+</div>
+
+<div class="snippet-head">
+<h2>Самосталан код за копирање</h2>
+<div class="snippet-actions">
+<button type="button" id="copy-snippet" class="btn-secondary">Копирај решење</button>
+</div>
+</div>
+<p class="snippet-note">Готов HTML формулар са pattern атрибутом и JS провером. Атрибут required спречава празан унос, а pattern ради и без JS-а.</p>
+<pre class="code-block"><code id="solution-code">&lt;!-- Провера назива града на ћирилици и латиници --&gt;
+&lt;form id="city-form"&gt;
+  &lt;div class="city-field"&gt;
+    &lt;label for="city"&gt;Град&lt;/label&gt;
+    &lt;input id="city" name="city" type="text" required autocomplete="address-level2"
+           placeholder="нпр. Београд"
+           pattern="^[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+(?:[ '\-]+[A-Za-zČĆŽŠĐčćžšđА-Яа-яЂђЈјЉљЊњЋћЏџ]+)*$"
+           title="Само слова (ћирилица или латиница), размак, цртица и апостроф"&gt;
+    &lt;div class="city-error" id="city_error"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;button type="submit"&gt;Настави&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;style&gt;
+.city-field { margin-bottom: 10px; max-width: 340px; }
+.city-field label { display: block; font-weight: 600; margin-bottom: 4px; }
+.city-field input { width: 100%; padding: 8px 10px; box-sizing: border-box; }
+.city-field input.invalid { border-color: #c62828; }
+.city-error { color: #c62828; font-size: 13px; margin-top: 4px; min-height: 1.4em; }
+&lt;/style&gt;
+
+&lt;script&gt;
+(function () {
+  var form = document.getElementById("city-form");
+  form.noValidate = true;
+  var input = document.getElementById("city");
+  var errorEl = document.getElementById("city_error");
+  var submitBtn = form.querySelector('button[type="submit"]');
+
+  function checkField(trimValue) {
+    if (trimValue) input.value = input.value.trim();
+    var ok = input.checkValidity();
+    input.classList.toggle("invalid", !ok);
+    errorEl.textContent = ok ? "" :
+      (input.validity.valueMissing
+        ? "Поље је обавезно"
+        : "Само слова, размак, цртица и апостроф");
+    return ok;
+  }
+
+  input.addEventListener("blur", function (e) {
+    if (e.relatedTarget === submitBtn) return;
+    checkField(true);
+  });
+  input.addEventListener("input", function () {
+    if (input.classList.contains("invalid")) checkField(false);
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (checkField(true)) {
+      // Назив града је исправан — наставите са слањем форме
+    } else {
+      input.focus();
+    }
+  });
+})();
+&lt;/script&gt;</code></pre>
+</div>
+</article>
+</main>
+<script>
+(function () {
+  var form = document.getElementById("demo-form");
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var input = document.getElementById("demo-city");
+  var errorEl = document.getElementById("demo-city-error");
+  var payload = document.getElementById("demo-payload");
+  var message = document.getElementById("demo-message");
+
+  function updatePayload() {
+    var val = input.value.trim();
+    payload.textContent = "city=" + (val || "—");
+  }
+
+  function setMessage(text, kind) {
+    message.textContent = text;
+    message.className = "demo-message" + (kind ? " " + kind : "");
+  }
+
+  function checkField(trimValue) {
+    if (trimValue) input.value = input.value.trim();
+    var ok = input.checkValidity();
+    input.classList.toggle("invalid", !ok);
+    input.setAttribute("aria-invalid", ok ? "false" : "true");
+    var text = "";
+    if (!ok) {
+      text = input.validity.valueMissing
+        ? "Поље је обавезно"
+        : "Само слова, размак, цртица и апостроф";
+    }
+    errorEl.textContent = text;
+    return ok;
+  }
+
+  function showResult() {
+    updatePayload();
+    if (checkField(true)) {
+      setMessage("Унос је исправан: „" + input.value +
+                 "“. Наручбеница може да настави.", "ok");
+      return true;
+    }
+    setMessage("Исправите означено поље пре наставка.", "err");
+    return false;
+  }
+
+  input.addEventListener("blur", function (e) {
+    if (e.relatedTarget === submitBtn) return;
+    checkField(true);
+    updatePayload();
+  });
+  input.addEventListener("input", function () {
+    if (input.classList.contains("invalid")) checkField(false);
+    setMessage("", "");
+    updatePayload();
+  });
+
+  document.querySelectorAll(".try-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      input.value = chip.getAttribute("data-q");
+      if (!showResult()) input.focus();
+    });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!showResult()) input.focus();
+  });
+
+  document.getElementById("copy-snippet").addEventListener("click", function () {
+    var btn = this;
+    var text = document.getElementById("solution-code").textContent;
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Копирано!";
+      setTimeout(function () { btn.textContent = old; }, 2000);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    }
+  });
+
+  updatePayload();
+})();
+</script>
+</body>
+</html>
