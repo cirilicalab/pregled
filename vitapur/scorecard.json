@@ -1,0 +1,42 @@
+{
+  "site": {
+    "name": "Vitapur",
+    "category": "shopping",
+    "url": "vitapur.rs"
+  },
+  "generated_at": "2026-12-19 17:02:24+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "yes",
+  "cyrillic_ui_note": "подразумевано латиница; српска ћирилица је доступна кроз избор језика/писма: Ћирилица",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_ui_option": "screenshots/cyrillic_ui_option.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "увезено 33 колачића из user/import/",
+    "класификација писма на основу текста почетне стране: 8 ћириличних / 3055 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; српска ћирилица је доступна кроз избор језика/писма: Ћирилица",
+    "пре наручбенице изабрана ћирилица (Ћирилица): 3088 ћириличних / 27 латиничних слова",
+    "коришћен производ: https://www.vitapur.rs/kuhinja/kuvanje-i-pecenje (product_id=9595)",
+    "контролна провера: латинични подаци прихваћени; отворен корак 'Način plaćanja'",
+    "страница /checkout/onepage/ не учитава cyrillic.js и приказује форму на латиници",
+    "препознавање града 'Београд' (shippingPosts): нема резултата (празна листа - само латинични називи градова)",
+    "град/поштански број изабран из латиничне листе (11070 / Novi Beograd)",
+    "поруке валидације после наставка: (нема)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "заустављено пре 'ZAVRŠITE KUPOVINU' - наруџба НИЈЕ послата"
+  ]
+}

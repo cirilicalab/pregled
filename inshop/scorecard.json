@@ -1,0 +1,37 @@
+{
+  "site": {
+    "name": "InShop",
+    "category": "shopping",
+    "url": "inshop.rs"
+  },
+  "generated_at": "2026-12-25 01:29:44+01:00",
+  "site_script": "cyrillic",
+  "cyrillic_ui_default": "yes",
+  "cyrillic_ui_available": "yes",
+  "cyrillic_ui_note": "почетна страница се подразумевано отвара на ћирилици (424 ћириличних / 22 латиничних слова)",
+  "allows_cyrillic_input": "yes",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "yes"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 424 ћириличних / 22 латиничних слова",
+    "ћирилични интерфејс: почетна страница се подразумевано отвара на ћирилици (424 ћириличних / 22 латиничних слова)",
+    "страница за наруџбину: https://inshop.rs/placanje/",
+    "контрола, поруке валидације: [['billing_first_name', 'Телефон је обавезно поље.\\nУнесите адресу да бисте наставили.'], ['billing_first_name', 'Телефон\\xa0*']]",
+    "контролна провера: латинични подаци прихваћени (пријављен је само празан телефон)",
+    "ћирилица, поруке валидације: [['billing_first_name', 'Телефон је обавезно поље.\\nУнесите адресу да бисте наставили.'], ['billing_first_name', 'Телефон\\xa0*']]",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "наруџба НИЈЕ послата: телефон је намерно празан, дугме 'НАРУЧИТЕ' покренуло је само валидацију"
+  ]
+}

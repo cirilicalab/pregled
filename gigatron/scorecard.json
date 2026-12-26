@@ -1,0 +1,40 @@
+{
+  "site": {
+    "name": "Gigatron",
+    "category": "shopping",
+    "url": "gigatron.rs"
+  },
+  "generated_at": "2026-12-19 17:33:34+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "partial",
+    "city name": "yes"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 3109 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "увезено 39 колачића за gigatron.rs",
+    "коришћен производ: https://gigatron.rs/proizvod/motorola-g57-5g-8-256-blue-8033779085239",
+    "корпа попуњена; покушан прелаз на 'Adresa i podaci'",
+    "Turnstile checkbox видљив; клик без решавања слагалице",
+    "Cloudflare издао токен после клика",
+    "корак 'Adresa i podaci' откључан",
+    "контролна провера: латинични подаци прихваћени; корак 'Način plaćanja' откључан",
+    "препознавање адресе: ћирилица није пронађена ('Adresa nije pronađena'); проба ручни унос",
+    "поруке валидације после наставка: [['', 'Nastavi']]",
+    "освежено 39 колачића и User-Agent у user/import/",
+    "заустављено пре слања наруџбе - наруџба НИЈЕ послата"
+  ]
+}

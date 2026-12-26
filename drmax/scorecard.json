@@ -1,0 +1,39 @@
+{
+  "site": {
+    "name": "Dr. Max",
+    "category": "shopping",
+    "url": "drmax.rs"
+  },
+  "generated_at": "2026-12-19 17:04:14+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "увезено 25 колачића из user/import/",
+    "класификација писма на основу текста почетне стране: 4 ћириличних / 1928 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.drmax.rs/merz-spezial-hydro-glow-beauty-kapsule-30-kapsula.html",
+    "контролна провера: латинични подаци прихваћени без грешака валидације",
+    "поруке валидације поља: (нема)",
+    "поље 'city': град мора бити изабран из латиничне падајуће листе (после ћириличног уноса поље је '' и онемогућено)",
+    "поље 'држава' <- 'Србија': ОДБИЈЕНО (листа/валидација без ћирилице)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "једностранична наплата: заустављено пре дугмета 'Završi kupovinu' - наруџба НИЈЕ послата"
+  ]
+}

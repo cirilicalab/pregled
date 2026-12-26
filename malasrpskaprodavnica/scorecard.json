@@ -1,0 +1,43 @@
+{
+  "site": {
+    "name": "Mala Srpska Prodavnica",
+    "category": "shopping",
+    "url": "malasrpskaprodavnica.com"
+  },
+  "generated_at": "2026-12-20 00:01:47+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "yes",
+  "cyrillic_ui_note": "подразумевано латиница; српска ћирилица је доступна кроз избор језика/писма: Срп (http://www.malasrpskaprodavnica.com/?lang=sr)",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_ui_option": "screenshots/cyrillic_ui_option.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 3 ћириличних / 942 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; српска ћирилица је доступна кроз избор језика/писма: Срп (http://www.malasrpskaprodavnica.com/?lang=sr)",
+    "пре наручбенице изабрана ћирилица (Срп): 694 ћириличних / 208 латиничних слова",
+    "избор језика у заглављу: Srb, Eng, Срп (подразумевано 'Srb' = sr-Latn; 'Срп' = ?lang=sr)",
+    "коришћен производ: https://www.malasrpskaprodavnica.com/user/srpski-duksevi/vezeni-crni-duks-srbija-sa-kapuljacom-cuva-bog-srbina-svog/4_2553_198366_1_0_0/item",
+    "контролна провера: латинични подаци прихваћени (град 'Novi Beograd' из падајуће листе, поштански број 11070 попуњен)",
+    "поље 'држава' <- 'Србија': ОДБИЈЕНО (листа/валидација без ћирилице)",
+    "претрага града 'Београд' проналази латинични предлог 'Beograd - Novi Beograd' (подударање по ћириличном 'name2' у /cities); избор попуњава cityId='1455' и поштански број '11070'",
+    "напомена: ако се ћирилични назив града само укуца и поље напусти (Tab) без клика на предлог, isValidCity() брише унос јер проверава само латинично 'name'",
+    "поруке валидације поља: (нема)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "дугме 'Naručujem' штити reCAPTCHA v3; заустављено пре слања - наруџба НИЈЕ послата"
+  ]
+}

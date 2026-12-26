@@ -1,0 +1,38 @@
+{
+  "site": {
+    "name": "Planeta Sport",
+    "category": "shopping",
+    "url": "planetasport.rs"
+  },
+  "generated_at": "2026-12-19 16:57:15+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "увезено 33 колачића из user/import/",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 3103 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://planetasport.rs/adidas-adidas-patike-vl-court-bold-w-jh5340.html",
+    "контролна провера: латинични подаци прихваћени; отворен корак 'Pregled i plaćanje'",
+    "поље 'држава' <- 'Србија': ОДБИЈЕНО (листа/валидација без ћирилице)",
+    "поруке валидације после наставка: (нема)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "заустављено пре слања наруџбе на кораку плаћања - наруџба НИЈЕ послата"
+  ]
+}

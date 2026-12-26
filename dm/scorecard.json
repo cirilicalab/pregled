@@ -1,0 +1,34 @@
+{
+  "site": {
+    "name": "dm drogerie",
+    "category": "shopping",
+    "url": "dm.rs"
+  },
+  "generated_at": "2026-12-19 16:34:08+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "no",
+  "cyrillic_input_detail": {
+    "name": "no",
+    "address": "no",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 13831 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.dm.rs/p/d/2273887/duracell-basic-duralock-aa-4k-alkalne-baterije",
+    "поруке валидације после наставка: [['firstName-input', 'Proverite znakove koje ste uneli.'], ['lastName-input', 'Proverite znakove koje ste uneli.'], ['street-input', 'Molimo unesite ulicu.'], ['town-input', 'Molimo Vas da proverite svoj unos.']]",
+    "поље 'држава' <- 'Србија': ОДБИЈЕНО (листа/валидација без ћирилице)",
+    "контрола (латиница): (нема грешака)",
+    "заустављено пре слања наруџбе - наруџба НИЈЕ послата"
+  ]
+}

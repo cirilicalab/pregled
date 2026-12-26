@@ -1,0 +1,38 @@
+{
+  "site": {
+    "name": "Apoteka Srbotrade",
+    "category": "shopping",
+    "url": "apotekasrbotrade.rs"
+  },
+  "generated_at": "2026-12-19 16:58:49+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "yes",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "yes"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "увезено 8 колачића из user/import/",
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 10380 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.apotekasrbotrade.rs/srpski/proizvod/Sideral-forte",
+    "контролна провера: латинични подаци прихваћени; отворен корак 'Dostava i plaćanje'",
+    "поруке валидације после наставка: (нема)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "заустављено пре корака 'Potvrda' - наруџба НИЈЕ послата"
+  ]
+}

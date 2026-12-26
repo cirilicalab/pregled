@@ -1,0 +1,39 @@
+{
+  "site": {
+    "name": "Decathlon",
+    "category": "shopping",
+    "url": "decathlon.rs"
+  },
+  "generated_at": "2026-12-24 11:17:39+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "увезено 28 колачића из user/import/",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 4619 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "додат производ у корпу: https://www.decathlon.rs/p/340342-260019-zenska-jakna-za-planinarenje-sh500.html",
+    "наручбеница отворена: https://www.decathlon.rs/checkout",
+    "контролна провера: латинични подаци прихваћени",
+    "поље 'држава' <- 'Србија': ОДБИЈЕНО (листа/валидација без ћирилице)",
+    "поруке валидације после чувања: (нема)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': ОДБИЈЕНО",
+    "заустављено пре плаћања - наруџба НИЈЕ послата"
+  ]
+}

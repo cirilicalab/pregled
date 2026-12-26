@@ -1,0 +1,39 @@
+{
+  "site": {
+    "name": "Kupindo",
+    "category": "shopping",
+    "url": "kupindo.com"
+  },
+  "generated_at": "2026-12-26 00:24:12+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_note_field": "screenshots/checkout_note_field.png"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 2513 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "2FA верификација телефоном: тражи се последњи СМС код послат у последњих 90 дана",
+    "2FA пронађен СМС код из accounts.json прихваћен",
+    "пријава налогом успешна",
+    "страна за куповину /Kupi: једино слободно поље је „Napomena za prodavca“ - име/адреса/град се на Kupindo-у не уносе, него се читају из заједничког Limundo налога (Moji podaci је само за читање)",
+    "блок адресе за испоруку приказује: Радојица Мали / Јурија Гагарина 1 / 11070 Novi Beograd, Srbija / 381653931850",
+    "град и држава се приказују латиницом из заједничког налога; измена адресе иде преко limundo.com где су листе општина/места/државе латиничне (184/1/7 ставки - види src/limundo.py)",
+    "заустављено без куповине - „Potvrdi kupovinu“ није кликнуто",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': ОДБИЈЕНО"
+  ]
+}

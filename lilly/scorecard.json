@@ -1,0 +1,42 @@
+{
+  "site": {
+    "name": "Lilly",
+    "category": "shopping",
+    "url": "lilly.rs"
+  },
+  "generated_at": "2026-12-25 01:33:27+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "no",
+  "cyrillic_input_detail": {
+    "name": "no",
+    "address": "no",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "увезено 24 колачића из user/import/",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 27183 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "reCAPTCHA кутијица кликнута аутоматски",
+    "пријава налогом успешна",
+    "наручбеница отворена: https://www.lilly.rs/checkout/index/",
+    "контролна провера: латинични подаци прихваћени",
+    "претрага града 'Београд' у листи: нема резултата (латинична листа)",
+    "поље 'држава' <- 'Србија': ОДБИЈЕНО (листа/валидација без ћирилице)",
+    "град изабран из латиничне листе, поштански број се поставља аутоматски",
+    "поруке валидације после 'Sačuvaj': [['ac7f4b6c42439f4766cb9935939223e848e8eecd568978a984d12f9e7b608eb8', 'Nevažeća šifra za formu. Molim osvežite stranicu.'], ['shipping-firstname', 'Ćirilično pismo je nepodržano.'], ['shipping-lastname', 'Ćirilično pismo je nepodržano.'], ['shipping-street-0', 'Ćirilično pismo je nepodržano.']]",
+    "поље 'name': ОДБИЈЕНО",
+    "поље 'address': ОДБИЈЕНО",
+    "поље 'city name': ОДБИЈЕНО",
+    "заустављено пре плаћања - наруџба НИЈЕ послата"
+  ]
+}

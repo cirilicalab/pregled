@@ -1,0 +1,36 @@
+{
+  "site": {
+    "name": "Alexandar Cosmetics",
+    "category": "shopping",
+    "url": "alexandar-cosmetics.com"
+  },
+  "generated_at": "2026-12-19 16:47:09+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 7049 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.alexandar-cosmetics.com/proizvod/galaxy-professional-past-present-and-glitters-trajni-lak-za-nokte-uv-led-hybrid-7-ml",
+    "контролна провера: латинични подаци и град са листе ('11070 - Novi Beograd') прихваћени",
+    "поруке валидације после наставка: [['town', 'Grad ili poštanski broj mora biti izabran sa liste ponuđenih'], ['postal', 'Grad ili poštanski broj mora biti izabran sa liste ponuđenih']]",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "заустављено пре корака плаћања - наруџба НИЈЕ послата"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "site": {
+    "name": "Big Bang",
+    "category": "shopping",
+    "url": "bigbang.rs"
+  },
+  "generated_at": "2026-12-19 16:26:54+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "no",
+  "cyrillic_input_detail": {
+    "name": "no",
+    "address": "no",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 2071 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.bigbang.rs/tastature-i-misevi/logitech-mx-master-3s-for-business-black-910_006582-wireless-mis-169461",
+    "изабран начин плаћања: Plaćanje u gotovini (готовина)",
+    "изабрана достава: Dostava na adresu",
+    "контролна провера: сва тестирана поља прихватају латиничне вредности, па су одбијања испод специфична за писмо",
+    "поље 'name' <- 'Радојица': одбијено валидацијом сајта: 'Samo slova, bez brojeva ili simbola'",
+    "поље 'lname' <- 'Мали': одбијено валидацијом сајта: 'Samo slova, bez brojeva ili simbola'",
+    "поље 'adr' <- 'Јурија Гагарина 1': одбијено валидацијом сајта: 'Adresa mora sadržati i slova i brojeve'",
+    "поље 'city' <- 'Београд': одбијено валидацијом сајта: 'Samo slova, bez brojeva ili simbola'",
+    "напомена: поље за телефон нормализовало '060/1923457' у '0601923457' (маска за унос на сајту)",
+    "заустављено пре 'Naruči i plati' - наруџба НИЈЕ послата"
+  ]
+}

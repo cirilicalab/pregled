@@ -1,0 +1,37 @@
+{
+  "site": {
+    "name": "Tehnomedia",
+    "category": "shopping",
+    "url": "tehnomedia.rs"
+  },
+  "generated_at": "2026-12-19 23:53:35+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 3012 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.tehnomedia.rs/proizvod/hp-255-g10%2C-15-6--fhd%2C-amd-ryzen-7-7735u%2C-16gb%2C-512gb%2C-dos--c68w9et-",
+    "поље 'city name': град се бира искључиво из фиксне листе (латинични називи); ћирилица није могућа",
+    "поруке валидације (пре слања): (нема)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "заустављено пре 'Poruči proizvode' - наруџба НИЈЕ послата (то дугме слаље наруџбу)"
+  ]
+}

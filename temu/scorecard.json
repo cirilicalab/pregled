@@ -1,0 +1,41 @@
+{
+  "site": {
+    "name": "Temu",
+    "category": "shopping",
+    "url": "temu.com"
+  },
+  "generated_at": "2026-12-26 11:41:58+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png"
+  },
+  "notes": [
+    "увезено 19 колачића из user/import/",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 7690 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "сесија је већ пријављена (профил/колачићи)",
+    "контролна провера: латинична адреса сачувана",
+    "поље 'држава' <- 'Србија': ОДБИЈЕНО (листа/валидација без ћирилице)",
+    "град: листа 'НАЗИВ/LATINICA број', претрага ћирилицом ради",
+    "валидација после чувања: (нема грешака)",
+    "сачувана адреса приказује ћирилично име: True",
+    "сачувана адреса приказује ћириличну улицу: True",
+    "обрисана латинична контролна адреса",
+    "заустављено у адресару - наруџба НИЈЕ послата",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': ОДБИЈЕНО"
+  ]
+}

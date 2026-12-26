@@ -1,0 +1,39 @@
+{
+  "site": {
+    "name": "JYSK",
+    "category": "shopping",
+    "url": "jysk.rs"
+  },
+  "generated_at": "2026-12-19 17:35:10+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "no",
+  "cyrillic_input_detail": {
+    "name": "no",
+    "address": "no",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 3017 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://jysk.rs/spavaca-soba/jastuci/jastuci-od-paperja/jastuk-sa-pacjim-paperjem-50x70-kronborg-beito",
+    "контролна провера: латинични подаци прихваћени; отворен корак 'Dostava'",
+    "поруке валидације после наставка: [['edit-firstname', 'Ime*'], ['edit-firstname', 'Prezime*'], ['edit-street', 'Ulica*']]",
+    "поља означена као неважећа (aria-invalid): ['firstname', 'lastname', 'street']",
+    "провера града без клијентске блокаде (латинично име и улица): град одбијен ([['edit-city--5bhr52Ii2KI', 'Mestu Београд ne odgovara poštanski broj 11070']])",
+    "поље 'name': ОДБИЈЕНО",
+    "поље 'address': ОДБИЈЕНО",
+    "поље 'city name': прихваћено",
+    "заустављено пре корака 'Plaćanje' / 'Potvrda' - наруџба НИЈЕ послата"
+  ]
+}

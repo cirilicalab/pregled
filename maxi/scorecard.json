@@ -1,0 +1,41 @@
+{
+  "site": {
+    "name": "Maxi",
+    "category": "shopping",
+    "url": "maxi.rs"
+  },
+  "generated_at": "2026-12-26 01:12:15+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_note_field": "screenshots/checkout_note_field.png"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 14 ћириличних / 3438 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "сесија је већ пријављена (прескочена пријава)",
+    "валидација (контрола латиницом): (нема грешака)",
+    "контролна провера: латинично име прихваћено",
+    "ћирилично име: прихваћено",
+    "потврда адресе: ћирилична адреса се не геокодира аутоматски, захтева се пин на мапи (једнократно)",
+    "валидација после чувања ћириличне адресе: (нема грешака)",
+    "сачувана адреса приказује ћириличну улицу: да",
+    "поље за напомену при наруџби: унос ћирилице могућ (поље за слободан текст)",
+    "заустављено пре избора термина доставе - наруџба НИЈЕ послата",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': ОДБИЈЕНО"
+  ]
+}

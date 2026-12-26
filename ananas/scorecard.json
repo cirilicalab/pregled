@@ -1,0 +1,40 @@
+{
+  "site": {
+    "name": "Ananas",
+    "category": "shopping",
+    "url": "ananas.rs"
+  },
+  "generated_at": "2026-12-19 16:28:03+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "yes",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "yes"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png",
+    "payment_step": "screenshots/payment_step.png"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 3 ћириличних / 12035 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://ananas.rs/proizvod/logitech-mis-mx-master-4-bezicni-8000-dpi-tamnosivi/4969353",
+    "поље '#firstName' <- 'Радојица': вредност прихваћена и задржана",
+    "поље '#lastName' <- 'Мали': вредност прихваћена и задржана",
+    "поље 'streetName' <- 'Јурија Гагарина': изабран предлог 'ЈУРИЈА ГАГАРИНА'",
+    "поље 'streetNumber' <- '1': вредност прихваћена и задржана",
+    "поље 'zipAndCity' <- 'Београд': аутоматски попуњено избором улице: '11070 - БЕОГРАД-НОВИ БЕОГРАД'",
+    "поље 'phone' <- '601923457' (телефон из user/contact.json 060/1923457 у локалном формату који сајт захтева): вредност прихваћена и задржана",
+    "корак прегледа приказује ћириличне податке неизмењене ('Радојица', 'Јурија Гагарина')",
+    "заустављено на кораку плаћања (https://ananas.rs/placanje/nacin-placanja); финално дугме за слање НИЈЕ кликнуто: ['Poruči'] - наруџба НИЈЕ послата"
+  ]
+}

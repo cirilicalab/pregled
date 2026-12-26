@@ -1,0 +1,41 @@
+{
+  "site": {
+    "name": "Limundo",
+    "category": "shopping",
+    "url": "limundo.com"
+  },
+  "generated_at": "2026-12-25 23:50:42+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "account_saved": "screenshots/account_saved.png"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 1959 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "сесија је већ пријављена (прескочена пријава)",
+    "контролна провера: латинично име/презиме прихваћено и сачувано",
+    "име/презиме на ћирилици после чувања: 'Радојица' / 'Мали'",
+    "контролна провера: латинична улица прихваћена и сачувана",
+    "листе адресе: општина 184 ставки (0 ћириличних), место 1 (['Novi Beograd (11070)']), држава 7 (['Srbija', 'Slovenija', 'Makedonija', 'Hrvatska', 'Bosna i Hercegovina', 'Crna Gora', 'Ostalo']) - све латиничне",
+    "претрага места ћирилицом 'Београд': филтер не филтрира ћирилични упит - приказује се комплетна латинична листа ['Novi Beograd\\xa0(11070)']",
+    "поље 'држава' <- 'Србија': ОДБИЈЕНО (листа/валидација без ћирилице)",
+    "улица на ћирилици после освежавања: 'Јурија Гагарина 1'",
+    "заустављено без куповине - лицитација/куповина није извршена",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': ОДБИЈЕНО"
+  ]
+}

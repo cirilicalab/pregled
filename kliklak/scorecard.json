@@ -1,0 +1,38 @@
+{
+  "site": {
+    "name": "Kliklak",
+    "category": "shopping",
+    "url": "kliklak.rs"
+  },
+  "generated_at": "2026-12-19 16:28:56+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "yes",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "yes"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 6043 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.kliklak.rs/misevi-2/attack-shark/attack-shark-x3max-paw3950-42000-dpi-trimode-200h-battery-ergonomic-white-bezicni",
+    "ток после 'poruči': https://www.kliklak.rs/checkout",
+    "сајт је изменио унесене вредности: {'telefon': '0601923457'}",
+    "поруке валидације (пре слања): (нема)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "заустављено пре дугмета за наруџбу - наруџба НИЈЕ послата (плаћање поузећем би је одмах послало)"
+  ]
+}

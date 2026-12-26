@@ -1,0 +1,40 @@
+{
+  "site": {
+    "name": "SPC Prodavnica",
+    "category": "shopping",
+    "url": "spcprodavnica.rs"
+  },
+  "generated_at": "2026-12-25 18:20:48+01:00",
+  "site_script": "cyrillic",
+  "cyrillic_ui_default": "yes",
+  "cyrillic_ui_available": "yes",
+  "cyrillic_ui_note": "почетна страница се подразумевано отвара на ћирилици (4151 ћириличних / 613 латиничних слова)",
+  "allows_cyrillic_input": "yes",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "yes"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 4151 ћириличних / 613 латиничних слова",
+    "ћирилични интерфејс: почетна страница се подразумевано отвара на ћирилици (4151 ћириличних / 613 латиничних слова)",
+    "коришћен производ: https://www.spcprodavnica.rs/proizvod/zablagodarimo-gospodu-otac-tadej",
+    "листа насеља (#city_id): 3916 ставки, искључиво ћирилични називи (нпр. 'Београд (11000)'); латинично име града у листи не постоји",
+    "контролна провера: латинични подаци прихваћени без грешака валидације поља; прелаз на корак 4 'ПОТВРДА' захтева reCAPTCHA ('Нисам робот')",
+    "поштански број се попуњава аутоматски после избора насеља: '11000'",
+    "поруке валидације поља: (нема)",
+    "поље 'држава' <- 'Србија': прихваћено",
+    "стигло до корака 'ПОТВРДА': не (блокира reCAPTCHA)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "заустављено на кораку 3 пре reCAPTCHA потврде и слања - наруџба НИЈЕ послата"
+  ]
+}

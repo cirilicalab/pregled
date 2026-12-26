@@ -1,0 +1,38 @@
+{
+  "site": {
+    "name": "Obuća Metro",
+    "category": "shopping",
+    "url": "obucametro.rs"
+  },
+  "generated_at": "2026-12-19 17:21:37+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "no",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 3053 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.obucametro.rs/mini-boots/143912-n86485",
+    "контролна провера: латинични град (падајућа листа) и улица (слободан текст) прихваћени",
+    "поље 'address': улица након уноса '' -> одбијено валидацијом",
+    "поље 'city': ћирилични унос 'Београд' -> одбијено: нема предлога ('Prazna lista'), поље након бљура ''",
+    "поље 'name': прихваћено",
+    "поље 'address': ОДБИЈЕНО",
+    "поље 'city name': прихваћено",
+    "заустављено пре дугмета 'POTVRDI' (#submit_order_one_page) - наруџба НИЈЕ послата"
+  ]
+}

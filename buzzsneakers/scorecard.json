@@ -1,0 +1,40 @@
+{
+  "site": {
+    "name": "Buzz Sneakers",
+    "category": "shopping",
+    "url": "buzzsneakers.rs"
+  },
+  "generated_at": "2026-12-19 16:37:45+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "no",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 2684 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.buzzsneakers.rs/patike/403342-new-balance-patike-880r",
+    "контролна провера: латинични град и улица изабрани из падајуће листе; отворен корак 'Pregled korpe'",
+    "препознавање града 'Београд': нема предлога ('Prazna lista' - листа је само на латиници)",
+    "препознавање улице 'Јурија Гагарина': нема предлога ('Prazna lista' - листа је само на латиници)",
+    "вредности након бљура: град='', улица='а'",
+    "поруке валидације после наставка: [['quantity_1', '3\\nADRESA ISPORUKE'], ['Popunite prva dva ili tri slova grada', 'Ovo polje je obavezno.'], ['cart_onepage_postcode', 'Ovo polje je obavezno.'], ['profile.email', 'Ovo polje je obavezno.']]",
+    "поље 'name': прихваћено",
+    "поље 'address': ОДБИЈЕНО",
+    "поље 'city name': прихваћено",
+    "заустављено пре дугмета за слање наруџбе - наруџба НИЈЕ послата"
+  ]
+}

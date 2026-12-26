@@ -1,0 +1,39 @@
+{
+  "site": {
+    "name": "LC Waikiki",
+    "category": "shopping",
+    "url": "lcwaikiki.rs"
+  },
+  "generated_at": "2026-12-19 17:12:38+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "yes",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "yes"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "увезено 16 колачића из user/import/",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 331 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "додат производ у корпу: https://www.lcwaikiki.rs/novogodisnji-deciji-dzemper-od-trikotaze-crvena-o-4779766",
+    "гост наруџба: тражен 5-цифрени OTP код преко имејла",
+    "OTP код прихваћен; отворен корак 'Vrsta isporuke'",
+    "контролна провера: латинични подаци прихваћени",
+    "поруке валидације после чувања: (нема)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "заустављено пре плаћања - наруџба НИЈЕ послата"
+  ]
+}

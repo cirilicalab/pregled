@@ -1,0 +1,34 @@
+{
+  "site": {
+    "name": "Jasmin",
+    "category": "shopping",
+    "url": "jasmin.rs"
+  },
+  "generated_at": "2026-12-20 00:03:22+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 4457 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.jasmin.rs/goddess-amber-vanilla-edp.html",
+    "контролна провера града: латинични унос 'Beograd' нуди предлоге",
+    "поље 'city': ћирилични унос 'Београд' не нуди предлоге са латиничне листе градова",
+    "једностранична наплата: заустављено пре финалног дугмета 'Poruči' - наруџба НИЈЕ послата",
+    "заустављено пре слања наруџбе - наруџба НИЈЕ послата"
+  ]
+}

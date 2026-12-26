@@ -1,0 +1,38 @@
+{
+  "site": {
+    "name": "Fashion & Friends",
+    "category": "shopping",
+    "url": "fashionandfriends.com"
+  },
+  "generated_at": "2026-12-24 12:31:12+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 12 ћириличних / 1547 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "сесија је већ пријављена",
+    "контролна провера: латинични подаци прихваћени",
+    "поље 'држава' <- 'Србија': ОДБИЈЕНО (листа/валидација без ћирилице)",
+    "град после куцања: 'Београд'",
+    "поруке валидације после 'Sledeće': [['NCY5H08', 'Naziv grada nije validan.'], ['NVBN8AK', 'Poštanski broj i naziv grada se ne podudaraju.']]",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': ОДБИЈЕНО",
+    "заустављено пре плаћања - наруџба НИЈЕ послата"
+  ]
+}

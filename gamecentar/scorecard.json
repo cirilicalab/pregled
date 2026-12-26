@@ -1,0 +1,39 @@
+{
+  "site": {
+    "name": "Game Centar",
+    "category": "shopping",
+    "url": "gamecentar.rs"
+  },
+  "generated_at": "2026-12-19 17:03:27+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "увезено 27 колачића из user/import/",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 2672 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.gamecentar.rs/ps5-ea-sports-fc-27.html",
+    "контролна провера: латинични подаци прихваћени (град изабран из bac-place-autocomplete)",
+    "препознавање града 'Београд': нема предлога (празна листа - само латинични називи)",
+    "поруке валидације поља: (нема)",
+    "поље 'држава' <- 'Србија': ОДБИЈЕНО (листа/валидација без ћирилице)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "једностранична наплата: заустављено пре дугмета 'Poruči' - наруџба НИЈЕ послата"
+  ]
+}

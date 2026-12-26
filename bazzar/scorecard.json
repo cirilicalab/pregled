@@ -1,0 +1,44 @@
+{
+  "site": {
+    "name": "Bazzar",
+    "category": "shopping",
+    "url": "bazzar.rs"
+  },
+  "generated_at": "2026-12-20 00:28:48+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.png",
+    "cyrillic_name": "screenshots/cyrillic_name.png",
+    "cyrillic_address": "screenshots/cyrillic_address.png",
+    "cyrillic_city": "screenshots/cyrillic_city.png",
+    "checkout_ready": "screenshots/checkout_ready.png"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 5162 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "производ: https://bazzar.rs/p/33VJMV4-silk-n-dual-led-mask-maska-za-lice-i-vrat",
+    "наиђено на пријаву; уношење e-поште",
+    "пријава захтева 6-цифрени код послат на e-пошту",
+    "затражен нови OTP код ('Pošalji novi kod')",
+    "сајт није послао нови код; користим најновији код из сандучета",
+    "OTP код прихваћен аутоматски; настављам",
+    "checkout url: https://bazzar.rs/cart/279093363/shipping_addresses/new",
+    "поља форме: ['INPUT|text|name=address[recipient]|label=Ime i prezime / Naziv primaoca', 'INPUT|text|name=address[street]|label=Ulica', 'INPUT|text|name=address[house_number]|label=Kućni broj', 'SELECT|select-one|name=address[zip_city]|label=Poštanski broj i mesto', 'INPUT|tel|name=address[phone]|label=Broj mobilnog', 'TEXTAREA|textarea|name=address[note]|label=Napomena za kurira']",
+    "поље 'city name': листа садржи само латиничне градове/поштанске бројеве - ћирилица није могућа",
+    "поруке валидације после наставка: [['authenticity_token', 'Polje Grad ne sme biti prazno\\nPolje Poštanski broj je prekratko (minimum je 4 znaka)']]",
+    "поље 'name': да",
+    "поље 'address': да",
+    "поље 'city name': не",
+    "заустављено пре дугмета за наруџбу - наруџба НИЈЕ послата"
+  ]
+}
