@@ -40,6 +40,7 @@ from kupindo import Kupindo
 from lilly import Lilly
 from malasrpskaprodavnica import MalaSrpskaProdavnica
 from matis import Matis
+from maxi import Maxi
 from obucametro import Obucametro
 from officeshoes import Officeshoes
 from planetasport import PlanetaSport
@@ -65,7 +66,7 @@ FLOWS = [
     EtSport(), SpcProdavnica(), MalaSrpskaProdavnica(), Inshop(),
     # former Cloudflare-blocked stores (persistent real-Chrome session)
     PlanetaSport(), Lilly(), LcWaikiki(), ApotekaSrbotrade(), Tehnomanija(),
-    Benu(), Vitapur(), Gamecentar(), DrMax(), Decathlon(),
+    Benu(), Vitapur(), Gamecentar(), DrMax(), Decathlon(), Maxi(),
     # additional stores outside the current top 50
     Temu(), Aliexpress(), Bazzar(), Coolshop(), Ekupi(),
 ]

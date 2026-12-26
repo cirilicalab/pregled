@@ -1158,7 +1158,8 @@ def run_site(flow):
                 str(profile_dir(flow.STORE_NAME)),
                 headless=not getattr(flow, "HEADED", False),
                 channel=getattr(flow, "CHANNEL", None),
-                viewport={"width": 1400, "height": 900},
+                viewport=getattr(flow, "VIEWPORT", None)
+                or {"width": 1400, "height": 900},
                 args=["--disable-blink-features=AutomationControlled"],
                 **ctx_kwargs)
             page = context.pages[0] if context.pages else context.new_page()
