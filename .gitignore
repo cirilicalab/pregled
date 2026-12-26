@@ -1,9 +1,7 @@
 # Local user data (ignore everything in user/ except the .example.json templates)
 user/*
-!user/contact.example.json
-!user/email.example.json
-!user/analytics.example.json
-!user/accounts.example.json
+!user/secrets/
+!user/secrets-examples/
 
 # Generated outputs (www/ is published separately to the gh-pages branch)
 www/

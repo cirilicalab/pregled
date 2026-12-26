@@ -42,7 +42,7 @@ as_root apt-get update
 as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   python3 python3-venv python3-pip \
   xvfb procps dnsutils fonts-dejavu-core \
-  curl ca-certificates
+  git-crypt curl ca-certificates
 
 # 2. Python virtual environment ---------------------------------------------
 # Recreate .venv if missing, incomplete, or broken (e.g. copied from
