@@ -46,3 +46,6 @@ git update-ref "refs/heads/$BRANCH" "$commit"
 
 git push --force "$REMOTE" "refs/heads/$BRANCH:refs/heads/$BRANCH"
 echo "Published $(find www -type f | wc -l) files from www/ to $REMOTE/$BRANCH (commit $commit)"
+
+# keep the scan results (scorecard.json) on the results branch in sync too
+"$ROOT_DIR/scripts/publish_results.sh" "$REMOTE"

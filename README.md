@@ -71,3 +71,21 @@ python src/build_www.py
 ./scripts/publish_pages.sh
 ```
 Свако покретање прави нови самостални комит без историје и замењује претходни садржај `gh-pages` гране, па величина репозиторијума не расте са сваким освежавањем сајта.
+
+## Резултати скенирања (грана `results`)
+
+Резултати скенирања (`out/<продавница>/scorecard.json`) објављују се на посебну грану `results`, такође као један комит без историје (не садрже `www/` па репозиторијум не расте). Скрипт `scripts/publish_pages.sh` је објављује аутоматски после `gh-pages` гране, а ручно иде са:
+
+```bash
+./scripts/publish_results.sh
+```
+
+Преглед на https://github.com/cirilicalab/pregled/tree/results (сирови фајлови: `https://raw.githubusercontent.com/cirilicalab/pregled/results/<продавница>/scorecard.json`).
+
+Након свежег клонирања (где `out/` недостаје јер је у `.gitignore`-у) резултате довлачи команда:
+
+```bash
+./scripts/pull_results_from_git.sh
+```
+
+`src/build_www.py` то уради аутоматски ако резултати недостају, тако да се веб сајт може регенерисати без новог скенирања продавница.

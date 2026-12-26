@@ -34,6 +34,7 @@ from build_solution_page import (
 from site_common import (
     OUT_ROOT,
     RES_DIR,
+    ROOT,
     SITE_ORIGIN,
     WWW_DIR,
     esc,
@@ -86,7 +87,29 @@ def write_sitemap(scored, latest_iso, solution_pages):
                                          encoding="utf-8")
 
 
+def ensure_results():
+    """Make sure out/*/scorecard.json exists. A fresh clone has no scan
+    outputs (out/ is gitignored), so pull them from the results branch -
+    this lets anyone regenerate www/ without rescanning the stores."""
+    if list(OUT_ROOT.glob("*/scorecard.json")):
+        return
+    script = ROOT / "scripts" / "pull_results_from_git.sh"
+    if not script.exists() or not (ROOT / ".git").exists():
+        print("нема резултата скенирања у out/ ни git репозиторијума; "
+              "покрените скенирање (src/run.py) или "
+              "./scripts/pull_results_from_git.sh у клону")
+        return
+    import subprocess
+    print("out/ нема резултата - повлачим са results гране (без скенирања)...")
+    try:
+        subprocess.run(["bash", str(script)], check=True, cwd=ROOT)
+    except subprocess.CalledProcessError:
+        print("упозорење: повлачење резултата није успело; "
+              "настављам са оним што постоји у out/")
+
+
 def main():
+    ensure_results()
     cards = load_cards()
     dictionary = load_dictionary()
     site_order = load_sitelist_order()
