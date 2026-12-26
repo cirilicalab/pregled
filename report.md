@@ -223,7 +223,7 @@ temu.com и aliexpress.com (ван листе) за сад нису приори
 1. **shoppster.rs** — корпа се попуни, али „Naruči“ преусмерава на `/login?forced=true`.
    Веб регистрација није доступна; налог се отвара само кроз Shoppster Smart мобилну
    апликацију (вероватно уз потврду телефоном).
-2. **limundo.com** (`src/limundo.py`) — аукцијски сајт без гост наруџбенице; пријава налогом из
+2. **limundo.com** (`src/automation/limundo.py`) — аукцијски сајт без гост наруџбенице; пријава налогом из
    `user/accounts.json`: reCAPTCHA v2 кутијица се кликне аутоматски (слагање сличица није
    потребно), а потом /2fa тражи последњи СМС код послат у последњих 90 дана (код из
    регистрације је уз налог у `accounts.json`; сесија се чува у перзистентном профилу).
@@ -232,34 +232,34 @@ temu.com и aliexpress.com (ван листе) за сад нису приори
    трајно чува име/презиме и улицу на ћирилици (PUT 200, вредности опстају после освежавања);
    `Opština`/`Mesto`/`Država` су падајуће листе са 184/1/7 искључиво латиничних ставки
    (ћирилични упит се не филтрира) → `не`. Куповина/лицитација није извршена.
-3. **kupindo.com** (`src/kupindo.py`) — исти платформа као Limundo са заједничким „Limundo
+3. **kupindo.com** (`src/automation/kupindo.py`) — исти платформа као Limundo са заједничким „Limundo
    račun“ налогом; пријава класичном формом на /Prijava (`#txtUsername`/`#txtPassword`) + СМС
    2FA на /2FA.php (код из `accounts.json`). Kupindo нема своје форме за унос личних података
    („Moj Kupindo → Moji podaci“ је само за читање): на страни /Kupi адреса за испоруку се чита
    из заједничког налога (`.kupac_holder`), а једино слободно поље је напомена за продавца.
    Оцена **40**: име и улица на ћирилици се приказују (унесени преко заједничког налога), а
    град/држава су латинични (листе на налогу - види limundo.com). Куповина није извршена.
-4. **maxi.rs** (`src/maxi.py`) — наруџба и измена адресе захтевају налог (Delhaize SSO
+4. **maxi.rs** (`src/automation/maxi.py`) — наруџба и измена адресе захтевају налог (Delhaize SSO
    `/login`; налог је регистрован бројем телефона — пријава имејлом се на самом сајту одбија).
    Тест се изводи кроз адресар налога (`/my-account/addressbook`): Оцена **40** — име, презиме и
    улица на ћирилици прихваћени и сачувани (ћирилична адреса захтева једнократну потврду пином
    на мапи, јер је геокодер не препознаје аутоматски); град и општина бирају се из
    предефинисаних латиничних листа → `не`. Наруџба НИЈЕ послата (заустављено пре избора
    термина доставе).
-5. **fashionandfriends.com** (`src/fashionandfriends.py`) — наруџба захтева налог (модал нуди само
+5. **fashionandfriends.com** (`src/automation/fashionandfriends.py`) — наруџба захтева налог (модал нуди само
    „Platite koristeći svoj nalog“). Оцена **40**: име и адреса на ћирилици прихваћени; град из
    латиничне jQuery UI листе општина (познати назив је „Beograd-Novi Beograd“), ћирилични назив
    одбијен („Naziv grada nije validan“).
-6. **lilly.rs** (`src/lilly.py`) — наруџба захтева налог (модал „Da biste izvršili
+6. **lilly.rs** (`src/automation/lilly.py`) — наруџба захтева налог (модал „Da biste izvršili
    kupovinu, potrebno je kreirati korisnički nalog“). Оцена **0**: пријава се врши налогом
    из `user/accounts.json` (reCAPTCHA v2 кутијица се кликне аутоматски, без слагања сличица);
    inline валидација наруџбенице одбија ћирилицу у имену, презимену и адреси
    („Ćirilično pismo je nepodržano.“), а град се бира из латиничне претраживане листе.
-7. **decathlon.rs** (`src/decathlon.py`) — захтева налог (Decathlon SSO: имејл/лозинка +
+7. **decathlon.rs** (`src/automation/decathlon.py`) — захтева налог (Decathlon SSO: имејл/лозинка +
    верификација уређаја 6-цифреним кодом на имејлу). Оцена **40**: име и адреса на
    ћирилици прихваћени; `Država` нуди само латиничну „Serbia“.
 8. *(ван листе)* **aliexpress.com** — корпа госта се не перзистује; checkout захтева пријаву.
-9. *(ван листе)* **temu.com** (`src/temu.py`) — наруџба захтева налог; почетна страница се
+9. *(ван листе)* **temu.com** (`src/automation/temu.py`) — наруџба захтева налог; почетна страница се
    учитава у правом Chrome-у, али отварање производа преусмерава на `login.html`. Пријава:
    имејл → (сликовни кепч се решава ручно у отвореном прозору) → лозинка → евентуални
    верификациони код са e-поште (чита се преко `mailwatch.py`); сесија се извози у
@@ -277,21 +277,21 @@ temu.com и aliexpress.com (ван листе) за сад нису приори
 Cloudflare је све пропустио аутоматски (`cleared_auto`). Колачићи и User-Agent сачувани су у
 `user/import/<сајт>_cookies.txt` и `<сајт>_ua.txt`, а из тих сесија имплементирани су токови:
 
-- **planetasport.rs** (`src/planetasport.py`) — оцена **60** (Magento 2 гост наруџба до корака `#payment`).
-- **lcwaikiki.rs** (`src/lcwaikiki.py`) — оцена **60** (гост наруџба уз 5-цифрени имејл OTP који се
+- **planetasport.rs** (`src/automation/planetasport.py`) — оцена **60** (Magento 2 гост наруџба до корака `#payment`).
+- **lcwaikiki.rs** (`src/automation/lcwaikiki.py`) — оцена **60** (гост наруџба уз 5-цифрени имејл OTP који се
   аутоматски чита преко `mailwatch.py`; код важи 3 минута и шаље се једном у 3 минута).
-- **apotekasrbotrade.rs** (`src/apotekasrbotrade.py`) — оцена **60** (гост форма до корака 3 „Dostava i plaćanje“).
-- **tehnomanija.rs** (`src/tehnomanija.py`) — оцена **60** (једностранична наплата; заустављено пре „NARUČI“).
-- **vitapur.rs** (`src/vitapur.py`) — оцена **80** (име и адреса на ћирилици прихваћени; град само латинички).
-- **benu.rs** (`src/benu.py`) — оцена **40** (име и адреса на ћирилици прихваћени; град само латинички).
-- **gamecentar.rs** (`src/gamecentar.py`) — оцена **40** (једностранична наплата; град само латинички).
-- **drmax.rs** (`src/drmax.py`) — оцена **40** (једностранична наплата; град само латинички).
-- **lilly.rs** (`src/lilly.py`) — оцена **0** (захтева налог: пријава из `user/accounts.json`,
+- **apotekasrbotrade.rs** (`src/automation/apotekasrbotrade.py`) — оцена **60** (гост форма до корака 3 „Dostava i plaćanje“).
+- **tehnomanija.rs** (`src/automation/tehnomanija.py`) — оцена **60** (једностранична наплата; заустављено пре „NARUČI“).
+- **vitapur.rs** (`src/automation/vitapur.py`) — оцена **80** (име и адреса на ћирилици прихваћени; град само латинички).
+- **benu.rs** (`src/automation/benu.py`) — оцена **40** (име и адреса на ћирилици прихваћени; град само латинички).
+- **gamecentar.rs** (`src/automation/gamecentar.py`) — оцена **40** (једностранична наплата; град само латинички).
+- **drmax.rs** (`src/automation/drmax.py`) — оцена **40** (једностранична наплата; град само латинички).
+- **lilly.rs** (`src/automation/lilly.py`) — оцена **0** (захтева налог: пријава из `user/accounts.json`,
   reCAPTCHA v2 кутијица аутоматски; валидација одбија ћирилицу у имену/презимену/адреси,
   град из латиничне претраживане листе).
-- **decathlon.rs** (`src/decathlon.py`) — оцена **40** (захтева налог: Decathlon SSO +
+- **decathlon.rs** (`src/automation/decathlon.py`) — оцена **40** (захтева налог: Decathlon SSO +
   верификација уређаја имејлом; име и адреса на ћирилици прихваћени, `Država` само „Serbia“).
-- **kupindo.com** (`src/kupindo.py`) — оцена **40** (захтева налог: заједнички „Limundo račun"
+- **kupindo.com** (`src/automation/kupindo.py`) — оцена **40** (захтева налог: заједнички „Limundo račun"
   са limundo.com; СМС 2FA; адреса на /Kupi се чита из налога - име/улица на ћирилици
   приказани, град/држава латинични).
 
@@ -301,7 +301,7 @@ Cloudflare је све пропустио аутоматски (`cleared_auto`).
 
 ### Решен проблем са Cloudflare Turnstile на gigatron.rs (16.12)
 
-Отказивање Turnstile-а на VM-у 14.12. имало је два узрока, оба исправљена у `src/gigatron.py`:
+Отказивање Turnstile-а на VM-у 14.12. имало је два узрока, оба исправљена у `src/automation/gigatron.py`:
 
 1. **Неподударање User-Agent-а:** `user/import/gigatron_ua.txt` је садржао Chrome 157 док је
    на VM-у инсталиран Chrome 159, па је Cloudflare одбијао токен због Client-Hints неподударања.
@@ -311,7 +311,7 @@ Cloudflare је све пропустио аутоматски (`cleared_auto`).
    онемогућено дугме „Nastavi“, па ток није поновио клик кад је дугме постало активно.
    Нова метода `go_to_address_step` понавља клик све док се корак „Adresa i podaci“ не прикаже.
 
-Уз `DISPLAY=:0 .venv/bin/python src/gigatron.py --manual` скрипта користи прави UA прегледача
+Уз `DISPLAY=:0 .venv/bin/python src/automation/gigatron.py --manual` скрипта користи прави UA прегледача
 и, ако се појави интерактивна Cloudflare провера, чека до 5 минута да је оператер ручно реши
 у отвореном прозору, а затим извози колачиће (укључујући `cf_clearance`) и User-Agent у
 `user/import/` за каснија самостална покретања. Без `--manual` ток сада пролази самостално
@@ -337,36 +337,36 @@ Cloudflare је све пропустио аутоматски (`cleared_auto`).
 
 ### Анти-спам (reCAPTCHA) на кораку пре слања наруџбе (2 сајта, 16.12)
 
-- **spcprodavnica.rs** (`src/spcprodavnica.py`) — корак 3 гост форме прихвата и задржава сва
+- **spcprodavnica.rs** (`src/automation/spcprodavnica.py`) — корак 3 гост форме прихвата и задржава сва
   ћирилична поља без грешака валидације, али прелаз на корак 4 „ПОТВРДА“ захтева reCAPTCHA v2
   поље „Нисам робот“ („Нисте чекирали спам верификацију!“). Аутоматизација не решава CAPTCHA;
-  вердикт по пољима је утврђен на кораку 3, а `DISPLAY=:0 .venv/bin/python src/spcprodavnica.py --manual`
+  вердикт по пољима је утврђен на кораку 3, а `DISPLAY=:0 .venv/bin/python src/automation/spcprodavnica.py --manual`
   омогућава оператеру да ручно чекира поље и потврди корак 4.
-- **malasrpskaprodavnica.com** (`src/malasrpskaprodavnica.py`) — дугме „Naručujem“ везано је за
+- **malasrpskaprodavnica.com** (`src/automation/malasrpskaprodavnica.py`) — дугме „Naručujem“ везано је за
   reCAPTCHA v3 (`data-action="CHECKOUT"`). Ток се зауставља пре тог дугмета, након успешне
   латиничне контроле и ћириличног теста сва три поља.
 
 ### Решени технички проблеми корисничког интерфејса / сесије
 
-- **etsport.rs** (`src/etsport.py`) — Nubia једностранична наплата (`/kupovina`): обавезан
+- **etsport.rs** (`src/automation/etsport.py`) — Nubia једностранична наплата (`/kupovina`): обавезан
   избор величине (`.nb-size-value[data-productsize-combid]:not(.disabled)`) пре него што
   `button.nb-add-to-cart` добије валидан `data-product-comb-id`. Град је Typeahead само на
   латиници („Prazna lista“ за ћирилицу), док је улица (`#cart_onepage_street`) слободан текст
   који задржава ћирилицу. Аритметичко анти-спам поље `#antispam` решава се рачунски, а ток се
   зауставља пре дугмета „Potvrdi“.
-- **malasrpskaprodavnica.com** (`src/malasrpskaprodavnica.py`) — TLS сертификат важи само за
+- **malasrpskaprodavnica.com** (`src/automation/malasrpskaprodavnica.py`) — TLS сертификат важи само за
   `www` host; `#zipcode` је `readonly` и попуњава се искључиво избором из `#cityDropdown`.
   Playwright-ов `press_sequentially` за ћирилицу шаље само IME `input` без `keyup`, па скрипта
   експлицитно окреће `keyup` да би покренула филтрирање по ћириличном `name2`. Додатни налаз:
   ако корисник укуца ћирилични град и напусти поље (Tab) без клика на предлог, `isValidCity()`
   брише унос јер упоређује само латинично `name`.
-- **dexy.co.rs** (`src/dexy.py`) — промо преклопни прозор (`.mf-modal-iframe`, Mautic) затвара
+- **dexy.co.rs** (`src/automation/dexy.py`) — промо преклопни прозор (`.mf-modal-iframe`, Mautic) затвара
   се преко сопственог `Mautic.closeFocusModal` handler-а и једног reload-а (колачић
   `mautic_focus_18` спречава поновно отварање). Бира се једновеличински артикал са листинга
   (`data-product-comb-id != -1`), па није потребан динамички избор величине. Телефон мора
   бити у формату `3816...` без `+`, а избор улице из Typeahead-а поништава број улице, који се
   зато попуњава након избора улице.
-- **jysk.rs** (`src/jysk.py`) — анонимна корпа се губила зато што OneTrust банер није био
+- **jysk.rs** (`src/automation/jysk.py`) — анонимна корпа се губила зато што OneTrust банер није био
   прихваћен, па колачић `WSS_ORDER_UUID` није ни постављен. Након прихватања колачића корпа на
   `/basket` ради нормално. Клијентска inline валидација блокира слање форме кад су име,
   презиме или улица на ћирилици (`aria-invalid="true"`), што би маскирало серверску проверу

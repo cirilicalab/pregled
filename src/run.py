@@ -4,6 +4,11 @@ Run:  .venv/bin/python src/run.py
 Exits 0 only if every store produced a reliable score card.
 """
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "automation"))
+
 import pregled
 from aksa import Aksa
 from alexandar import Alexandar

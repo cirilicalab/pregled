@@ -4,7 +4,7 @@
 - Напиши посебну скрипту `src/<продавница>.py` за сваки сајт.
 - Користи Python, Playwright и заједничку библиотеку `src/pregled.py`.
 - Скрипта мора да ради без вештачке интелигенције.
-- Погледај постојеће примере: `src/bigbang.py`, `src/ananas.py` и `src/vitapur.py`.
+- Погледај постојеће примере: `src/automation/bigbang.py`, `src/automation/ananas.py` и `src/automation/vitapur.py`.
 
 ## Структура класе
 - Направи класу са `SITE`, `STORE_NAME`, `BASE_URL` и методом `run(run)`.
@@ -58,4 +58,4 @@
 - За сајтове иза Cloudflare-а наследи `pregled.ChromeSessionFlow`.
 - Сесију (колачиће и User-Agent) припреми кроз `src/manual_challenge.py`. Чува се у `user/import/`.
 - Аутоматизација никада не решава CAPTCHA.
-- Ако CAPTCHA блокира прелаз, заустави се пре ње. По потреби додај `--manual` режим за ручно решавање (пример: `src/spcprodavnica.py`).
+- Ако CAPTCHA блокира прелаз, заустави се пре ње. По потреби додај `--manual` режим за ручно решавање (пример: `src/automation/spcprodavnica.py`).
