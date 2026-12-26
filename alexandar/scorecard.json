@@ -1,0 +1,36 @@
+{
+  "site": {
+    "name": "Alexandar Cosmetics",
+    "category": "shopping",
+    "url": "alexandar-cosmetics.com"
+  },
+  "generated_at": "2026-12-26 22:50:12+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.jpg",
+    "cyrillic_city": "screenshots/cyrillic_city.jpg",
+    "cyrillic_name": "screenshots/cyrillic_name.jpg",
+    "cyrillic_address": "screenshots/cyrillic_address.jpg",
+    "checkout_ready": "screenshots/checkout_ready.jpg"
+  },
+  "notes": [
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 6632 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.alexandar-cosmetics.com/proizvod/infinity-kupasta-cetka-za-feniranje",
+    "контролна провера: латинични подаци и град са листе ('11070 - Novi Beograd') прихваћени",
+    "поруке валидације после наставка: [['town', 'Grad ili poštanski broj mora biti izabran sa liste ponuđenih'], ['postal', 'Grad ili poštanski broj mora biti izabran sa liste ponuđenih']]",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "заустављено пре корака плаћања - наруџба НИЈЕ послата"
+  ]
+}

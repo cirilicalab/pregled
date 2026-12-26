@@ -1,0 +1,33 @@
+{
+  "site": {
+    "name": "ePlaneta",
+    "category": "shopping",
+    "url": "eplaneta.rs"
+  },
+  "generated_at": "2026-12-26 22:32:43+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.jpg",
+    "cyrillic_name": "screenshots/cyrillic_name.jpg",
+    "cyrillic_address": "screenshots/cyrillic_address.jpg",
+    "cyrillic_city": "screenshots/cyrillic_city.jpg",
+    "checkout_ready": "screenshots/checkout_ready.jpg"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 2295 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://eplaneta.rs/razer-gaming-mis-deathadder-essential-rz01-03850100-r3m1-6400-dpi-usb-5-tastera-crni-8886419333265.html",
+    "поље 'city': одбијено валидацијом сајта: 'Ovo polje je obavezno.'",
+    "заустављено пре слања наруџбе - наруџба НИЈЕ послата"
+  ]
+}

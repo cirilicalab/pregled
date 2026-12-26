@@ -1,0 +1,39 @@
+{
+  "site": {
+    "name": "Delfi",
+    "category": "shopping",
+    "url": "delfi.rs"
+  },
+  "generated_at": "2026-12-26 22:47:15+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.jpg",
+    "cyrillic_name": "screenshots/cyrillic_name.jpg",
+    "cyrillic_address": "screenshots/cyrillic_address.jpg",
+    "cyrillic_city": "screenshots/cyrillic_city.jpg",
+    "checkout_ready": "screenshots/checkout_ready.jpg"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 27938 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://delfi.rs/knjige/260803-beg-knjiga-delfi-knjizare.html",
+    "контролна провера: латинични подаци прихваћени; отворен корак 'NAČIN PLAĆANJA'",
+    "поље 'city': ћирилични унос 'Београд' -> нема предлога у падајућој листи (само латинични називи)",
+    "поље 'држава' <- 'Србија': ОДБИЈЕНО (листа/валидација без ћирилице)",
+    "поруке валидације после наставка: (нема)",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "заустављено пре корака плаћања - наруџба НИЈЕ послата"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "site": {
+    "name": "Et Sport",
+    "category": "shopping",
+    "url": "etsport.rs"
+  },
+  "generated_at": "2026-12-26 22:58:51+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "no"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.jpg",
+    "cyrillic_name": "screenshots/cyrillic_name.jpg",
+    "cyrillic_address": "screenshots/cyrillic_address.jpg",
+    "cyrillic_city": "screenshots/cyrillic_city.jpg",
+    "checkout_ready": "screenshots/checkout_ready.jpg"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 3802 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://www.etsport.rs/zimska-obuca/36149-cizme-skechers-power-reach-bpg",
+    "контролна провера: латинични подаци прихваћени (град изабран из Typeahead листе, улица слободан текст)",
+    "препознавање града 'Београд': нема предлога ('Prazna lista' - листа је само на латиници)",
+    "поље 'address': улица (слободан текст) након бљура 'Јурија Гагарина'",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "једностранична наплата: заустављено пре дугмета 'Potvrdi' - наруџба НИЈЕ послата"
+  ]
+}

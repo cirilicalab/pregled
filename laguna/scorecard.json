@@ -1,0 +1,38 @@
+{
+  "site": {
+    "name": "Laguna",
+    "category": "shopping",
+    "url": "laguna.rs"
+  },
+  "generated_at": "2026-12-26 22:53:33+01:00",
+  "site_script": "latin",
+  "cyrillic_ui_default": "no",
+  "cyrillic_ui_available": "no",
+  "cyrillic_ui_note": "подразумевано латиница; ћирилична верзија није понудђена",
+  "allows_cyrillic_input": "partial",
+  "cyrillic_input_detail": {
+    "name": "yes",
+    "address": "yes",
+    "city name": "partial"
+  },
+  "evidence": {
+    "site_script": "screenshots/site_script.jpg",
+    "cyrillic_name": "screenshots/cyrillic_name.jpg",
+    "cyrillic_address": "screenshots/cyrillic_address.jpg",
+    "cyrillic_city": "screenshots/cyrillic_city.jpg",
+    "checkout_ready": "screenshots/checkout_ready.jpg"
+  },
+  "notes": [
+    "прихваћени колачићи на почетној страни",
+    "класификација писма на основу текста почетне стране: 0 ћириличних / 7908 латиничних слова",
+    "ћирилични интерфејс: подразумевано латиница; ћирилична верзија није понудђена",
+    "коришћен производ: https://laguna.rs/proizvodi/knjige/bubnjarevo-srce/",
+    "поље 'држава' <- 'Србија': прихваћено",
+    "поруке валидације после наставка: (нема)",
+    "адреса сачувана без грешака валидације; отворене опције доставе и плаћања",
+    "поље 'name': прихваћено",
+    "поље 'address': прихваћено",
+    "поље 'city name': прихваћено",
+    "заустављено пре дугмета 'PORUČI' - наруџба НИЈЕ послата"
+  ]
+}
