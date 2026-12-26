@@ -183,7 +183,7 @@ class Ananas:
         phone_ok, phone_detail = self.fill_and_check(
             page, "#phone", PHONE_LOCAL)
         run.notes.append(f"поље 'phone' <- {PHONE_LOCAL!r} (телефон из "
-                         f"user/contact.json {PHONE} у локалном формату који сајт захтева): "
+                         f"user/secrets/contact.json {PHONE} у локалном формату који сајт захтева): "
                          f"{phone_detail}")
 
         # proceed to the review step (still no payment, no order)

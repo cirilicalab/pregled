@@ -2,7 +2,7 @@
 
 Account checkout - the "NASTAVITE NA PLAĆANJE" button opens a modal that only
 offers "Platite koristeći svoj nalog" (guest checkout is not offered), so the
-flow logs in with the account from user/accounts.json (pregled.account_for)
+flow logs in with the account from user/secrets/accounts.json (pregled.account_for)
 via the standard Magento login page, then walks the Magento/Knockout
 checkout /rs/checkout/#shipping: "co-shipping-form" fields firstname,
 lastname, street[0]/street[1], country_id, region_id/region, city, postcode,

@@ -1,6 +1,6 @@
 """IMAP polling helper for flows that must read a confirmation email.
 
-Credentials and poll settings live in user/email.json (gitignored).
+Credentials and poll settings live in user/secrets/email.json (git-crypt).
 Stdlib only (imaplib/email): every poll opens a fresh connection, searches
 messages that arrived SINCE the wait began (server-side internal date), and
 reads the message WITHOUT marking it seen (BODY.PEEK). Spam folders are
@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 from html import unescape
 from pathlib import Path
 
-CFG_PATH = Path(__file__).resolve().parent.parent / "user" / "email.json"
+CFG_PATH = Path(__file__).resolve().parent.parent / "user" / "secrets" / "email.json"
 
 DEFAULTS = {
     "imap_port": 993,

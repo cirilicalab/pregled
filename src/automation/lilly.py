@@ -2,7 +2,7 @@
 
 Account checkout - lilly.rs (Magento 2 + Hyvä/Alpine Livewire) disables guest
 checkout at the cart, so the flow signs in at the checkout authentication
-popup (#auth-email/#auth-pass) with the account from user/accounts.json
+popup (#auth-email/#auth-pass) with the account from user/secrets/accounts.json
 (pregled.account_for). The popup carries a reCAPTCHA v2 checkbox when the
 risk score demands it: the script clicks the checkbox itself and only falls
 back to a manual prompt (headed window) if that fails. After the redirect to

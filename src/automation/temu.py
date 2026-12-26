@@ -1,7 +1,7 @@
 """Automation for www.temu.com (see pregled.py for the shared library).
 
 Account flow - temu.com (Whaleo Inc.) has no guest checkout; the flow signs
-in at login.html with the account from user/accounts.json. A fresh profile
+in at login.html with the account from user/secrets/accounts.json. A fresh profile
 hits an image CAPTCHA ("click on all uppercase letters...") after the email
 step: the script waits for the operator to solve it in the headed window
 (same pattern as src/manual_challenge.py) and only then continues. A new

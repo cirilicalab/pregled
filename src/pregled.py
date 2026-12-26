@@ -43,9 +43,10 @@ except ImportError:  # optional dependency, only needed by STEALTH flows
 
 OUT_ROOT = Path(__file__).resolve().parent.parent / "out"
 USER_DIR = Path(__file__).resolve().parent.parent / "user"
+SECRETS_DIR = USER_DIR / "secrets"
 PROFILE_ROOT = USER_DIR / "profiles"
 IMPORT_DIR = USER_DIR / "import"
-CONTACT_PATH = USER_DIR / "contact.json"
+CONTACT_PATH = SECRETS_DIR / "contact.json"
 
 
 def installed_chrome_major():
@@ -144,11 +145,11 @@ class UIChangedError(Exception):
     """Raised when a store UI no longer matches what the script expects."""
 
 
-ACCOUNTS_PATH = USER_DIR / "accounts.json"
+ACCOUNTS_PATH = SECRETS_DIR / "accounts.json"
 
 
 def load_accounts():
-    """Site credentials from user/accounts.json (never committed)."""
+    """Site credentials from user/secrets/accounts.json (git-crypt)."""
     if not ACCOUNTS_PATH.is_file():
         return {}
     return json.loads(ACCOUNTS_PATH.read_text(encoding="utf-8"))
@@ -161,15 +162,15 @@ def account_for(url):
     for k, v in accounts.items():
         if k == key or k.removeprefix("www.") == key:
             return v
-    raise UIChangedError(f"no account in user/accounts.json for {key}")
+    raise UIChangedError(f"no account in user/secrets/accounts.json for {key}")
 
 
 def load_contact():
-    """Customer test data from user/contact.json (single source of truth)."""
+    """Customer test data from user/secrets/contact.json (single source of truth)."""
     return json.loads(CONTACT_PATH.read_text(encoding="utf-8"))
 
 
-# Test customer data from user/contact.json (Cyrillic on purpose).
+# Test customer data from user/secrets/contact.json (Cyrillic on purpose).
 CONTACT = load_contact()
 _LATIN = CONTACT.get("latin", {})
 

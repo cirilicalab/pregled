@@ -9,7 +9,7 @@ reCAPTCHA checkbox appears only under risk: the script ticks it itself, like
 lilly.rs, and falls back to a manual prompt. A fresh browser then lands on
 /2fa ("Verifikacija putem telefona"), which asks for the last SMS code sent
 within 90 days; the registration code is stored next to the account in
-user/accounts.json as "sms-code". The session persists in the on-disk Chrome
+user/secrets/accounts.json as "sms-code". The session persists in the on-disk Chrome
 profile, so the 2FA is a one-time step; if the stored code is rejected, the
 script waits for the operator to finish /2fa manually in the open window.
 

@@ -2,7 +2,7 @@
 
 bazzar uses passwordless email login: after the cart the site asks for an
 email and sends either a 6-digit login code or a confirmation link. The flow
-reads the mailbox from user/email.json over IMAP (mailwatch.py), enters the
+reads the mailbox from user/secrets/email.json over IMAP (mailwatch.py), enters the
 code / opens the link, then continues to the address form with Cyrillic test
 data and stops before placing the order.
 
@@ -109,7 +109,7 @@ class Bazzar:
         password = mailwatch.load_config().get("account_password")
         if not password:
             raise UIChangedError("bazzar asks to set an account password; "
-                                 "set 'account_password' in user/email.json")
+                                 "set 'account_password' in user/secrets/email.json")
         for i in range(boxes.count()):
             boxes.nth(i).fill(password)
         run.notes.append("форма за лозинку: постављена нова лозинка налога")

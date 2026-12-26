@@ -8,7 +8,7 @@ verification code (6 digits, ~15 min valid) arrives by email and is polled
 via mailwatch.py with a "Ponovo pošalji kod" resend fallback. After the
 redirect to /checkout: "Dodajte novu adresu" -> Latin control save -> new
 address with Cyrillic test data -> verdicts from the inline validation
-messages. Credentials come from user/accounts.json (pregled.account_for);
+messages. Credentials come from user/secrets/accounts.json (pregled.account_for);
 the account itself was registered manually. Stops before payment.
 
 Run:  DISPLAY=:0 .venv/bin/python src/decathlon.py

@@ -128,10 +128,10 @@ print("  Fonts and system tools: OK")
 PY
 
 log "Setup complete"
-if [ ! -f user/contact.json ]; then
+if [ ! -f user/secrets/contact.json ]; then
   echo "Next: fill in customer data:"
-  echo "  cp user/contact.example.json user/contact.json"
-  echo "  cp user/email.example.json user/email.json   # only needed for bazzar.rs"
+  echo "  cp user/secrets-examples/contact.example.json user/secrets/contact.json"
+  echo "  cp user/secrets-examples/email.example.json user/secrets/email.json   # only needed for bazzar.rs"
   echo
 fi
 cat <<EOF

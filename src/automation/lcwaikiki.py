@@ -4,7 +4,7 @@ Guest checkout behind Cloudflare (persistent real-Chrome profile +
 user/import/ session) with email OTP verification for guests. Cart ->
 "Završi kupovinu" -> "Nastavi kao gost" -> email + terms -> LC Waikiki emails
 a 5-digit code (valid 3 minutes, rate-limited to one per 3 minutes) ->
-poll user/email.json mailbox via mailwatch.py for a NEW code ->
+poll user/secrets/email.json mailbox via mailwatch.py for a NEW code ->
 /naplata#adres (delivery type) -> address step -> Latin control -> Cyrillic
 test. Stops before payment / placing the order.
 

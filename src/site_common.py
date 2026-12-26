@@ -19,7 +19,7 @@ SITELIST_PATH = ROOT / "sitelist" / "sitelist.txt"
 
 DICTIONARY_PATH = ROOT / "sitelist" / "dictionary.tsv"
 
-ANALYTICS_PATH = ROOT / "user" / "analytics.json"
+ANALYTICS_PATH = ROOT / "user" / "secrets" / "analytics.json"
 
 SITE_ORIGIN = "https://pregled.cirilicalab.org"
 
