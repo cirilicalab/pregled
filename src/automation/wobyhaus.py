@@ -29,6 +29,7 @@ class Wobyhaus:
         loc = page.locator(f"#{field}")
         page.keyboard.press("Escape")
         page.wait_for_timeout(300)
+        pregled.dismiss_popups(page)
         loc.click()
         loc.fill("")
         loc.press_sequentially(query, delay=60)
@@ -73,6 +74,8 @@ class Wobyhaus:
         page.wait_for_timeout(4000)
         pregled.js_click(page, "prihvati|saglasan|slazem|odobri")
         page.wait_for_timeout(600)
+        pregled.dismiss_popups(page)
+        page.wait_for_timeout(400)
         if not page.locator("#cart_onepage_firstname:visible").count():
             raise UIChangedError("checkout form did not appear")
         return href

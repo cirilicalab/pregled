@@ -224,8 +224,8 @@ class Decathlon(pregled.ChromeSessionFlow):
                   .filter(e => e.name || e.id)
                   .map(e => `${e.tagName}#${e.id}.${e.name}=${e.value}`)""")
                 run.notes.append(f"сачување није прошло; поља: {fields!r}")
-                page.screenshot(path=str(run.shots_dir / "save_failed.png"),
-                                full_page=True)
+                page.screenshot(path=str(run.shots_dir / "save_failed.jpg"),
+                                full_page=True, quality=85)
             return False
         page.wait_for_timeout(2000)
         return True

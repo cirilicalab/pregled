@@ -1,10 +1,11 @@
 """Automation for www.sportvision.rs (see pregled.py for the shared library).
 
-Guest checkout: category -> product (pick an available size) -> /kupovina ->
-delivery & payment step -> address form. Runs a Latin control (city and street
-must be picked from the typeahead dropdown), then the Cyrillic test: name is
-plain text, while city and street use a Latin-only typeahead (Cyrillic queries
-return "Prazna lista" and are cleared on blur). Stops before placing the order.
+Guest checkout: category -> product (pick an available size) -> /kupovina
+single-page checkout with the address form. Runs a Latin control (city and
+street must be picked from the typeahead dropdown), then the Cyrillic test:
+name is plain text, while city and street use a Latin-only typeahead (Cyrillic
+queries return "Prazna lista" and are cleared on blur). Stops before placing
+the order.
 
 Run:  .venv/bin/python src/sportvision.py
 """
@@ -61,31 +62,31 @@ class Sportvision:
         page.wait_for_timeout(4500)
         self.dismiss_overlays(page)
         page.evaluate("""() => {
-          const s = [...document.querySelectorAll('ul.product-attributes li')]
+          const s = [...document.querySelectorAll('div.nb-size-value')]
             .find(e => e.offsetParent &&
-                       !/disabled|out-of-stock|inactive/i.test(e.className));
+              !/disabled|out-of-stock|inactive/i.test(
+                e.className + ' ' + (e.parentElement ? e.parentElement.className : '')));
           if (s) s.click();
         }""")
         page.wait_for_timeout(800)
-        if not pregled.js_click(page, "^dodaj u korpu$"):
+        btn = page.locator("button.nb-add-to-cart").first
+        try:
+            btn.wait_for(state="visible", timeout=5000)
+        except Exception:
             raise UIChangedError("'Dodaj u korpu' button not found")
+        if "disabled" in (btn.get_attribute("class") or ""):
+            raise UIChangedError("no available size; add-to-cart stayed disabled")
+        btn.evaluate("e => e.click()")
         page.wait_for_timeout(3000)
 
     def open_address_form(self, page):
+        # Single-page checkout: cart, delivery and the address form are all
+        # on /kupovina; "Dostava na adresu" is preselected.
         page.goto(f"{self.BASE_URL}/kupovina", wait_until="domcontentloaded")
         page.wait_for_timeout(3500)
         self.dismiss_overlays(page)
         if "korpa je prazna" in page.inner_text("body").lower():
             raise UIChangedError("cart is empty after adding a product")
-        if not pregled.js_click(page, "^sledeći korak$"):
-            raise UIChangedError("'Sledeći korak' on cart step not found")
-        page.wait_for_timeout(2500)
-        self.dismiss_overlays(page)
-        # Default delivery + payment options are preselected on step 2.
-        if not pregled.js_click(page, "^sledeći korak$"):
-            raise UIChangedError("'Sledeći korak' on delivery step not found")
-        page.wait_for_timeout(3500)
-        self.dismiss_overlays(page)
         if not page.locator("#cart_onepage_firstname").count():
             raise UIChangedError("shipping address form did not appear")
 
@@ -124,10 +125,18 @@ class Sportvision:
         page.wait_for_timeout(1000)
         return True
 
-    def advance(self, page):
-        if not pregled.js_click(page, "^sledeći korak$"):
-            raise UIChangedError("'Sledeći korak' on address step not found")
-        page.wait_for_timeout(4000)
+    def trigger_validation(self, page):
+        """Tab through the form so inline (Parsley) validation fires."""
+        for field in ("cart_onepage_firstname", "cart_onepage_lastname",
+                      "cart_onepage_email", "cart_onepage_phone",
+                      "cart_onepage_city", "cart_onepage_postcode",
+                      "cart_onepage_street", "cart_onepage_street_no"):
+            loc = page.locator(f"#{field}")
+            if loc.count():
+                loc.press("Tab")
+                page.wait_for_timeout(200)
+        page.wait_for_timeout(800)
+        return pregled.field_errors(page)
 
     def run(self, run):
         page = run.page
@@ -144,21 +153,26 @@ class Sportvision:
                                         prefer=STREET_QUERY_LATIN):
             raise UIChangedError("control check failed: Latin city/street "
                                  "not found in typeahead")
-        self.advance(page)
-        if page.locator("#cart_onepage_firstname").is_visible():
-            errors = pregled.field_errors(page)
+        # The street typeahead re-renders the form, wiping the house number.
+        page.fill("#cart_onepage_street_no", STREET_NO)
+        page.wait_for_timeout(300)
+        errors = self.trigger_validation(page)
+        bad_control = " | ".join(f"{h} {m}" for h, m in errors).lower()
+        if any(k in bad_control for k in
+               ("city", "grad", "ulic", "ime", "prezime")) or \
+                "street_no" in bad_control:
             raise UIChangedError(f"control check failed: Latin data "
                                  f"rejected ({errors!r})")
         run.notes.append("контролна провера: латинични град и улица изабрани "
-                         "из падајуће листе; отворен корак 'Pregled korpe'")
-        pregled.js_click(page, "^prethodni korak$")
-        page.wait_for_timeout(3000)
+                         "из падајуће листе, без порука о грешци")
 
         # 2. Cyrillic test.
         self.fill_common(page, FIRST_NAME, LAST_NAME)
         cyr_city_found = self.pick_typeahead(page, "cart_onepage_city", CITY)
         cyr_street_found = self.pick_typeahead(
             page, "cart_onepage_street", STREET)
+        page.fill("#cart_onepage_street_no", STREET_NO)
+        page.wait_for_timeout(300)
         run.notes.append(
             f"препознавање града {CITY!r}: "
             + ("предлог пронађен" if cyr_city_found else
@@ -171,9 +185,8 @@ class Sportvision:
             f"вредности након бљура: град={page.input_value('#cart_onepage_city')!r}, "
             f"улица={page.input_value('#cart_onepage_street')!r}")
 
-        self.advance(page)
-        errors = pregled.field_errors(page)
-        run.notes.append("поруке валидације после наставка: "
+        errors = self.trigger_validation(page)
+        run.notes.append("поруке валидације после таба кроз форму: "
                          + (repr(errors) if errors else "(нема)"))
         bad = " | ".join(f"{h} {m}" for h, m in errors).lower()
         name_rejected = any(k in bad for k in ("firstname", "lastname")) or \

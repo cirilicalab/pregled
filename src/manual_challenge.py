@@ -81,7 +81,7 @@ def save_session(context, page, target):
         context, page, target["domain"],
         pregled.IMPORT_DIR / f"{target['store']}_cookies.txt",
         pregled.IMPORT_DIR / f"{target['store']}_ua.txt")
-    page.screenshot(path=str(shots / "manual_cleared.png"))
+    page.screenshot(path=str(shots / "manual_cleared.jpg"), quality=85)
     return n
 
 
@@ -137,7 +137,7 @@ def run_target(p, target, index, total):
         shots = pregled.OUT_ROOT / store / "screenshots"
         shots.mkdir(parents=True, exist_ok=True)
         try:
-            page.screenshot(path=str(shots / "blocked.png"))
+            page.screenshot(path=str(shots / "blocked.jpg"), quality=85)
         except Exception:
             pass
         print(f"[{store}] истекло време ({TIMEOUT_S} сек)", flush=True)

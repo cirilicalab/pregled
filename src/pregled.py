@@ -31,7 +31,7 @@ from pathlib import Path
 
 import mailwatch
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
 from playwright.sync_api import sync_playwright
@@ -490,6 +490,14 @@ EVIDENCE_LABELS = {
 FIELD_NAMES = {"name": "име и презиме", "address": "адреса", "city name": "град и држава"}
 VALIDATION_NAMES = {"name": "име и презиме", "address": "адресу", "city name": "град и држава"}
 
+# Checkout inputs that hold the customer's email / phone; blurred on evidence
+# screenshots so the published images reveal no personal data.
+SENSITIVE_SELECTOR = (
+    "input[type=email], input[name*=email i], input[id*=email i], "
+    "input[type=tel], input[name*=phone i], input[id*=phone i], "
+    "input[name*=tel i], input[id*=tel i], input[name*=mobile i]"
+)
+
 
 def _problem_lines(draw, problem, width):
     font = _load_font(18)
@@ -579,13 +587,46 @@ def draw_problem(img, boxes=(), problem=None, header=70, tone="no"):
     return out
 
 
+def measure_visible_boxes(page, selector):
+    """Viewport (x, y, w, h) boxes of visible elements matching a selector."""
+    try:
+        rects = page.evaluate(
+            """sel => {
+              const out = [], seen = new Set();
+              for (const el of document.querySelectorAll(sel)) {
+                const r = el.getBoundingClientRect();
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+                if (r.width < 4 || r.height < 4) continue;
+                if (r.bottom < 10 || r.top > window.innerHeight - 10 ||
+                    r.right < 10 || r.left > window.innerWidth - 10) continue;
+                const x = Math.max(0, r.x), y = Math.max(0, r.y);
+                const w = Math.min(window.innerWidth, r.right) - x;
+                const h = Math.min(window.innerHeight, r.bottom) - y;
+                const key = [Math.round(x), Math.round(y),
+                             Math.round(w), Math.round(h)].join(',');
+                if (!seen.has(key)) { seen.add(key); out.push([Math.round(x),
+                  Math.round(y), Math.round(w), Math.round(h)]); }
+              }
+              return out;
+            }""", selector)
+    except Exception:
+        return []
+    return [tuple(b) for b in rects]
+
+
 def annotate(raw_path, final_path, evidence_name, url, boxes=(), problem=None,
-             tone="no"):
-    """Add the required header (url, date/time, evidence name) above a screenshot."""
+             tone="no", blur_boxes=()):
+    """Add the required header (url, date/time, evidence name) above a
+    screenshot; blur regions holding personal data (email/phone inputs)."""
     img = Image.open(raw_path).convert("RGB")
     band = 70
     out = Image.new("RGB", (img.width, img.height + band), "white")
     out.paste(img, (0, band))
+    for x, y, w, h in blur_boxes:
+        x, y, w, h = int(x), int(y), int(w), int(h)
+        region = out.crop((x, band + y, x + w, band + y + h))
+        out.paste(region.filter(ImageFilter.GaussianBlur(12)), (x, band + y))
     draw = ImageDraw.Draw(out)
     font = _load_font(20)
     stamp = datetime.now().astimezone().isoformat(sep=" ", timespec="seconds")
@@ -593,7 +634,7 @@ def annotate(raw_path, final_path, evidence_name, url, boxes=(), problem=None,
     draw.text((12, 8), f"Доказ: {label}", fill="black", font=font)
     draw.text((12, 38), f"{url}  |  {stamp}", fill="black", font=font)
     draw_problem(out, boxes=boxes, problem=problem, header=band,
-                 tone=tone).save(final_path)
+                 tone=tone).save(final_path, quality=85)
 
 
 class SiteRun:
@@ -606,6 +647,9 @@ class SiteRun:
         self.shots_dir.mkdir(parents=True, exist_ok=True)
         self.evidence = {}
         self.notes = []
+        for old in self.shots_dir.iterdir():
+            if old.suffix.lower() in (".png", ".jpg", ".jpeg"):
+                old.unlink()
 
     def shot(self, evidence_name, scroll_to=None, highlight=None, problem=None,
              tone="no"):
@@ -688,13 +732,14 @@ class SiteRun:
           return out;
         }""")
         boxes = [tuple(b) for b in measured]
+        blur_boxes = measure_visible_boxes(self.page, SENSITIVE_SELECTOR)
         raw = self.shots_dir / f".raw_{evidence_name}.png"
-        final = self.shots_dir / f"{evidence_name}.png"
+        final = self.shots_dir / f"{evidence_name}.jpg"
         self.page.screenshot(path=str(raw))
         annotate(raw, final, evidence_name, self.page.url,
-                 boxes=boxes, problem=problem, tone=tone)
+                 boxes=boxes, problem=problem, tone=tone, blur_boxes=blur_boxes)
         raw.unlink()
-        rel = f"screenshots/{evidence_name}.png"
+        rel = f"screenshots/{evidence_name}.jpg"
         self.evidence[evidence_name] = rel
         return rel
 
@@ -1257,7 +1302,7 @@ def run_site(flow):
             print(f"[{flow.STORE_NAME}] ERROR: store UI changed, "
                   f"aborting: {e}", file=sys.stderr)
             print(f"[{flow.STORE_NAME}] debug screenshot: "
-                  f"{run.shots_dir / 'error_state.png'}", file=sys.stderr)
+                  f"{run.shots_dir / 'error_state.jpg'}", file=sys.stderr)
             return False
         except Exception as e:
             # a flow bug or a site quirk must not stop the other stores
@@ -1268,7 +1313,7 @@ def run_site(flow):
             print(f"[{flow.STORE_NAME}] ERROR: unexpected {type(e).__name__}: "
                   f"{e}", file=sys.stderr)
             print(f"[{flow.STORE_NAME}] debug screenshot: "
-                  f"{run.shots_dir / 'error_state.png'}", file=sys.stderr)
+                  f"{run.shots_dir / 'error_state.jpg'}", file=sys.stderr)
             return False
         finally:
             if context is not None:

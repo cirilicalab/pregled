@@ -16,7 +16,7 @@
 | `cyrillic_input_detail.name` | `yes`, `partial`, `no` | Унос имена и презимена на ћирилици (гори резултат ако су два поља). |
 | `cyrillic_input_detail.address` | `yes`, `partial`, `no` | Унос адресе на ћирилици (улица и кућни број). |
 | `cyrillic_input_detail.city name` | `yes`, `partial`, `no` | Критеријум „град и држава“: ако постоје оба поља узима се гори резултат (`да`+`не`=`не`, `да`+`делимично`=`делимично`); ако постоји само град, важи његов резултат. |
-| `evidence` | мапа `назив → screenshots/*.png` | Снимци са заглављем (URL, датум/време, назив): `site_script`, `cyrillic_ui_option` (ако постоји преклопник), `cyrillic_name`, `cyrillic_address`, `cyrillic_city`, `checkout_ready`, `payment_step` (опционо). |
+| `evidence` | мапа `назив → screenshots/*.jpg` | Снимци са заглављем (URL, датум/време, назив): `site_script`, `cyrillic_ui_option` (ако постоји преклопник), `cyrillic_name`, `cyrillic_address`, `cyrillic_city`, `checkout_ready`, `payment_step` (опционо). Имејл и број телефона су замагљени. |
 | `notes` | листа текстова | Напомене о току, латиничној контроли и заустављању пре слања наруџбе. |
 
 Напомене:
